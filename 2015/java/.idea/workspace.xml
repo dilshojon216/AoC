@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="d764a3e6-bdbc-4e65-9ef1-f1870a034e4d" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/inputs/input1.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/inputs/input2.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/inputs/input3.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/2015.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/uiDesigner.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day1/PartOne.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day1/PartTwo.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day1/PrintSolution.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day1/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day1/test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day2/PartOne.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day2/PartTwo.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day2/PrintSolution.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day2/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day3/PartOne.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day3/PartTwo.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day3/PrintSolution.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day3/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day4/PartOne.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day4/PartTwo.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day4/PrintSolution.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day5/PartOne.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day5/PartTwo.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day5/PrintSolution.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day5/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day6/PartOne.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day6/PartTwo.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day6/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day7/PartOne.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day7/TestRoboContest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/day7/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/util/InputData.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day1/day1.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day1/day1_solution.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day1/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day1/test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day2/day2.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day2/day2_solution.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day2/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day2/test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day3/day3.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day3/day3_solution.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day3/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day3/test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day4/day4.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day4/day4_solution.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day4/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day4/test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day5/day5.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day5/day5_solution.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day5/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day5/test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day6/day6.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day6/day6_solution.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day6/input.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/day6/test.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/package-lock.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/package.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../js/server.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../README.md" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../.." />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4
+}</component>
+  <component name="ProjectId" id="2nmG8EOG3EXCOqRT4TVN6ahvKs5" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "onboarding.tips.debug.path": "/Users/dilshodjon216/working/AoC/2015/java/src/Main.java"
+  }
+}]]></component>
+  <component name="RunManager">
+    <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="Main" />
+      <module name="java" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.Main" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="d764a3e6-bdbc-4e65-9ef1-f1870a034e4d" name="Changes" comment="" />
+      <created>1729570677815</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1729570677815</updated>
+    </task>
+    <servers />
+  </component>
+</project>

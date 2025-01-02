@@ -37,15 +37,6 @@ public class Day4 {
                   if(i-3>=0 && j+3<arrayLists.get(i).size() && Objects.equals(arrayLists.get(i).get(j), "S") && Objects.equals(arrayLists.get(i-1).get(j+1),"A") &&  Objects.equals(arrayLists.get(i-2).get(j+2),"M") && Objects.equals(arrayLists.get(i-3).get(j+3),"X")) sumPart1++;
                   if(i-3>=0 && j+3<arrayLists.get(i).size() && Objects.equals(arrayLists.get(i).get(j), "X") && Objects.equals(arrayLists.get(i-1).get(j+1),"M") &&  Objects.equals(arrayLists.get(i-2).get(j+2),"A") && Objects.equals(arrayLists.get(i-3).get(j+3),"S")) sumPart1++;
 
-//                    if r+2<R and c+2<C and G[r][c]=='M' and G[r+1][c+1]=='A' and G[r+2][c+2]=='S' and G[r+2][c]=='M' and G[r][c+2]=='S':
-//                    p2 += 1
-//                    if r+2<R and c+2<C and G[r][c]=='M' and G[r+1][c+1]=='A' and G[r+2][c+2]=='S' and G[r+2][c]=='S' and G[r][c+2]=='M':
-//                    p2 += 1
-//                    if r+2<R and c+2<C and G[r][c]=='S' and G[r+1][c+1]=='A' and G[r+2][c+2]=='M' and G[r+2][c]=='M' and G[r][c+2]=='S':
-//                    p2 += 1
-//                    if r+2<R and c+2<C and G[r][c]=='S' and G[r+1][c+1]=='A' and G[r+2][c+2]=='M' and G[r+2][c]=='S' and G[r][c+2]=='M':
-//                    p2 += 1
-//
                   if(i+2<arrayLists.size() && j+2<arrayLists.get(i).size() &&  Objects.equals(arrayLists.get(i).get(j), "M") &&
                           Objects.equals(arrayLists.get(i+1).get(j+1),"A") &&
                           Objects.equals(arrayLists.get(i+2).get(j+2),"S") &&

@@ -1,6 +1,15 @@
 import day1.Day1;
+import day10.Day10;
+import day11.Day11;
+import day12.Day12;
 import day2.Day2;
 import day3.Day3;
+import day4.Day4;
+import day5.Day5;
+import day6.Day6;
+import day7.Day7;
+import day8.Day8;
+import day9.Day9;
 
 import java.util.Scanner;
 
@@ -12,21 +21,58 @@ public class Main {
         System.out.println("(Just enter an integer between 1-25)");
         Scanner scanner = new Scanner(System.in);
         String name = scanner.nextLine();
-
         try {
             int numberTask=Integer.parseInt(name);
+            String inputPath=mainPath+"input"+numberTask+".txt";
             switch (numberTask){
                 case 1:
-                    var da1=new Day1(mainPath+"input"+numberTask+".txt");
+                    var da1=new Day1(inputPath);
                      da1.solution();
                     break;
                 case 2:
-                    var da2=new Day2(mainPath+"input"+numberTask+".txt");
+                    var da2=new Day2(inputPath);
                       da2.solution();
                     break;
                 case 3:
-                    var da3=new Day3(mainPath+"input"+numberTask+".txt");
+                    var da3=new Day3(inputPath);
                     da3.solution();
+                    break;
+                case 4:
+                    var da4=new Day4("bgvyzdsv");
+                    da4.solution();
+                    break;
+                case 5:
+                    var da5=new Day5(inputPath);
+                    da5.solution();
+                    break;
+                case 6:
+                    var da6=new Day6(inputPath);
+                    da6.solution();
+                    break;
+                case 7:
+                    var day7=new Day7(inputPath);
+                    day7.solution();
+                    break;
+                case 8:
+                    var day8=new Day8(inputPath);
+                    day8.solution();
+                    break;
+                case 9:
+                    var day9=new Day9(inputPath);
+                    day9.solution();
+                    break;
+                case 10:
+                    var day10=new Day10("1321131112");
+                    day10.solution();
+                    break;
+                case 11:
+                    var day11=new Day11("vzbxkghb");
+                    day11.solution();
+                    break;
+                case 12:
+                    var day12=new Day12(inputPath);
+                    day12.solution();
+                    break;
                 default:
                     System.out.println("AoC issues are only for 25 days");
             }

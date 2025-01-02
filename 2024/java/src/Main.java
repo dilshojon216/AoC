@@ -2,6 +2,9 @@ import day1.Day1;
 import day2.Day2;
 import day3.Day3;
 import  day4.Day4;
+import day5.Day5;
+import  day6.Day6;
+
 import java.util.Scanner;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
@@ -34,6 +37,14 @@ public class Main {
                 case 4:
                     var day4=new Day4(mainPath+ "input" +numberTask+".txt");
                     day4.solution();
+                    break;
+                case 5:
+                    var day5=new Day5(mainPath+ "input" +numberTask+".txt");
+                    day5.solution();
+                    break;
+                case 6:
+                    var day6=new Day6(mainPath+ "input" +numberTask+".txt");
+                    day6.solution();
                     break;
                 default:
                     System.out.println("AoC issues are only for 25 days");

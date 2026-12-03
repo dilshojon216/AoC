@@ -489,7 +489,7 @@ function draw() {
   $("caption").innerHTML = S.phase === "start" ? "Avval jadvalning boshini diagonal tartibda to'ldirib, qonuniyatni ko'ramiz." : S.stage === "grid" ? `${S.shown}-kod: satr ${CELLS[S.shown - 1][0]}, ustun ${CELLS[S.shown - 1][1]}.` : S.stage === "index" ? `Diagonal d = ${S.r} + ${S.c} − 1 = ${fmt(S.d)}, indeks = d(d−1)/2 + ${S.c} = <b>${fmt(S.index)}</b>.` : S.phase === "done" ? `Barcha bitlar o'qildi. Kod: <b>${fmt(S.res)}</b>.` : `${S.bit}-bit = ${S.bits[S.bits.length - 1]}: ${S.bits[S.bits.length - 1] ? "natijaga base ko'paytirildi, so'ng " : ""}base kvadratga ko'tarildi.`;
   $("mem").innerHTML = row("d", fmt(S.d)) + row("qolgan daraja", fmt(S.e)) + row("base", S.base) + row("natija", S.res);
   showAnswer(1, S.ans[0], S.ans[0] === null ? "" : `indeks ${fmt(S.index)}`);
-  $("p2-val").textContent = "49 ⭐"; $("p2-val").className = "big wait"; $("p2-pill").textContent = "masala yo'q"; $("p2-sub").textContent = "Alohida yechiladigan savol yo'q: yulduz qolgan 49 tasi yig'ilgach beriladi.";
+  $("p2-val").textContent = "50 ⭐"; $("p2-val").className = "big"; $("p2-pill").textContent = "masala yo'q"; $("p2-sub").textContent = "Alohida yechiladigan savol yo'q: qolgan 49 yulduz yig'ilgach 50-si beriladi. 2015 yil to'liq yakunlandi.";
 }
 
 function render() { draw(); renderCode(); }

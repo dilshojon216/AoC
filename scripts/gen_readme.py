@@ -43,7 +43,7 @@ DAYS = {
   ("Wizard Simulator 20XX",2,"Dijkstra: eng kam mana bilan g'alaba"),
   ("Opening the Turing Lock",2,"Kichik interpretator va Collatz sikli"),
   ("It Hangs in the Balance",2,"Teng guruhlarga bo'lish: kombinatsiyalar"),
-  ("Let It Snow",1,"Diagonal indeks va tez daraja ko'tarish"),
+  ("Let It Snow",2,"Diagonal indeks va tez daraja ko'tarish"),
  ],
  2024: [
   ("Historian Hysteria",2,"Ikki ro'yxatni saralab solishtirish"),

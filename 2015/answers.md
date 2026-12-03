@@ -26,4 +26,4 @@
 | 22 | 953 | 1289 | Dijkstra; 2-qismda har navbatda -1 HP |
 | 23 | 170 | 247 | interpretator; 2-qismda a=1 |
 | 24 | 10439961859 | 72050269 | 3 va 4 teng guruh |
-| 25 | 2650453 | — | diagonal indeks + modpow; 2-qism 49 yulduz bilan |
+| 25 | 2650453 | ⭐ | diagonal indeks + modpow; 50-yulduz olindi, 2015 yakunlandi 🎄 |

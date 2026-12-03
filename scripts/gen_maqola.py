@@ -131,14 +131,15 @@ TEMPLATE = """<!doctype html>
 <meta name="description" content="{series} — {day}-kun">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 :root {{
   --bg: #f6f8f9; --ink: #1b2328; --muted: #5b6871; --line: #d5dce1; --panel: #eceff2;
   --amber: #b86f00; --amber-soft: #f3dfbf; --cold: #2d6c8c;
-  --display: "Big Shoulders Stencil Display", Impact, sans-serif;
-  --sans: "IBM Plex Sans", system-ui, sans-serif;
-  --serif: "IBM Plex Serif", Georgia, serif;
+  /* IBM Plex Serif oʻzbekcha ʻ ni keng boʻshliq bilan chizadi, shuning uchun Source Serif 4 */
+  --display: "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }}
 :root[data-theme=dark] {{
@@ -147,7 +148,7 @@ TEMPLATE = """<!doctype html>
 }}
 * {{ box-sizing: border-box; }}
 html {{ scroll-behavior: smooth; }}
-body {{ margin: 0; background: var(--bg); color: var(--ink); font: 20px/1.7 var(--serif); }}
+body {{ margin: 0; background: var(--bg); color: var(--ink); font: 21px/1.7 var(--serif); }}
 #progress {{ position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--amber); z-index: 9; }}
 header.top {{ display: flex; justify-content: space-between; align-items: center;
   max-width: 980px; margin: 0 auto; padding: 18px 24px; font: 600 14px var(--sans); }}
@@ -156,11 +157,11 @@ button.theme {{ background: none; border: 1px solid var(--line); border-radius: 
   padding: 6px 12px; font: 13px var(--sans); cursor: pointer; }}
 main {{ max-width: 700px; margin: 0 auto; padding: 24px 24px 80px; }}
 .kicker {{ font: 600 13px var(--sans); color: var(--amber); text-transform: uppercase; letter-spacing: .12em; }}
-h1.title {{ font: 800 clamp(44px, 8vw, 72px)/1 var(--display); margin: 14px 0 18px; letter-spacing: .01em; }}
+h1.title {{ font: 800 clamp(38px, 6.5vw, 58px)/1.1 var(--display); margin: 14px 0 18px; letter-spacing: -.02em; }}
 .meta {{ display: flex; flex-wrap: wrap; gap: 6px 16px; font: 14px var(--sans); color: var(--muted);
   padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }}
 .meta a {{ color: var(--cold); }}
-article h2 {{ font: 600 30px/1.25 var(--sans); margin: 56px 0 14px; }}
+article h2 {{ font: 600 29px/1.25 var(--sans); margin: 56px 0 14px; letter-spacing: -.01em; }}
 article h3 {{ font: 600 22px/1.3 var(--sans); margin: 36px 0 10px; }}
 article p, article li {{ margin: 0 0 22px; }}
 article li {{ margin-bottom: 8px; }}
@@ -237,19 +238,19 @@ LIST_TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maqolalar · AoC {year}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
 <style>
 :root {{ --bg: #f6f8f9; --ink: #1b2328; --muted: #5b6871; --line: #d5dce1; --amber: #b86f00; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg: #13181c; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --amber: #f0a83a; }} }}
-body {{ margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 "IBM Plex Sans", system-ui, sans-serif; }}
+body {{ margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 "Inter", system-ui, sans-serif; }}
 main {{ max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; }}
 a.home {{ color: var(--muted); text-decoration: none; font-size: 14px; }}
-h1 {{ font: 800 clamp(44px, 8vw, 68px)/1 "Big Shoulders Stencil Display", Impact, sans-serif; margin: 18px 0 6px; }}
+h1 {{ font: 800 clamp(38px, 6.5vw, 56px)/1.1 "Inter", system-ui, sans-serif; letter-spacing: -.02em; margin: 18px 0 6px; }}
 p.lead {{ color: var(--muted); margin: 0 0 32px; }}
 a.item {{ display: flex; gap: 20px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--line);
   color: var(--ink); text-decoration: none; }}
 a.item:hover b {{ color: var(--amber); }}
-a.item .n {{ font: 600 15px "IBM Plex Sans", system-ui, sans-serif; color: var(--amber); min-width: 28px; }}
+a.item .n {{ font: 600 15px "Inter", system-ui, sans-serif; color: var(--amber); min-width: 28px; }}
 a.item b {{ display: block; font-size: 21px; font-weight: 600; }}
 a.item small {{ color: var(--muted); font-size: 14px; }}
 </style>

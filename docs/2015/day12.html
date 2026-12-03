@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 12 · JSAbacusFramework.io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+/* Layout: sarlavha → boshqaruv → JSON daraxti (DFS) + ikki hisoblagich → kod/xotira → javoblar → xulosa */
+.sums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sumbox { border: 1px solid var(--c); background: var(--soft); border-radius: 6px; padding: 8px 12px; display: grid; min-width: 0; }
+.sumbox span { font-size: 12px; color: var(--muted); }
+.sumbox b { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 6vw, 38px); line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--c); }
+.tree { position: relative; max-height: 440px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 6px; font: 13px/1.6 var(--mono); }
+.tree .kids { padding-left: 14px; margin-left: 7px; border-left: 1px dotted var(--line); }
+.tree .row { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; border-radius: 3px; padding: 0 4px; }
+.tree .tg { font: 600 11px var(--mono); padding: 0 4px; width: 1.8em; min-width: 1.8em; border-radius: 3px; line-height: 1.4; }
+.tree .sp { display: inline-block; width: 1.8em; min-width: 1.8em; }
+.tree .k { color: var(--muted); }
+.tree .v { color: var(--muted); opacity: .7; }
+.tree .num.seen > .row .v { color: var(--ink); opacity: 1; font-weight: 600; }
+.tree .str.seen > .row .v { color: var(--muted); opacity: 1; }
+.tree .str.redv > .row .v { color: var(--bad); font-weight: 600; opacity: 1; }
+.tree .inred.seen > .row .v { text-decoration: line-through; color: var(--muted); font-weight: 400; }
+.tree .redobj > .row, .tree .redobj > .kids, .tree .redobj > .close { opacity: .5; }
+.tree .redobj > .row .br { color: var(--bad); }
+.tree .sum { font-size: 12px; color: var(--amber); }
+.tree .sum i { font-style: normal; color: var(--cold); }
+.tree .redobj > .row .sum { color: var(--bad); }
+.tree .row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); opacity: 1; }
+.tree .shut > .kids, .tree .shut > .close { display: none; }
+.tree .shut.obj > .row .br::after { content: " … }"; }
+.tree .shut.arr > .row .br::after { content: " … ]"; }
+.tree .close { padding-left: calc(1.8em + 10px); }
+.path { display: flex; flex-wrap: wrap; gap: 4px; }
+.path span { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.path span.red { border-color: var(--bad); color: var(--bad); }
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 12</div>
+    <h1>JSAbacus<span>Framework.io</span></h1>
+    <p class="lede">Elflarning buxgalteriya hujjati bitta katta JSON: ichma-ich obyektlar <code>{}</code>, massivlar <code>[]</code>, sonlar va satrlar. <b>1-qism:</b> hujjatdagi barcha sonlarning yig'indisi. <b>2-qism:</b> xuddi shu yig'indi, lekin qiymatlaridan biri <code>"red"</code> bo'lgan har bir <i>obyekt</i> ichidagi hamma narsasi bilan hisobdan chiqariladi (massivdagi <code>"red"</code> hech narsaga ta'sir qilmaydi). Quyida daraxt chuqurlik bo'yicha (DFS) aylanib chiqiladi: ikkala yig'indi bir vaqtda yuradi.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Misol</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="60"> <output id="speed-out">60/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="JSON daraxti">
+    <div class="stage-head">
+      <h2 id="stage-title">JSON daraxti</h2>
+      <div class="stats">
+        <span>tugun: <b id="st-seen">0</b> / <b id="st-total">0</b></span>
+        <span>chuqurlik: <b id="st-depth">0</b></span>
+        <span>"red" obyektlar: <b id="st-red">0</b></span>
+      </div>
+    </div>
+    <div class="sums">
+      <div class="sumbox part1"><span>1-qism: barcha sonlar</span><b id="sum1">0</b></div>
+      <div class="sumbox part2"><span>2-qism: "red" obyektlarsiz</span><b id="sum2">0</b></div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="tree" id="tree" aria-label="JSON daraxti, ▸/▾ tugmalari bilan ochib-yopish mumkin"></div>
+    <div class="stats"><span>▸/▾ bilan istalgan tugunni ochib-yopish mumkin. <span style="color:var(--amber)">Σ</span> = 1-qism yig'indisi, <span style="color:var(--cold)">Σ₂</span> = 2-qism yig'indisi (farq qilsa).</span></div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">DFS</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>barcha sonlar yig'indisi</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>"red" obyektlarsiz</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>1-qismga JSON parser kerak emas.</b> Sonlar qayerda turganining ahamiyati yo'q, shuning uchun matndan <code>-?\d+</code> regex bilan hamma sonni olib qo'shish yetadi. Bu bitta o'tish, O(n). Faqat minus belgisini unutmaslik kerak: <code>\d+</code> o'zi manfiy sonlarni musbat qilib qo'shib yuboradi.</li>
+      <li><b>2-qismga esa tuzilma kerak.</b> «Qaysi obyekt ichida?» degan savol paydo bo'ldi, demak daraxtni rekursiv (DFS) aylanish kerak. Qoida faqat obyektlarga tegishli: <code>[1,"red",5]</code> massivi to'liq hisobga olinadi, <code>{"c":"red","b":2}</code> esa ichidagi hamma narsa bilan 0 ga aylanadi. Demo ma'lumotda 979 ta konteyner va 2 886 ta qiymat bor, chuqurlik atigi 7, shuning uchun rekursiya xavfsiz.</li>
+      <li><b>Tillar orasidagi eng katta farq: standart kutubxona.</b> Python'da <code>json.loads</code> + <code>isinstance</code>, Go'da <code>encoding/json</code> + <code>switch v := node.(type)</code> yetarli bo'ldi. Rust'ning standart kutubxonasida JSON yo'q (serde tashqi crate), Java versiyasi ham kutubxonasiz yozilgan. Shuning uchun ikkalasida <code>pos</code> ko'rsatkichli ~60 qatorlik kichik rekursiv o'quvchi bor: har bir belgi turi (<code>{</code>, <code>[</code>, <code>"</code>, raqam) o'z funksiyasiga boradi.</li>
+      <li><b>Oqimli o'quvchi «red» obyektni baribir oxirigacha o'qishi shart.</b> Python va Go butun daraxtni xotiraga olgan, shuning uchun <code>"red"</code> ni ko'rishi bilan 0 qaytaradi. Java/Rust o'quvchisi esa matn ustida yuradi: obyekt ichidan erta chiqib ketsa, <code>pos</code> noto'g'ri joyda qoladi. Shuning uchun u <code>red = true</code> deb belgilab qo'yadi, obyektni <code>}</code> gacha o'qiydi va faqat shundan keyin yig'indini tashlab yuboradi.</li>
+      <li><b>Go'dagi kichik nozikliklar.</b> <code>encoding/json</code> hamma sonni <code>float64</code> qilib beradi. Butun sonlar 2⁵³ gacha aniq saqlanadi, bu inputga yetarli, lekin buni bilish kerak. <code>map</code> ni aylanish tartibi esa tasodifiy. Shunga qaramay <code>"red"</code> topilishi bilan 0 qaytarish to'g'ri: natija tartibga bog'liq emas, chunki bunday obyektning yig'indisi baribir tashlab yuboriladi.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam (bitta tugun). Animatsiya 1-qism uchun ham daraxtni aylanadi. Haqiqiy kodda 1-qism regex bilan, daraxtsiz hisoblanadi, lekin natija bir xil.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const EXAMPLE_TEXT = '[1,{"c":"red","b":2},3,{"d":"red","e":[1,2,3,4],"f":5},[1,"red",5],{"a":{"b":4},"c":-1}]';
+// sintetik demo ma'lumot
+const INPUT_TEXT = "{\"qaa\":{\"x\":[{\"w\":{\"w\":[\"teal\",[\"teal\"],\"navy\",\"navy\",133],\"u\":{\"x\":\"navy\",\"w\":{\"v\":87,\"u\":\"gold\",\"w\":\"lime\",\"y\":4,\"k\":139,\"z\":\"teal\"},\"u\":90},\"x\":{\"z\":[60,3,-37,\"gold\",91],\"w\":176,\"x\":77,\"v\":\"teal\"},\"k\":179},\"v\":\"navy\",\"k\":103,\"y\":[\"teal\",\"navy\",-40,119]},\"gold\",{\"u\":{\"k\":\"navy\",\"z\":{\"y\":[\"lime\",42],\"z\":-11,\"v\":{\"k\":146,\"y\":13,\"z\":\"red\",\"x\":61},\"x\":[89,\"teal\"],\"w\":\"gold\"},\"x\":[\"gold\",{\"x\":-21,\"z\":36},\"navy\",[169,105,171,\"teal\",48,106,\"teal\"]],\"u\":130,\"w\":89},\"k\":43},62,\"teal\",\"navy\",14],\"y\":{\"u\":\"red\",\"z\":\"teal\",\"k\":[\"lime\",47,{\"k\":-14,\"v\":64,\"w\":[{\"u\":56},[28,35,-11,30,-29],\"red\",{\"y\":110},-11,134,[56]],\"y\":\"navy\",\"z\":142}],\"w\":-15},\"z\":{\"x\":\"lime\"},\"w\":40,\"u\":-24},\"qab\":[\"gold\",{\"k\":{\"y\":{\"x\":\"navy\",\"v\":{\"z\":166,\"y\":22,\"k\":[101,\"teal\",34,\"lime\"],\"x\":\"gold\",\"u\":\"gold\"},\"u\":\"teal\",\"z\":\"lime\"},\"z\":141},\"u\":114,\"w\":[144,{\"k\":[\"lime\"],\"v\":\"gold\",\"u\":\"gold\",\"y\":97,\"x\":61}],\"z\":\"lime\",\"y\":[\"navy\",111,{\"w\":{\"x\":126,\"y\":\"navy\",\"u\":{\"y\":146,\"v\":\"teal\",\"w\":-22,\"z\":\"lime\"},\"z\":[137,101]},\"u\":139,\"k\":\"red\"},\"gold\"]},{\"u\":\"lime\",\"v\":\"gold\"},\"red\",-17,\"lime\"],\"qac\":{\"x\":\"teal\",\"y\":\"teal\",\"z\":21,\"w\":\"lime\",\"u\":43},\"qad\":[119,\"teal\",96,-10,\"lime\",\"teal\"],\"qae\":{\"x\":108,\"y\":[{\"z\":29,\"y\":153},[\"navy\",85,-9,\"lime\",[[132],\"navy\",{\"w\":\"red\",\"u\":75,\"z\":98},160,\"red\",56,102],{\"v\":92,\"k\":150,\"u\":\"navy\",\"y\":131,\"w\":52},133],69,\"gold\",147],\"z\":\"teal\",\"w\":150,\"u\":[64,\"lime\",\"teal\"]},\"qaf\":[\"lime\",\"gold\",\"teal\",26,79,29],\"qag\":{\"x\":150,\"y\":-23,\"z\":128,\"w\":2,\"u\":1},\"qah\":[\"navy\",13,20,\"red\",\"lime\",102],\"qai\":{\"x\":\"gold\",\"y\":[62,[143,[[\"lime\",\"navy\",\"teal\",\"gold\",\"lime\",1,{\"w\":\"lime\",\"z\":18,\"v\":86,\"k\":\"teal\",\"x\":112,\"u\":152}],{\"u\":[19],\"v\":56,\"k\":\"navy\",\"w\":\"gold\",\"y\":75,\"z\":\"gold\"},{\"x\":{\"z\":\"teal\",\"w\":\"lime\",\"u\":130,\"k\":104}},-7,[\"red\",-7,{\"w\":-33}],-7],\"navy\",\"navy\",\"navy\",[49,138,93,\"gold\",142,\"red\",\"teal\"],[{\"k\":\"gold\",\"x\":40,\"v\":[\"gold\",94,24,\"red\"],\"u\":\"navy\"},-7]]],\"z\":{\"k\":\"teal\"},\"w\":12,\"u\":46},\"qaj\":[60,\"red\",[\"teal\",\"lime\",\"lime\",-16,-8],-29,164,\"navy\"],\"qak\":{\"x\":29,\"y\":151,\"z\":-38,\"w\":-2,\"u\":146},\"qal\":[43,75,\"navy\",\"teal\",\"navy\",{\"k\":\"navy\",\"y\":78,\"u\":47}],\"qam\":{\"x\":2,\"y\":{\"u\":\"lime\",\"y\":\"teal\"},\"z\":\"teal\",\"w\":{\"u\":4,\"v\":70,\"x\":{\"v\":20,\"z\":132,\"y\":8,\"u\":\"lime\"},\"k\":-38,\"w\":\"gold\"},\"u\":[\"red\",77,[\"red\",\"navy\",\"gold\",\"lime\",169,\"gold\"],38,-7]},\"qan\":[110,[{\"v\":62,\"k\":[\"teal\",\"lime\",[\"navy\",165,{\"y\":-8,\"x\":33,\"k\":\"gold\",\"z\":67},\"lime\",[\"teal\",-2,-34,-1],-15],145,{\"u\":48,\"x\":[\"teal\"],\"k\":\"navy\",\"y\":163},\"teal\",\"lime\"],\"u\":{\"u\":{\"y\":\"navy\",\"k\":\"gold\",\"u\":[\"lime\",120,154,\"gold\",140,-3],\"z\":{\"v\":82,\"u\":\"teal\",\"x\":113,\"y\":46,\"w\":154},\"v\":[-2,43,-6,167,\"gold\",44],\"w\":[-18,172,\"red\",11,128,\"red\"]},\"w\":\"navy\",\"v\":{\"v\":-5,\"z\":[\"red\",-14],\"k\":{\"x\":\"teal\",\"z\":44,\"k\":91,\"u\":\"teal\",\"w\":165},\"w\":\"navy\",\"x\":29,\"u\":133},\"x\":145,\"z\":104,\"y\":60},\"x\":16},100],[{\"z\":95,\"u\":{\"x\":176,\"v\":\"gold\",\"z\":{\"y\":165,\"k\":\"navy\",\"x\":[\"gold\",35,\"teal\",-38],\"v\":\"gold\",\"z\":\"teal\",\"u\":159},\"k\":133,\"u\":54,\"y\":115},\"x\":-15,\"k\":-31}],138,{\"u\":[160,\"lime\",\"navy\"]},\"teal\"],\"qao\":{\"x\":51,\"y\":\"red\",\"z\":\"navy\",\"w\":[\"gold\",35,\"teal\",92,{\"u\":[\"teal\",\"teal\",173,\"teal\"]},{\"v\":\"teal\",\"y\":62,\"w\":106},28],\"u\":\"lime\"},\"qap\":[164,{\"w\":\"lime\",\"k\":\"gold\"},\"teal\",167,148,\"lime\"],\"qaq\":{\"x\":\"teal\",\"y\":\"navy\",\"z\":21,\"w\":[\"gold\",{\"k\":\"teal\",\"x\":[-28]},103,[\"red\"],[{\"y\":\"lime\",\"u\":\"gold\",\"z\":\"teal\",\"w\":{\"k\":147,\"v\":-4},\"v\":{\"z\":{\"y\":\"teal\",\"k\":143,\"x\":\"gold\"},\"u\":142,\"w\":[130],\"x\":[-5,-7,\"teal\",\"teal\"]}},\"lime\",\"navy\",\"gold\"]],\"u\":[{\"k\":{\"z\":\"teal\",\"u\":\"teal\",\"x\":{\"y\":\"navy\",\"v\":\"gold\",\"k\":[\"navy\",\"lime\",19],\"w\":[\"teal\",\"gold\",86,172,\"red\",-29],\"x\":60},\"v\":\"navy\"},\"u\":\"red\",\"v\":\"navy\"},\"teal\",\"navy\"]},\"qar\":[{\"k\":[\"gold\",[\"lime\",\"lime\",50,-28,82,{\"z\":93,\"y\":\"red\",\"u\":[\"navy\"],\"k\":\"navy\",\"x\":84,\"v\":\"gold\"},88]],\"x\":\"teal\",\"z\":\"teal\",\"v\":\"red\",\"y\":90},52,\"lime\",{\"y\":{\"w\":[{\"w\":46,\"x\":\"navy\",\"u\":[\"navy\",1,\"gold\",\"gold\",10,110,110],\"z\":144,\"v\":{\"z\":\"gold\"},\"k\":\"red\"},{\"z\":{\"u\":\"gold\"},\"u\":{\"w\":60,\"u\":\"gold\"}},[\"gold\",-35,-14]],\"x\":\"gold\",\"y\":\"gold\"},\"z\":-22,\"w\":9,\"v\":\"gold\",\"u\":149,\"x\":179},\"navy\",\"lime\"],\"qas\":{\"x\":166,\"y\":98,\"z\":{\"k\":{\"w\":51,\"z\":\"lime\",\"y\":\"lime\",\"k\":43,\"u\":110,\"x\":\"teal\"},\"x\":{\"v\":\"navy\"},\"w\":\"lime\",\"u\":19,\"y\":[[\"lime\",{\"w\":118,\"x\":{\"w\":\"teal\",\"k\":\"gold\",\"y\":132,\"u\":54,\"z\":47,\"v\":\"navy\"},\"y\":\"navy\",\"k\":\"gold\",\"v\":{\"v\":88}},[\"lime\",160,{\"u\":\"teal\",\"k\":132,\"y\":147,\"v\":\"red\",\"w\":97},160,{\"w\":108,\"y\":24},\"lime\"],\"gold\",\"navy\"],-36,89,154,{\"k\":\"navy\",\"x\":{\"x\":{\"x\":-26,\"w\":151,\"y\":\"teal\",\"u\":\"gold\",\"z\":\"lime\"},\"v\":\"navy\"},\"v\":128},\"lime\"]},\"w\":[\"navy\",-11,[\"navy\",\"lime\",40,80],54,{\"y\":-2,\"u\":{\"z\":{\"w\":{\"x\":\"red\",\"y\":\"navy\",\"z\":148,\"k\":\"navy\"}},\"y\":\"lime\",\"k\":-10,\"u\":{\"u\":[63,157,34],\"v\":\"red\",\"y\":\"gold\"},\"x\":\"teal\"},\"k\":[\"gold\",\"gold\",81,[-22,{\"y\":84,\"k\":-28}],\"teal\"],\"v\":\"teal\",\"w\":127},{\"v\":\"red\",\"k\":\"navy\",\"x\":{\"v\":\"navy\",\"k\":\"lime\",\"u\":177},\"y\":{\"v\":173,\"z\":\"gold\",\"x\":-37,\"y\":[{\"y\":25,\"z\":\"navy\",\"v\":51,\"w\":105,\"u\":\"lime\"}],\"w\":{\"y\":[43,\"gold\",58,103,\"gold\"],\"x\":-27,\"k\":\"navy\",\"v\":136,\"z\":99,\"w\":-18},\"u\":51},\"w\":{\"z\":166}},{\"u\":[1]}],\"u\":62},\"qat\":[\"navy\",{\"y\":38,\"v\":[101,93,39,161]},[[142],\"gold\",96,173,{\"x\":-5},6],93,\"teal\",\"lime\"],\"qau\":{\"x\":49,\"y\":\"gold\",\"z\":[164],\"w\":\"navy\",\"u\":41},\"qav\":[150,{\"z\":2,\"w\":69,\"v\":\"gold\",\"k\":41},[[\"navy\",{\"w\":{\"z\":143,\"w\":149,\"x\":\"gold\"}}],152,{\"w\":97,\"y\":{\"v\":164,\"u\":84,\"z\":\"navy\",\"k\":[22,{\"k\":52,\"x\":129,\"z\":\"navy\",\"w\":\"lime\",\"v\":\"lime\"},\"lime\",159,16,[141,\"red\",\"lime\"],\"teal\"]}},\"lime\",123],\"navy\",\"teal\",[[177,163],\"navy\"]],\"qaw\":{\"x\":[{\"x\":104,\"v\":\"teal\",\"k\":[-33],\"y\":10},\"red\"],\"y\":\"navy\",\"z\":\"red\",\"w\":\"teal\",\"u\":\"lime\"},\"qax\":[\"gold\",\"navy\",152,71,100,\"teal\"],\"qay\":{\"x\":{\"w\":[-29,161,{\"v\":66,\"k\":\"red\"},-7,\"gold\",{\"v\":[{\"x\":152,\"w\":\"gold\",\"k\":99},-16,[\"gold\",93,173,\"red\",116,\"red\"],10,[70],\"navy\",-25],\"k\":103},[30,\"teal\",[\"gold\",28,150],\"gold\",42,128]],\"k\":130,\"u\":\"gold\",\"v\":121,\"z\":{\"w\":\"navy\",\"x\":\"navy\"},\"x\":[\"gold\",105]},\"y\":\"teal\",\"z\":\"teal\",\"w\":\"teal\",\"u\":\"navy\"},\"qaz\":[\"red\",-12,{\"v\":95,\"k\":133,\"u\":{\"x\":{\"x\":136,\"u\":\"gold\"},\"k\":[[\"gold\"],\"gold\"],\"v\":167,\"z\":{\"x\":-3,\"v\":\"navy\",\"w\":\"red\",\"u\":\"teal\",\"y\":{\"u\":27,\"w\":\"navy\",\"x\":\"gold\",\"v\":\"gold\",\"z\":-34,\"k\":[35,\"gold\",23,107,87,124]},\"z\":\"gold\"},\"u\":67},\"w\":\"lime\",\"x\":\"teal\"},{\"v\":68,\"x\":[-1],\"y\":97,\"z\":\"teal\"},147,\"gold\"],\"qba\":{\"x\":{\"k\":57,\"x\":[\"lime\",175]},\"y\":\"lime\",\"z\":\"red\",\"w\":{\"x\":-30,\"z\":[38,{\"k\":\"gold\",\"z\":[139,[\"navy\",128,128]],\"y\":\"teal\"},\"lime\",{\"k\":\"red\",\"u\":62,\"x\":\"lime\",\"z\":\"lime\",\"y\":163},\"red\"],\"u\":{\"w\":2,\"v\":98,\"u\":{\"y\":{\"z\":{\"x\":37,\"y\":132,\"k\":\"teal\",\"z\":-6},\"k\":135,\"x\":\"gold\"},\"u\":\"teal\",\"v\":\"gold\"},\"k\":\"teal\",\"x\":[\"gold\",{\"z\":96,\"k\":-18,\"v\":{\"y\":176,\"u\":16,\"k\":-30,\"x\":\"gold\"},\"w\":\"teal\",\"y\":\"gold\"},59]},\"k\":111},\"u\":{\"w\":[\"teal\",-27,\"navy\",[\"gold\",4,\"lime\",\"gold\",\"navy\",86,54],179],\"z\":176,\"u\":\"lime\",\"x\":165,\"v\":56,\"y\":\"navy\"}},\"qbb\":[\"navy\",{\"w\":19,\"x\":91,\"k\":{\"z\":\"gold\"},\"v\":\"teal\",\"z\":39},\"gold\",\"gold\",{\"u\":[{\"y\":62},158,\"gold\",\"teal\",104,[{\"y\":134,\"u\":76,\"w\":\"teal\"}]]},176],\"qbc\":{\"x\":\"lime\",\"y\":60,\"z\":{\"w\":{\"u\":{\"v\":{\"w\":-34,\"k\":[70,99,89,\"lime\",\"lime\",\"gold\"],\"v\":\"navy\",\"u\":[\"navy\",178,\"lime\",157,\"red\",83,-2],\"y\":{\"x\":146},\"z\":\"teal\"},\"u\":[51,-12,41,\"gold\",{\"w\":7,\"u\":-27,\"z\":50,\"k\":\"gold\",\"y\":\"teal\",\"v\":144},\"navy\"],\"w\":140},\"k\":[\"lime\",[85,159,{\"y\":\"gold\",\"k\":112,\"v\":\"lime\"},[177,80,\"red\",31,77,98,138],\"lime\",-14],\"red\",\"gold\",[{\"k\":\"lime\",\"x\":\"teal\",\"u\":134,\"w\":135,\"y\":\"lime\",\"v\":\"teal\"},[155,\"red\",166,139,170],161,145,[133,60,111,-3,76],102],\"teal\"],\"v\":117,\"y\":60}},\"w\":-32,\"u\":\"navy\"},\"qbd\":[\"gold\",{\"x\":\"teal\"},-2,160,{\"k\":\"teal\"},{\"x\":\"navy\",\"k\":[\"gold\",91,\"teal\",179,[{\"z\":\"navy\",\"x\":111,\"w\":\"lime\",\"v\":-10,\"u\":\"lime\"},159,[\"lime\",{\"y\":118,\"z\":17,\"x\":\"lime\",\"v\":-8,\"k\":47,\"u\":119},24,{\"z\":48,\"y\":-40,\"v\":\"navy\",\"u\":83,\"k\":164},\"red\",-4],{\"v\":140,\"y\":151,\"k\":[83],\"u\":\"red\",\"w\":174},\"lime\",18,[\"navy\",{\"z\":110,\"u\":\"lime\",\"k\":\"navy\",\"w\":165},\"gold\",48,\"teal\",-27]],[\"navy\",119,{\"u\":160,\"y\":2,\"w\":\"navy\",\"k\":\"teal\",\"v\":\"teal\",\"x\":[71,42,-30]},180,87,{\"k\":[\"gold\",\"gold\",109,41],\"z\":[-13],\"y\":\"lime\"},{\"u\":142,\"z\":{\"x\":166,\"v\":\"gold\",\"w\":\"gold\"}}],{\"w\":98}],\"w\":\"gold\"}],\"qbe\":{\"x\":[\"gold\"],\"y\":113,\"z\":[122],\"w\":127,\"u\":[\"gold\",\"gold\",\"red\",{\"y\":153},71]},\"qbf\":[36,\"navy\",-8,{\"u\":-40},\"navy\",[[95,-35,{\"v\":{\"k\":0,\"y\":[178,\"gold\",170,131,25],\"x\":\"lime\",\"w\":145,\"z\":[\"red\",30,42,127,115,27,122]}},{\"k\":{\"z\":33,\"k\":\"lime\",\"w\":-1,\"v\":\"lime\"}},{\"y\":[\"gold\",\"gold\",\"gold\",\"gold\",{\"y\":\"lime\",\"v\":115,\"z\":18,\"u\":\"teal\",\"w\":\"red\",\"k\":\"lime\"},\"gold\",83],\"w\":7,\"z\":{\"k\":[55,173,39,\"red\",\"navy\"],\"y\":\"teal\"},\"x\":\"lime\"}]]],\"qbg\":{\"x\":{\"y\":{\"y\":139,\"k\":\"red\"},\"u\":\"lime\",\"x\":\"navy\",\"w\":[\"navy\",\"red\",\"lime\",73]},\"y\":\"lime\",\"z\":\"teal\",\"w\":\"navy\",\"u\":\"lime\"},\"qbh\":[50,{\"u\":{\"k\":\"gold\"},\"z\":131,\"k\":\"red\",\"y\":122},\"navy\",69,[125,[1,\"lime\",\"lime\",[20,-38,-29,\"navy\",40,[139,{\"u\":-22,\"w\":\"lime\",\"x\":-31}]],16,\"navy\"],[138,{\"u\":[\"teal\"],\"k\":\"gold\",\"y\":64,\"v\":\"teal\",\"w\":\"navy\"},130,\"teal\",\"red\",\"navy\"]],{\"x\":[{\"y\":\"gold\",\"x\":142,\"v\":[\"red\",\"red\",[177,58,137],23,[-39,\"gold\",\"navy\",\"lime\",113]]},\"navy\",\"gold\",\"navy\",[\"red\",29,-3,\"lime\",\"lime\",-6],153],\"k\":74,\"w\":81,\"u\":{\"y\":160,\"v\":[[{\"u\":44,\"w\":\"gold\",\"y\":44,\"z\":\"red\",\"x\":51,\"v\":\"gold\"},[\"red\",\"red\",122,60,\"lime\",113]],\"lime\",148,137],\"x\":{\"z\":\"navy\",\"w\":[[\"gold\"]]}},\"y\":{\"u\":{\"u\":\"teal\",\"z\":\"navy\",\"w\":-24},\"w\":176,\"k\":93,\"y\":[{\"u\":[\"teal\",\"navy\",45,\"navy\",\"gold\"],\"k\":\"lime\",\"w\":[\"gold\",58,132],\"v\":[-13,13,-38,-22,\"navy\",\"lime\"],\"x\":102,\"z\":90},{\"v\":[\"navy\",\"teal\",130,176,\"teal\",\"navy\"]}],\"v\":178,\"z\":-12},\"v\":137}],\"qbi\":{\"x\":\"lime\",\"y\":67,\"z\":[\"gold\",94],\"w\":{\"v\":144,\"y\":39,\"x\":-6,\"k\":{\"v\":\"lime\",\"u\":{\"k\":[{\"v\":0,\"z\":170,\"u\":175,\"y\":69,\"k\":-6,\"w\":2}],\"z\":146,\"u\":163,\"w\":\"lime\"},\"z\":{\"x\":149,\"v\":\"teal\"},\"w\":\"teal\",\"k\":\"lime\",\"y\":\"red\"},\"z\":41},\"u\":38},\"qbj\":[\"navy\",14,[\"lime\",-18],\"teal\",46,\"navy\"],\"qbk\":{\"x\":[116],\"y\":67,\"z\":78,\"w\":\"gold\",\"u\":175},\"qbl\":[-9,\"lime\",[171,98,-38],{\"v\":92,\"u\":{\"y\":-12,\"z\":44,\"k\":\"teal\",\"x\":0},\"x\":\"red\",\"w\":[-24,78,\"navy\",123,81]},\"navy\",{\"v\":\"teal\",\"y\":\"lime\",\"k\":123,\"u\":\"gold\",\"z\":\"navy\",\"x\":131}],\"qbm\":{\"x\":\"navy\",\"y\":-5,\"z\":-1,\"w\":\"red\",\"u\":17},\"qbn\":[\"gold\",\"navy\",[\"gold\",\"teal\",{\"k\":[{\"z\":[50,75],\"v\":\"red\",\"k\":\"teal\",\"u\":[\"teal\",91,139,\"lime\",\"red\"]},[-34],\"teal\",[87,{\"x\":133,\"v\":111,\"y\":-13},[123,168,36,171,\"navy\"],[\"red\",\"lime\",-15,167,124],{\"w\":100,\"z\":\"gold\",\"y\":-5,\"u\":151},{\"x\":\"teal\",\"y\":\"navy\"},\"lime\"],\"gold\"]},\"red\",[[\"gold\",\"red\",\"navy\",\"gold\",[\"teal\",\"navy\",38],[\"teal\"],\"gold\"],174,\"teal\"],-25],{\"y\":-19,\"v\":[\"lime\",{\"z\":29,\"x\":[-27,173,\"navy\",{\"y\":\"gold\",\"z\":24,\"k\":-7},{\"u\":\"navy\",\"y\":-4,\"w\":79}],\"v\":151},92,\"red\"],\"w\":\"gold\",\"u\":127},167,\"navy\"],\"qbo\":{\"x\":34,\"y\":[{\"v\":65,\"x\":-4,\"y\":[{\"k\":\"gold\",\"y\":{\"x\":\"teal\",\"y\":-29,\"u\":123,\"z\":\"lime\",\"v\":\"navy\",\"k\":81},\"w\":43,\"u\":\"gold\",\"z\":{\"z\":\"red\",\"v\":166,\"k\":86,\"w\":-3},\"v\":\"navy\"},\"red\",\"navy\",{\"z\":\"red\",\"k\":\"lime\",\"y\":-29,\"x\":84},42]}],\"z\":[[[94,{\"k\":{\"v\":-34,\"z\":\"navy\",\"w\":171,\"k\":73,\"x\":\"lime\",\"y\":55},\"x\":{\"u\":\"lime\",\"x\":\"navy\",\"k\":86,\"z\":56,\"v\":\"teal\",\"y\":\"gold\"}},-6,12,3,\"teal\",-25],163,[69,17,-26,131]]],\"w\":143,\"u\":\"navy\"},\"qbp\":[\"navy\",84,79,86,146,125],\"qbq\":{\"x\":[{\"y\":\"gold\",\"w\":[-9],\"x\":\"navy\",\"v\":61,\"z\":[\"lime\",\"gold\",77,59,\"teal\",[\"red\"],{\"y\":118}],\"u\":\"gold\"},133,-33,[59,\"gold\",[154,{\"x\":77,\"y\":\"lime\"}],67,\"lime\"],-34,\"teal\",\"navy\"],\"y\":-7,\"z\":\"gold\",\"w\":-9,\"u\":\"teal\"},\"qbr\":[\"navy\",133,87,-33,\"lime\",\"navy\"],\"qbs\":{\"x\":{\"x\":\"navy\",\"y\":153,\"v\":137,\"w\":\"red\"},\"y\":{\"w\":-2,\"u\":{\"z\":\"gold\"},\"z\":\"teal\",\"y\":61,\"x\":\"lime\"},\"z\":19,\"w\":[\"teal\",\"navy\",24,\"navy\",[[\"gold\"]]],\"u\":\"teal\"},\"qbt\":[178,{\"w\":{\"x\":141,\"w\":{\"u\":85,\"k\":{\"v\":171},\"x\":[[-26,-30,26],[\"lime\",-18,49,\"navy\"],{\"w\":-16,\"k\":147,\"z\":54,\"x\":110}],\"y\":\"teal\",\"v\":158},\"u\":\"teal\"}},\"navy\",-6,\"gold\",{\"z\":145,\"k\":82}],\"qbu\":{\"x\":\"navy\",\"y\":128,\"z\":\"lime\",\"w\":\"lime\",\"u\":\"gold\"},\"qbv\":[[-13,12,\"navy\"],-26,\"lime\",14,\"lime\",32],\"qbw\":{\"x\":{\"z\":\"teal\",\"y\":96,\"x\":{\"y\":147,\"w\":\"navy\",\"z\":\"lime\",\"v\":142}},\"y\":102,\"z\":\"gold\",\"w\":\"lime\",\"u\":{\"w\":140,\"y\":-27,\"v\":104,\"z\":[128,\"navy\",\"lime\",{\"v\":146,\"w\":{\"u\":{\"w\":\"gold\",\"x\":\"lime\"},\"z\":\"lime\"}}],\"x\":[[[27,{\"z\":\"lime\",\"v\":20},\"lime\",152],[[17,\"lime\"],173,\"navy\",50,168,\"gold\",26],-27],{\"k\":163,\"y\":\"red\",\"w\":134},33,[\"teal\",91,\"teal\",{\"x\":[\"lime\"],\"y\":{\"z\":-10,\"x\":-17,\"u\":\"gold\",\"k\":19},\"k\":\"navy\",\"w\":\"gold\"},{\"u\":12,\"x\":\"teal\",\"k\":154,\"w\":\"teal\"},120,\"teal\"]]}},\"qbx\":[56,{\"u\":39,\"x\":-32,\"y\":{\"y\":[129],\"u\":-4,\"x\":{\"k\":160,\"u\":\"gold\",\"w\":\"teal\"}},\"v\":[48,\"red\"],\"k\":[21,\"teal\",90,{\"u\":\"navy\",\"v\":\"gold\",\"z\":-7},{\"z\":170},\"teal\",\"gold\"],\"z\":[[-15,{\"u\":[\"red\",\"navy\",73,140,18,\"lime\",151],\"z\":\"navy\",\"y\":\"lime\",\"k\":\"gold\"},95,\"teal\",68,{\"w\":{\"y\":150,\"u\":117,\"k\":\"lime\",\"w\":-14},\"u\":133,\"k\":\"navy\",\"v\":5},\"gold\"]]},{\"x\":\"gold\",\"z\":180},{\"w\":{\"z\":\"lime\",\"v\":108},\"k\":\"navy\",\"y\":40,\"x\":{\"z\":\"navy\",\"x\":\"gold\",\"u\":\"red\",\"y\":-4,\"k\":12,\"v\":\"gold\"}},-17,\"teal\"],\"qby\":{\"x\":[\"gold\",\"navy\",83,1],\"y\":\"teal\",\"z\":\"lime\",\"w\":177,\"u\":\"lime\"},\"qbz\":[{\"u\":177,\"w\":-28},{\"w\":{\"u\":[[\"teal\",139,[\"teal\",\"lime\",39]],[48,\"gold\",[131,21],{\"z\":84,\"v\":\"lime\",\"w\":103,\"x\":\"gold\"}],\"teal\",{\"z\":[\"red\",21,\"teal\",\"lime\",\"gold\"],\"w\":{\"z\":-13,\"k\":130},\"k\":{\"k\":-5,\"z\":161,\"x\":110}},46],\"y\":{\"u\":\"lime\",\"v\":{\"x\":160,\"y\":5,\"u\":\"navy\"},\"k\":{\"y\":[77,\"gold\",-5,\"gold\",113,21,97],\"u\":\"gold\",\"w\":\"gold\",\"v\":45},\"y\":105},\"z\":{\"k\":\"navy\",\"v\":{\"u\":83,\"x\":\"teal\",\"z\":\"gold\"},\"z\":[-24,17,3,[40,141,159,7,\"teal\",59],\"navy\"],\"u\":\"lime\"}},\"v\":{\"x\":\"red\",\"z\":\"red\",\"v\":63,\"y\":70},\"x\":\"red\"},35,{\"z\":110,\"x\":\"lime\",\"v\":{\"z\":\"gold\",\"x\":[\"navy\"],\"k\":{\"y\":13,\"k\":\"lime\"},\"u\":39},\"w\":\"red\"},147,\"teal\"],\"qca\":{\"x\":34,\"y\":14,\"z\":{\"k\":{\"w\":-13,\"v\":\"red\",\"u\":{\"v\":\"navy\",\"w\":\"teal\"},\"x\":136},\"u\":124,\"v\":[\"navy\",\"gold\",157,[[\"navy\"],\"navy\",\"red\"],-3,\"navy\"],\"w\":[-25,[[\"lime\",132,{\"z\":5},\"lime\",[49,132],\"red\"],\"navy\",39,{\"x\":\"navy\",\"u\":\"gold\",\"z\":-2,\"w\":29,\"v\":\"navy\"}],[[\"lime\",\"lime\",22,109,[24,\"navy\",-7],{\"w\":\"lime\",\"x\":134,\"u\":\"navy\",\"k\":176}],-26,[\"gold\"],\"teal\",\"gold\",14],\"lime\",\"lime\"],\"z\":{\"k\":100}},\"w\":[22,{\"u\":\"teal\",\"y\":160,\"x\":-12,\"z\":\"lime\",\"w\":[\"lime\",{\"w\":\"teal\",\"x\":\"teal\",\"k\":\"red\",\"z\":{\"v\":26,\"w\":60,\"k\":-37,\"y\":\"teal\"},\"y\":{\"k\":\"gold\"}},[{\"w\":\"gold\"},{\"k\":-3,\"z\":0,\"x\":126,\"u\":34},[-18,\"gold\",\"lime\"],\"gold\"]]},[47],{\"k\":[111,113,58]},57],\"u\":[\"gold\",102,[\"gold\",\"navy\",[144],\"navy\",156],\"gold\",\"navy\"]},\"qcb\":[[127,\"navy\",\"teal\",{\"y\":151,\"z\":[\"gold\",\"navy\",[\"red\",\"teal\",\"teal\",\"red\",133],128],\"x\":\"gold\",\"w\":92,\"k\":[\"lime\"]},{\"y\":[6,-2,\"teal\",61,{\"k\":\"gold\",\"x\":\"lime\",\"v\":\"lime\"},{\"w\":{\"y\":79,\"x\":164},\"x\":{\"v\":\"gold\",\"y\":91,\"k\":-32,\"u\":\"teal\",\"z\":\"navy\"},\"u\":{\"v\":155,\"y\":\"navy\",\"w\":20,\"k\":-30,\"u\":102},\"y\":{\"u\":\"gold\",\"z\":41,\"k\":12},\"k\":170}],\"w\":121,\"k\":\"gold\",\"v\":153,\"z\":\"teal\"}],\"navy\",114,\"red\",\"gold\",{\"z\":{\"w\":61,\"x\":123},\"v\":{\"y\":\"red\",\"w\":142,\"u\":[\"navy\",\"navy\",\"lime\",\"lime\",68,82],\"v\":{\"w\":[\"lime\",132,112,89],\"u\":\"teal\",\"k\":27,\"x\":28,\"v\":{\"k\":[178,-11,125,\"teal\",108,43,-9]}},\"k\":86,\"x\":[[[126,\"gold\"],140],{\"v\":41,\"k\":26,\"u\":\"navy\",\"z\":\"lime\",\"y\":{\"u\":39},\"w\":\"lime\"},[\"navy\",124],[[20,165,-23,\"lime\",\"teal\",\"navy\"],{\"y\":\"gold\"}],[\"red\",\"red\",21,21,\"gold\"],[38,77,72,50,\"red\"],\"navy\"]},\"u\":-33}],\"qcc\":{\"x\":81,\"y\":[\"gold\",[151,144],{\"w\":\"gold\",\"x\":-14,\"u\":\"teal\",\"k\":11,\"v\":50},\"lime\",126],\"z\":1,\"w\":\"navy\",\"u\":\"teal\"},\"qcd\":[163,{\"w\":{\"w\":125,\"v\":{\"k\":51},\"y\":-26,\"k\":[145],\"x\":170,\"u\":-28}},[\"red\"],\"red\",103,\"gold\"],\"qce\":{\"x\":143,\"y\":173,\"z\":155,\"w\":35,\"u\":\"teal\"},\"qcf\":[97,{\"v\":\"navy\",\"x\":[[128,{\"k\":\"teal\",\"w\":\"lime\"}],155,\"teal\"],\"w\":{\"y\":-33}},-39,4,\"gold\",\"teal\"],\"qcg\":{\"x\":\"teal\",\"y\":\"gold\",\"z\":-9,\"w\":33,\"u\":[{\"z\":141,\"x\":[49,{\"z\":1,\"x\":\"lime\",\"y\":[89,8,118,120,49,164],\"w\":\"teal\"},[\"navy\",27,\"teal\"]],\"u\":\"lime\"},\"teal\",\"lime\",\"red\",[{\"k\":[[132,122,\"red\"],\"teal\"],\"x\":{\"u\":\"gold\",\"k\":{\"y\":\"navy\",\"k\":\"gold\",\"x\":51},\"y\":\"red\",\"z\":\"lime\"}},38],33,99]},\"qch\":[-2,129,128,{\"z\":\"red\",\"u\":65,\"v\":[6,-12,{\"z\":\"navy\",\"y\":50,\"k\":[135,63],\"x\":[121],\"u\":22,\"w\":148}],\"k\":[-7,137,{\"z\":[-17,[125,-25,94,16,32,154,7],{\"k\":\"red\",\"z\":\"teal\"},[156,\"teal\",\"teal\",99,\"gold\",3,85],52,89]},\"gold\",80]},\"teal\",\"teal\"],\"qci\":{\"x\":\"gold\",\"y\":\"lime\",\"z\":[\"red\",\"gold\",\"gold\",-22,[0,\"lime\",\"teal\"]],\"w\":0,\"u\":\"navy\"},\"qcj\":[\"teal\",{\"x\":\"navy\",\"w\":-23,\"z\":{\"w\":\"teal\",\"v\":\"lime\"}},\"gold\",\"gold\",\"navy\",-33],\"qck\":{\"x\":{\"z\":\"red\",\"v\":\"red\",\"u\":\"navy\"},\"y\":{\"k\":-3,\"y\":\"red\",\"x\":\"lime\",\"z\":[[112,{\"k\":91,\"v\":173,\"w\":[180,\"lime\",\"navy\",\"red\",108,\"gold\"],\"z\":{\"u\":\"gold\",\"w\":64},\"y\":30}],[\"navy\",[\"lime\",[\"red\"],84],59],[[\"gold\",\"navy\",1],\"lime\",152,54],179,{\"z\":{\"w\":\"teal\"},\"v\":[\"lime\",-29,\"red\",139],\"x\":\"red\",\"k\":109,\"y\":115,\"u\":\"teal\"}],\"u\":{\"u\":163},\"v\":-13},\"z\":-32,\"w\":141,\"u\":\"gold\"},\"qcl\":[[\"gold\"],[\"gold\",\"gold\",1,\"teal\",[{\"v\":[158]},\"navy\"]],[55,4],\"teal\",{\"u\":45,\"w\":\"gold\",\"v\":\"lime\",\"y\":[\"gold\",125,-12,[67],55,-18,\"gold\"],\"z\":17,\"x\":160},{\"z\":145,\"y\":139,\"x\":\"red\",\"u\":\"red\",\"k\":[\"red\",104,[{\"w\":[69],\"z\":\"gold\"},\"navy\",[\"navy\",\"navy\",134,\"teal\",178,4],{\"u\":\"lime\",\"k\":[\"teal\",71],\"z\":[\"teal\",\"teal\",\"lime\",92],\"v\":-1,\"x\":\"gold\"},167,\"gold\",-18],[[{\"x\":106,\"y\":\"teal\",\"z\":\"red\",\"v\":99,\"u\":\"lime\",\"k\":82},{\"z\":78,\"k\":\"lime\",\"w\":\"navy\",\"y\":58,\"v\":89},130]]],\"w\":\"navy\"}],\"qcm\":{\"x\":81,\"y\":105,\"z\":{\"w\":97,\"x\":109,\"y\":\"teal\",\"v\":[31,145,\"lime\",{\"y\":\"navy\"},177,\"red\"],\"z\":113},\"w\":-12,\"u\":\"red\"},\"qcn\":[{\"z\":\"lime\",\"w\":\"navy\"},\"navy\",5,[[[[42],-24],71,[25,81,-16,160],-38,[-33,{\"u\":\"gold\",\"z\":{\"x\":85,\"u\":\"teal\",\"v\":145,\"y\":102},\"x\":[\"lime\",150,145,\"teal\",140],\"k\":86,\"v\":{\"u\":24,\"x\":42,\"z\":94,\"w\":14,\"k\":\"teal\",\"v\":24}},{\"y\":154,\"u\":{\"k\":\"navy\",\"y\":171,\"x\":\"teal\",\"z\":\"gold\",\"w\":\"lime\"},\"v\":120,\"w\":{\"v\":\"navy\",\"u\":\"navy\",\"k\":56,\"w\":138,\"x\":\"teal\"},\"z\":\"red\",\"x\":152},-34],\"navy\"]],\"red\",121],\"qco\":{\"x\":71,\"y\":\"teal\",\"z\":[\"red\",28,{\"v\":[168,-30],\"x\":\"gold\"},[\"gold\",34,159,90,{\"y\":[\"lime\",-13,94,116,{\"y\":\"lime\",\"v\":\"lime\",\"z\":134},[40,86,146,\"lime\"]]},172],83,73],\"w\":115,\"u\":\"gold\"},\"qcp\":[\"gold\",-17,37,\"teal\",[-39,[[[\"teal\"],138,{\"k\":[\"teal\",87,\"navy\"],\"y\":[\"red\"],\"w\":\"navy\",\"z\":{\"k\":131,\"y\":\"teal\",\"x\":\"teal\",\"v\":25}},[[101,4,4,\"teal\",174,89,\"navy\"],\"gold\",3,[65,\"gold\",6,146,169,\"gold\",-37],{\"k\":10,\"y\":\"gold\"},-14,79],[137],[19],[\"teal\"]]],[65,-33],[144,68,3],{\"u\":98,\"v\":140},95],\"lime\"],\"qcq\":{\"x\":{\"x\":\"teal\",\"k\":[{\"v\":-40,\"y\":125,\"k\":147,\"w\":{\"y\":\"teal\",\"w\":\"gold\",\"z\":\"navy\",\"k\":[\"navy\",121],\"u\":89},\"x\":\"gold\"},{\"x\":28,\"k\":89,\"y\":{\"v\":25,\"w\":\"navy\"},\"w\":-32,\"z\":[155,75,\"lime\"],\"v\":133},179,55,-32]},\"y\":-9,\"z\":14,\"w\":\"navy\",\"u\":109},\"qcr\":[\"gold\",68,169,-33,{\"k\":\"gold\",\"v\":{\"x\":[{\"x\":131,\"u\":8,\"v\":\"navy\",\"y\":139,\"k\":{\"k\":16,\"z\":108,\"x\":94,\"v\":110},\"z\":\"navy\"},[\"gold\",\"lime\",\"lime\"],2,103],\"w\":\"teal\",\"y\":\"lime\",\"v\":\"red\",\"u\":\"navy\",\"z\":\"lime\"},\"w\":\"teal\"},{\"w\":123,\"z\":115,\"y\":\"lime\",\"u\":\"navy\"}],\"qcs\":{\"x\":[\"navy\",-1,92,[[\"teal\",153,140,[\"teal\",{\"k\":27,\"y\":\"red\",\"w\":33},-10,167,\"lime\",{\"y\":128,\"z\":\"red\"},[13,78,49,\"teal\"]],151],[\"navy\"],\"navy\",156,177,68],{\"y\":\"navy\",\"u\":\"navy\",\"v\":\"navy\",\"w\":\"lime\"},{\"w\":\"lime\",\"x\":\"gold\",\"k\":{\"k\":107,\"w\":\"lime\"},\"v\":[[[\"gold\",50,\"teal\",122,90,41],\"lime\",37,10,\"gold\",28,\"teal\"],\"navy\"],\"u\":{\"k\":{\"x\":58,\"z\":121,\"u\":\"navy\",\"y\":{\"z\":176,\"u\":\"teal\",\"v\":87,\"x\":\"lime\",\"y\":\"teal\"}}},\"z\":[\"lime\",87,[\"lime\",\"lime\"],\"gold\",97,\"navy\"]},{\"k\":\"lime\"}],\"y\":180,\"z\":{\"w\":\"lime\"},\"w\":{\"u\":\"teal\",\"y\":\"navy\",\"z\":160,\"v\":[\"teal\",-22],\"w\":\"lime\"},\"u\":17},\"qct\":[57,172,[\"navy\",\"lime\",82,12,170,\"teal\"],\"teal\",47,{\"k\":\"navy\",\"v\":\"teal\"}],\"qcu\":{\"x\":[176,51,{\"v\":[[\"lime\",[176],-30,108],\"gold\",{\"k\":\"lime\",\"z\":{\"v\":15},\"v\":[-39,27,36,84,\"navy\",74,95],\"w\":163,\"x\":112,\"u\":71}],\"z\":{\"k\":15,\"w\":\"red\",\"u\":\"navy\",\"z\":-17,\"v\":53}},{\"y\":{\"u\":\"red\",\"x\":65,\"v\":[97,\"lime\",\"gold\"],\"z\":\"lime\"},\"z\":[150,\"lime\",\"navy\"]},\"gold\"],\"y\":\"teal\",\"z\":143,\"w\":{\"y\":57,\"u\":\"lime\"},\"u\":-36},\"qcv\":[57,[{\"u\":\"teal\",\"v\":-19},126],[\"gold\",{\"k\":-35,\"x\":127,\"u\":169,\"v\":112,\"y\":[[[-28],\"lime\"],{\"x\":\"gold\"},{\"u\":85},[\"navy\",115,\"teal\",\"lime\"],86,{\"k\":-29},\"navy\"]},[\"teal\",-30,169,83],\"lime\",31],56,\"teal\",38],\"qcw\":{\"x\":{\"z\":\"navy\",\"y\":\"navy\",\"u\":113,\"x\":{\"z\":98,\"k\":99,\"x\":[\"teal\",{\"w\":5,\"y\":[90,170,-36,5,\"teal\"],\"k\":\"lime\",\"u\":[122,\"gold\",175,-14,-24,134],\"v\":\"navy\",\"x\":{\"v\":\"gold\",\"x\":34,\"y\":95,\"u\":-11,\"k\":\"teal\",\"w\":14}},\"red\",50,-5,2],\"y\":{\"u\":83,\"y\":[{\"z\":\"gold\",\"k\":169}]},\"u\":29,\"v\":137}},\"y\":{\"z\":{\"k\":\"navy\",\"w\":{\"u\":{\"x\":{\"k\":\"teal\",\"y\":149},\"z\":92,\"y\":68,\"u\":[130,\"teal\"],\"v\":\"lime\"},\"z\":128,\"y\":[[-24,\"gold\",-4,176],\"lime\",[9],23,{\"x\":124}],\"w\":[\"gold\",{\"y\":179}],\"k\":{\"v\":\"lime\",\"y\":-36,\"u\":\"red\"},\"x\":\"lime\"},\"x\":{\"w\":16,\"x\":\"navy\"}},\"v\":124},\"z\":107,\"w\":[\"lime\",144,-15,151,22],\"u\":{\"v\":9,\"w\":\"navy\",\"y\":-21,\"k\":[[-15,160,\"gold\",{\"x\":\"lime\"},{\"y\":\"red\",\"x\":-9,\"v\":\"teal\",\"u\":70,\"w\":[\"lime\",62,127,\"navy\"]}],{\"u\":{\"v\":-23,\"y\":95,\"x\":\"navy\",\"u\":-28,\"k\":-29}},\"navy\",{\"w\":53,\"y\":[\"lime\",\"gold\",15,\"navy\"]},\"teal\",\"lime\",\"gold\"]}},\"qcx\":[\"teal\",{\"z\":\"teal\",\"x\":{\"y\":\"navy\",\"w\":\"teal\"},\"k\":107,\"y\":{\"x\":[\"teal\",136,\"teal\",-9,{\"z\":115},29,\"red\"],\"k\":\"navy\",\"y\":[35,\"gold\",[{\"x\":\"red\",\"z\":149},\"lime\",23,\"gold\",13,\"navy\",\"navy\"],55]},\"w\":\"navy\",\"v\":[[\"lime\",17,12],\"navy\",\"lime\",\"lime\",{\"w\":\"teal\",\"k\":[\"navy\"],\"z\":-26,\"u\":{\"k\":127,\"u\":\"lime\",\"z\":\"gold\",\"w\":\"gold\"},\"x\":\"lime\"},{\"k\":-4,\"v\":[8,92,3],\"w\":-21}]},139,\"lime\",\"lime\",{\"k\":\"teal\",\"x\":[\"navy\",42,{\"v\":41,\"u\":42,\"x\":[{\"u\":145,\"k\":76,\"y\":\"teal\",\"v\":67,\"z\":\"lime\"}]},[\"red\",\"teal\",\"lime\",134,72,-19,\"gold\"],{\"x\":\"lime\",\"k\":-36,\"u\":[93,\"teal\",{\"y\":-38},\"navy\"],\"w\":{\"u\":83,\"z\":\"navy\",\"w\":52,\"x\":[\"red\",\"gold\",135,\"teal\",148,161],\"y\":[21,153,\"lime\",-28,-40]},\"v\":7,\"y\":\"gold\"},{\"v\":\"gold\",\"w\":\"teal\",\"z\":{\"u\":55}}]}],\"qcy\":{\"x\":156,\"y\":\"teal\",\"z\":[\"lime\",\"lime\",{\"v\":\"gold\",\"w\":\"lime\",\"u\":\"teal\",\"k\":{\"v\":[-16,\"navy\",\"gold\",[1,8,\"gold\",82,127],{\"y\":44,\"v\":-28,\"u\":-10,\"z\":44},-5,39],\"y\":\"gold\",\"z\":{\"v\":\"teal\",\"w\":50,\"k\":43,\"u\":65},\"w\":{\"y\":\"gold\",\"k\":\"teal\",\"x\":[\"navy\",58,\"lime\",-31,\"gold\",-27,\"teal\"]}}},\"navy\",22],\"w\":20,\"u\":{\"w\":[[\"lime\",[108,104,{\"x\":20,\"v\":153,\"w\":105,\"k\":\"lime\"},143,\"gold\",-12,[\"navy\",12,\"navy\",\"navy\"]],-21,\"navy\",{\"v\":\"red\",\"y\":-1}],{\"z\":[\"navy\",\"teal\",157,172,{\"y\":-17,\"x\":92}],\"x\":\"lime\"},-14,36,15,144,\"lime\"],\"k\":\"gold\",\"x\":\"teal\",\"u\":[-38,{\"z\":\"red\"},{\"x\":[\"lime\",[153,-13,\"teal\",\"lime\",\"lime\",57],124],\"u\":\"lime\",\"v\":\"teal\"}],\"y\":[{\"y\":126,\"v\":111,\"k\":\"gold\"}]}},\"qcz\":[108,\"lime\",\"lime\",\"teal\",{\"y\":\"gold\",\"x\":{\"z\":165,\"w\":\"teal\",\"v\":\"gold\",\"u\":{\"x\":73,\"v\":135,\"w\":146,\"u\":163,\"y\":[{\"x\":129,\"w\":54,\"y\":133,\"k\":\"red\",\"v\":68,\"u\":67}],\"k\":37}},\"v\":\"navy\",\"w\":{\"x\":\"navy\"},\"z\":-16,\"u\":130},\"navy\"],\"qda\":{\"x\":-24,\"y\":17,\"z\":\"lime\",\"w\":\"teal\",\"u\":\"teal\"},\"qdb\":[{\"w\":21,\"z\":81,\"x\":{\"x\":\"navy\"},\"v\":\"red\",\"y\":160,\"u\":{\"v\":\"navy\",\"k\":146,\"z\":30,\"w\":72,\"y\":-18}},[{\"u\":52,\"w\":\"red\",\"v\":4,\"y\":4},106,{\"v\":109,\"u\":\"navy\",\"x\":-21,\"y\":\"navy\"},\"gold\",\"red\"],\"lime\",-8,165,\"red\"],\"qdc\":{\"x\":-3,\"y\":\"navy\",\"z\":[141,114,\"teal\",156,{\"w\":\"gold\"},131],\"w\":\"lime\",\"u\":163},\"qdd\":[{\"v\":{\"u\":[{\"y\":\"lime\",\"x\":{\"w\":\"red\"},\"w\":{\"y\":\"lime\",\"k\":118,\"u\":-13,\"v\":107,\"w\":-27},\"k\":180,\"v\":{\"w\":51,\"k\":\"navy\",\"y\":38,\"x\":-32,\"z\":9,\"u\":176}},[\"gold\",\"navy\",\"navy\",[\"teal\",-31,\"lime\",\"red\",\"lime\",\"gold\"]],155,[50,\"navy\",146,[-40,67,154,\"gold\",\"teal\",-28],{\"k\":\"teal\",\"u\":\"navy\",\"z\":-12,\"v\":146,\"w\":-35},127]],\"x\":113,\"k\":111,\"v\":174},\"x\":-3,\"u\":92,\"y\":\"lime\",\"z\":{\"x\":[58,{\"x\":[\"teal\",-31],\"w\":{\"z\":41}},-24,\"teal\",70,\"teal\",-9]},\"w\":\"teal\"},62,{\"v\":124,\"w\":\"lime\",\"u\":[[81,-28,23,\"red\"],\"gold\",125],\"k\":\"red\",\"y\":\"navy\"},159,107,-5],\"qde\":{\"x\":47,\"y\":\"lime\",\"z\":\"gold\",\"w\":\"teal\",\"u\":\"teal\"},\"qdf\":[[{\"v\":\"teal\"},[[[\"gold\"],{\"w\":{\"y\":127,\"x\":13,\"k\":177,\"u\":130},\"v\":158,\"k\":{\"u\":\"red\",\"w\":-14,\"x\":112,\"y\":106,\"v\":35},\"u\":{\"k\":10,\"x\":-1}},170,\"navy\",\"navy\",122,{\"v\":\"gold\",\"z\":-32,\"w\":\"red\",\"u\":[\"navy\",\"gold\",175],\"y\":\"red\"}],[81,162,123,{\"w\":{\"v\":73,\"x\":120,\"w\":106,\"u\":-3},\"x\":\"lime\",\"k\":-19,\"y\":129,\"z\":[89],\"u\":\"lime\"},{\"z\":\"teal\",\"v\":-24,\"y\":152},\"teal\",-16]],-10,{\"y\":104},[\"teal\",{\"k\":{\"z\":\"lime\"},\"y\":\"teal\",\"w\":1,\"z\":{\"v\":130,\"z\":\"teal\",\"u\":\"teal\"}},\"teal\",-17,70,102],\"lime\"],26,{\"v\":\"red\"},{\"y\":{\"z\":-9,\"k\":\"gold\"},\"w\":\"teal\",\"v\":114,\"u\":38,\"z\":\"gold\"},136,\"gold\"],\"qdg\":{\"x\":-7,\"y\":\"teal\",\"z\":-6,\"w\":[{\"u\":20,\"y\":91,\"v\":\"red\"},{\"v\":-8,\"z\":\"teal\",\"u\":\"lime\"},\"lime\",\"gold\",[\"navy\",\"gold\",160,146],\"red\"],\"u\":{\"k\":\"red\",\"v\":\"teal\",\"u\":{\"z\":{\"v\":171,\"y\":\"teal\",\"z\":\"teal\"},\"x\":\"navy\",\"y\":[\"gold\",7,\"lime\",\"teal\",[128,63,\"teal\",147,\"red\"],[{\"x\":157,\"u\":5,\"v\":54,\"k\":\"red\",\"y\":\"teal\",\"z\":\"lime\"},[\"lime\",148],90,[\"gold\",42]]]},\"x\":[55,\"teal\",{\"w\":\"teal\",\"x\":{\"w\":12,\"u\":[173,\"lime\",107,\"navy\",\"gold\"]},\"v\":{\"y\":\"gold\",\"k\":121,\"x\":\"gold\",\"w\":{\"z\":-34,\"x\":31,\"y\":39}},\"y\":[\"lime\",\"navy\",[61,129,-7,\"navy\"]],\"z\":\"gold\"}]}}}";
+const DATASETS = {
+  example: { text: EXAMPLE_TEXT, speed: 2,   open: true,  title: "Misol: masaladagi misollar bitta massivda" },
+  input:   { text: INPUT_TEXT,   speed: 150, open: false, title: "Demo ma'lumot: 24 KB JSON" },
+};
+const MAXS = 3000, LS_KEY = "aoc15-d12-lang";
+const CODE = {
+  python: [
+    ["def part1(text: str):", "P1"],
+    ["    # 1-qism: matndagi barcha sonlarni yig'amiz", "#"],
+    ["    return sum(int(n) for n in re.findall(r\"-?\\d+\", text))", "num1"],
+    ["", ""],
+    ["def total(node, skip_red: bool) -> int:", ""],
+    ["    if isinstance(node, int):", "num"],
+    ["        return node", "num"],
+    ["    if isinstance(node, list):", "arr"],
+    ["        return sum(total(x, skip_red) for x in node)", "arr arrclose"],
+    ["    if isinstance(node, dict):", "obj"],
+    ["        if skip_red and \"red\" in node.values():", "obj red"],
+    ["            return 0", "red"],
+    ["        return sum(total(v, skip_red) for v in node.values())", "objclose"],
+    ["    return 0  # satrlar", "str strv"],
+    ["", ""],
+    ["def part2(text: str):", ""],
+    ["    return total(json.loads(text), skip_red=True)", "root"],
+  ],
+  java: [
+    ["Pattern pattern = Pattern.compile(\"-?\\\\d+\");", ""],
+    ["Matcher matcher = pattern.matcher(data);", ""],
+    ["while (matcher.find()){", "num1"],
+    ["    partOneSum+=Integer.parseInt(matcher.group());", "num1"],
+    ["}", ""],
+    ["", ""],
+    ["private long readValue(String s) {", ""],
+    ["    char c = s.charAt(pos);", "obj arr str num"],
+    ["    if (c == '{') return readObject(s);", "obj"],
+    ["    if (c == '[') return readArray(s);", "arr"],
+    ["    if (c == '\"') { readString(s); return 0; }", "str"],
+    ["    int start = pos;", "num"],
+    ["    if (c == '-') pos++;", "num"],
+    ["    while (pos < s.length() && Character.isDigit(s.charAt(pos))) pos++;", "num"],
+    ["    return Long.parseLong(s.substring(start, pos));", "num"],
+    ["}", ""],
+    ["", ""],
+    ["private long readArray(String s) {", ""],
+    ["    pos++; // [", "arr"],
+    ["    long sum = 0;", "arr"],
+    ["    while (s.charAt(pos) != ']') {", ""],
+    ["        sum += readValue(s);", ""],
+    ["        if (s.charAt(pos) == ',') pos++;", ""],
+    ["    }", ""],
+    ["    pos++; // ]", "arrclose"],
+    ["    return sum;", "arrclose"],
+    ["}", ""],
+    ["", ""],
+    ["private long readObject(String s) {", ""],
+    ["    pos++; // {", "obj"],
+    ["    long sum = 0;", "obj"],
+    ["    boolean red = false;", "obj"],
+    ["    while (s.charAt(pos) != '}') {", ""],
+    ["        readString(s);   // kalit", ""],
+    ["        pos++;           // :", ""],
+    ["        if (s.charAt(pos) == '\"') {", "strv"],
+    ["            if (readString(s).equals(\"red\")) red = true;", "strv redval"],
+    ["        } else {", ""],
+    ["            sum += readValue(s);", ""],
+    ["        }", ""],
+    ["        if (s.charAt(pos) == ',') pos++;", ""],
+    ["    }", ""],
+    ["    pos++; // }", "objclose red"],
+    ["    return red ? 0 : sum;", "objclose red"],
+    ["}", ""],
+  ],
+  go: [
+    ["func Day12Part1(input string) string {", "P1"],
+    ["\tsum := 0", ""],
+    ["\tfor _, m := range regexp.MustCompile(`-?\\d+`).FindAllString(input, -1) {", "num1"],
+    ["\t\tn, _ := strconv.Atoi(m)", "num1"],
+    ["\t\tsum += n", "num1"],
+    ["\t}", ""],
+    ["\treturn strconv.Itoa(sum)", ""],
+    ["}", ""],
+    ["", ""],
+    ["func day12Total(node any) float64 {", ""],
+    ["\tswitch v := node.(type) {", "num arr obj str strv"],
+    ["\tcase float64: // encoding/json sonlarni float64 qiladi", "num"],
+    ["\t\treturn v", "num"],
+    ["\tcase []any:", "arr"],
+    ["\t\tsum := 0.0", "arr"],
+    ["\t\tfor _, x := range v {", ""],
+    ["\t\t\tsum += day12Total(x)", ""],
+    ["\t\t}", ""],
+    ["\t\treturn sum", "arrclose"],
+    ["\tcase map[string]any:", "obj"],
+    ["\t\tsum := 0.0", "obj"],
+    ["\t\tfor _, x := range v {", ""],
+    ["\t\t\tif x == \"red\" {", "strv redval"],
+    ["\t\t\t\treturn 0 // \"red\" obyekt hisobga olinmaydi", "redval red"],
+    ["\t\t\t}", ""],
+    ["\t\t\tsum += day12Total(x)", ""],
+    ["\t\t}", ""],
+    ["\t\treturn sum", "objclose"],
+    ["\t}", ""],
+    ["\treturn 0 // satrlar", "str strv"],
+    ["}", ""],
+  ],
+  rust: [
+    ["fn value(&mut self, skip_red: bool) -> i64 {", ""],
+    ["    match self.peek() {", "obj arr str num"],
+    ["        b'{' => self.object(skip_red),", "obj"],
+    ["        b'[' => self.array(skip_red),", "arr"],
+    ["        b'\"' => { self.string(); 0 }", "str"],
+    ["        _ => self.number(),", "num"],
+    ["    }", ""],
+    ["}", ""],
+    ["", ""],
+    ["fn array(&mut self, skip_red: bool) -> i64 {", ""],
+    ["    self.pos += 1; // [", "arr"],
+    ["    let mut sum = 0;", "arr"],
+    ["    while self.peek() != b']' {", ""],
+    ["        sum += self.value(skip_red);", ""],
+    ["        if self.peek() == b',' { self.pos += 1; }", ""],
+    ["    }", ""],
+    ["    self.pos += 1; // ]", "arrclose"],
+    ["    sum", "arrclose"],
+    ["}", ""],
+    ["", ""],
+    ["fn object(&mut self, skip_red: bool) -> i64 {", ""],
+    ["    self.pos += 1; // {", "obj"],
+    ["    let (mut sum, mut red) = (0, false);", "obj"],
+    ["    while self.peek() != b'}' {", ""],
+    ["        self.string(); // kalit", ""],
+    ["        self.pos += 1; // :", ""],
+    ["        if self.peek() == b'\"' {", "strv"],
+    ["            red |= self.string() == b\"red\";", "strv redval"],
+    ["        } else {", ""],
+    ["            sum += self.value(skip_red);", ""],
+    ["        }", ""],
+    ["        if self.peek() == b',' { self.pos += 1; }", ""],
+    ["    }", ""],
+    ["    self.pos += 1; // }", "objclose red"],
+    ["    if skip_red && red { 0 } else { sum }", "objclose red"],
+    ["}", ""],
+    ["", ""],
+    ["// part1: solve(input, false), part2: solve(input, true)", "#"],
+  ],
+};
+// ---------- umumiy pleyer: Play/Pause, +1 qadam, Oxiriga, tezlik ----------
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+let speed = 4;
+function setSpeedFromValue(v) {
+  $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s";
+}
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  renderCode();
+}
+// CODE[lang] = [[matn, "kalit1 kalit2"], ...]; "#" = izoh qatori
+function renderCode() {
+  const keys = activeKeys(), part = currentPart();
+  const pre = $("code");
+  pre.innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some(x => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (part === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  const el = pre.querySelector(".on");
+  if (el) {
+    const top = el.offsetTop - pre.offsetTop, h = pre.clientHeight;
+    if (top < pre.scrollTop || top > pre.scrollTop + h - 30) pre.scrollTop = Math.max(0, top - h / 3);
+  }
+}
+let playing = false, acc = 0, last = 0, dirty = true;
+function syncButtons() {
+  const done = isDone();
+  $("play").textContent = playing ? "Pauza" : done ? "Qaytadan o'ynatish" : started() ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    acc += dt / 1000 * speed;
+    let n = Math.floor(acc); acc -= n;
+    if (n > 0) {
+      const fast = n > 1;
+      while (n-- > 0) { if (!step(fast)) break; }
+      dirty = true;
+      if (isDone()) { playing = false; syncButtons(); }
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && isDone()) { reset(); playing = true; }
+  else playing = !playing;
+  acc = 1; dirty = true;
+  syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(false); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; finish(); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+// Input paneli: JSON bitta uzun qator, kursor = joriy tugunning belgi pozitsiyasi
+const viewer = InputViewer.create($("inview"), { stats: (t) => (t.match(/-?\d+/g) || []).length + " ta son" });
+// ---------- kichik JSON o'quvchi: tartibni saqlagan daraxt quradi ----------
+function parseTree(text) {
+  let pos = 0, nextId = 0;
+  const nodes = [];
+  const node = (type, parent, key) => { const n = { id: nextId++, type, parent, key, depth: parent ? parent.depth + 1 : 0, kids: [], red: false, inRed: parent ? parent.inRed : false, sub1: 0, sub2: 0 }; nodes.push(n); return n; };
+  function str() { const s = ++pos; while (text[pos] !== '"') pos++; return text.slice(s, pos++); }
+  function value(parent, key) {
+    const c = text[pos], start = pos;
+    if (c === "{") {
+      const n = node("obj", parent, key); pos++;
+      while (text[pos] !== "}") { const k = str(); pos++; n.kids.push(value(n, k)); if (text[pos] === ",") pos++; }
+      n.start = start; n.end = pos; pos++;
+      n.red = n.kids.some(k => k.type === "str" && k.value === "red");
+      return n;
+    }
+    if (c === "[") {
+      const n = node("arr", parent, key); pos++; let i = 0;
+      while (text[pos] !== "]") { n.kids.push(value(n, i++)); if (text[pos] === ",") pos++; }
+      n.start = start; n.end = pos; pos++; return n;
+    }
+    if (c === '"') { const n = node("str", parent, key); n.value = str(); n.start = start; return n; }
+    const s = pos; if (c === "-") pos++;
+    while (pos < text.length && text[pos] >= "0" && text[pos] <= "9") pos++;
+    const n = node("num", parent, key); n.value = parseInt(text.slice(s, pos), 10); n.start = start; return n;
+  }
+  const root = value(null, null);
+  // inRed: "red" obyekt yoki uning ichidagi har qanday tugun (2-qismda hisoblanmaydi)
+  (function mark(n, inRed) {
+    n.inRed = inRed || n.red;
+    for (const k of n.kids) mark(k, n.inRed);
+    if (n.type === "num") { n.sub1 = n.value; n.sub2 = n.inRed ? 0 : n.value; }
+    else { n.sub1 = n.kids.reduce((a, k) => a + k.sub1, 0); n.sub2 = n.red ? 0 : n.kids.reduce((a, k) => a + k.sub2, 0); }
+  })(root, false);
+  // DFS hodisalari: konteyner ochilishi, barg, konteyner yopilishi
+  const events = [];
+  (function walk(n) {
+    if (n.type === "obj" || n.type === "arr") { events.push({ k: "open", n }); n.kids.forEach(walk); events.push({ k: "close", n }); }
+    else events.push({ k: "leaf", n });
+  })(root);
+  return { root, nodes, events };
+}
+
+// ---------- DOM daraxti ----------
+const label = (n) => n.parent && n.parent.type === "obj" ? `<span class="k">"${esc(n.key)}":</span>` : n.parent ? `<span class="k">${n.key}:</span>` : "";
+function nodeHTML(n, open) {
+  if (n.type === "num" || n.type === "str") {
+    const v = n.type === "num" ? n.value : `"${esc(n.value)}"`;
+    return `<div class="n ${n.type}${n.type === "str" && n.value === "red" && n.parent.type === "obj" ? " redv" : ""}${n.inRed ? " inred" : ""}" id="n${n.id}"><div class="row"><span class="sp"></span>${label(n)}<span class="v">${v}</span></div></div>`;
+  }
+  const [o, c] = n.type === "obj" ? ["{", "}"] : ["[", "]"];
+  return `<div class="n ${n.type}${n.inRed ? " inred" : ""}${open || !n.parent ? "" : " shut"}" id="n${n.id}"><div class="row"><button class="tg" type="button" data-id="${n.id}" aria-label="ochish yoki yopish">${open || !n.parent ? "▾" : "▸"}</button>${label(n)}<span class="br">${o}</span><span class="sum"></span></div><div class="kids">${n.kids.map(k => nodeHTML(k, open)).join("")}</div><div class="close row">${c}</div></div>`;
+}
+const elOf = (n) => document.getElementById("n" + n.id);
+function setOpen(n, open) {
+  const el = elOf(n); if (!el) return;
+  el.classList.toggle("shut", !open);
+  const b = el.querySelector(":scope > .row .tg"); if (b) b.textContent = open ? "▾" : "▸";
+}
+
+// ---------- holat ----------
+let S;
+function load(name, finished) {
+  const ds = DATASETS[name], t = parseTree(ds.text);
+  S = { name, ...t, idx: 0, seen: 0, sum1: 0, sum2: 0, stack: [], redSeen: 0, cur: null, ev: null, auto: !ds.open };
+  $("tree").innerHTML = nodeHTML(t.root, ds.open);
+  $("tree").scrollTop = 0;
+  for (const k of Object.keys(DATASETS)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  $("stage-title").textContent = ds.title;
+  viewer.setText(ds.text, name === "input" ? "Demo ma'lumot" : "Misol");
+  $("st-total").textContent = fmt(t.nodes.length);
+  setSpeedFromValue(speedToSlider(ds.speed));
+  if (finished) finish();
+  dirty = true; syncButtons();
+}
+function reset() { load(S.name, false); }
+const isDone = () => S.idx >= S.events.length;
+const started = () => S.idx > 0;
+const currentPart = () => S.ev && (S.ev.n.red || (S.ev.n.type === "str" && S.ev.n.value === "red" && S.ev.n.parent.type === "obj")) ? 2 : 1;
+
+function step(fast) {
+  if (S.idx >= S.events.length) return false;
+  const e = S.events[S.idx++], n = e.n, el = elOf(n);
+  S.ev = e;
+  if (e.k !== "close") S.seen++;
+  if (e.k === "open") {
+    S.stack.push({ n, a1: 0, a2: 0 });
+    if (S.auto && n.parent) setOpen(n, true);
+    if (n.red) { S.redSeen++; el.classList.add("redobj"); }
+  } else if (e.k === "leaf") {
+    el.classList.add("seen");
+    if (n.type === "num") {
+      S.sum1 += n.value; if (!n.inRed) S.sum2 += n.value;
+      const top = S.stack[S.stack.length - 1]; top.a1 += n.value; if (!n.inRed) top.a2 += n.value;
+    }
+  } else {
+    const f = S.stack.pop();
+    if (S.stack.length) { const p = S.stack[S.stack.length - 1]; p.a1 += f.a1; p.a2 += n.red ? 0 : f.a2; }
+    const sum = el.querySelector(":scope > .row .sum");
+    sum.innerHTML = n.red ? `Σ ${fmt(n.sub1)} · <b>red → 0</b>` : n.inRed || n.sub1 === n.sub2 ? `Σ ${fmt(n.sub1)}` : `Σ ${fmt(n.sub1)} · <i>Σ₂ ${fmt(n.sub2)}</i>`;
+    if (S.auto && n.parent) setOpen(n, false);
+  }
+  S.cur = n;
+  return true;
+}
+function finish() { while (step(true)); }
+
+// ---------- kod kalitlari ----------
+function activeKeys() {
+  const e = S.ev;
+  if (!e) return ["P1", "root"];
+  const n = e.n, inRedOnly = n.inRed && !n.red; // "red" ichida: faqat 1-qism (regex) ishlaydi
+  if (e.k === "leaf" && n.type === "num") return inRedOnly ? ["num1"] : ["num", "num1"];
+  if (inRedOnly) return [];
+  if (e.k === "leaf") {
+    const k = [n.parent.type === "obj" ? "strv" : "str"];
+    if (n.value === "red" && n.parent.type === "obj") k.push("redval");
+    return k;
+  }
+  if (e.k === "open") return n.type === "obj" ? (n.red ? ["obj", "red"] : ["obj"]) : ["arr"];
+  return n.type === "obj" ? (n.red ? ["red"] : ["objclose"]) : ["arrclose"];
+}
+
+// ---------- chizish ----------
+const pathLabel = (n) => !n.parent ? "$" : n.parent.type === "obj" ? "." + n.key : "[" + n.key + "]";
+function render() {
+  const s = S;
+  $("sum1").textContent = fmt(s.sum1);
+  $("sum2").textContent = fmt(s.sum2);
+  $("st-seen").textContent = fmt(s.seen);
+  $("st-depth").textContent = s.stack.length;
+  $("st-red").textContent = s.redSeen;
+  $("bar").style.width = (s.idx / s.events.length * 100) + "%";
+  const box = $("tree");
+  box.querySelectorAll(".row.cur").forEach(r => r.classList.remove("cur"));
+  if (s.cur && !isDone()) {
+    const el = elOf(s.cur), row = s.ev.k === "close" ? el.querySelector(":scope > .close") : el.querySelector(":scope > .row");
+    const target = row && row.offsetParent ? row : el.querySelector(":scope > .row");
+    target.classList.add("cur");
+    const top = target.offsetTop, h = box.clientHeight;
+    if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 2);
+  }
+  const done = isDone();
+  // kursor: ochilish/barg uchun tugun boshi, yopilish uchun yopuvchi qavs
+  viewer.setCursor(s.cur && !done ? 0 : null, s.cur && !done ? (s.ev.k === "close" ? s.cur.end : s.cur.start) : null);
+  for (const p of [1, 2]) {
+    $("p" + p + "-val").textContent = done ? String(p === 1 ? s.sum1 : s.sum2) : "—";
+    $("p" + p + "-val").className = "big" + (done ? "" : " wait");
+    $("p" + p + "-pill").textContent = done ? "yakuniy javob" : "jarayonda";
+  }
+  const nums = s.nums || (s.nums = s.nodes.filter(n => n.type === "num")), skipped = s.skipped || (s.skipped = nums.filter(n => n.inRed));
+  $("p1-sub").textContent = done ? `${fmt(nums.length)} ta sonning yig'indisi` : "";
+  $("p2-sub").textContent = done ? `${s.redSeen} ta "red" obyekt ichidagi ${fmt(skipped.length)} ta son tashlab yuborildi` : "";
+  renderCode();
+  renderMem();
+}
+
+function renderMem() {
+  const s = S, e = s.ev, part = currentPart();
+  $("mem-panel").className = "panel " + (part === 2 ? "part2" : "part1");
+  $("phase").textContent = isDone() ? "tugadi" : e ? (e.k === "open" ? "kirish" : e.k === "close" ? "chiqish" : "barg") : "boshlash";
+  let cap = "";
+  if (!e) cap = "Ildizdan boshlab daraxtni chuqurlik bo'yicha aylanamiz. Har bir son 1-qism yig'indisiga qo'shiladi, 2-qismga esa faqat «red» obyekt ichida bo'lmasa.";
+  else {
+    const n = e.n, where = `<code>${s.stack.map(f => pathLabel(f.n)).join("") || "$"}</code>`;
+    if (e.k === "open" && n.red) cap = `Bu obyekt qiymatlaridan biri <code>"red"</code>. 2-qism uchun u <b>ichidagi hamma narsa bilan</b> 0 hisoblanadi. Python/Go shu yerning o'zida 0 qaytaradi; Java/Rust esa uni <code>}</code> gacha o'qib, keyin tashlab yuboradi. Ichini faqat 1-qism uchun aylanamiz.`;
+    else if (e.k === "open") cap = `${n.type === "obj" ? "Obyekt" : "Massiv"} ochildi (${n.kids.length} ta element), chuqurlik ${s.stack.length}. ${n.inRed ? "U «red» obyekt ichida, 2-qismga ta'sir qilmaydi." : ""}`;
+    else if (e.k === "leaf" && n.type === "num") cap = `Son <b>${n.value}</b>: 1-qism ${fmt(s.sum1 - n.value)} → <b>${fmt(s.sum1)}</b>. ` + (n.inRed ? `2-qism: o'tkazib yuborildi («red» ichida).` : `2-qism ${fmt(s.sum2 - n.value)} → <b>${fmt(s.sum2)}</b>.`);
+    else if (e.k === "leaf" && n.value === "red" && n.parent.type === "obj") cap = `<code>"red"</code> qiymati: shu sababli butun obyekt 2-qismdan chiqariladi.`;
+    else if (e.k === "leaf" && n.value === "red") cap = `<code>"red"</code>, lekin massiv ichida. Qoida faqat obyektlarga tegishli, shuning uchun hech narsa o'zgarmaydi.`;
+    else if (e.k === "leaf") cap = `Satr <code>"${esc(n.value)}"</code>: son emas, 0 qo'shadi.`;
+    else cap = `${n.type === "obj" ? "Obyekt" : "Massiv"} yopildi: ichidagi sonlar yig'indisi <b>${fmt(n.sub1)}</b>` + (n.red ? `, lekin 2-qism uchun <b>0</b> qaytadi.` : n.inRed ? `.` : n.sub1 !== n.sub2 ? `, 2-qism uchun <b>${fmt(n.sub2)}</b>.` : `.`);
+    cap += ` <br><small>Joy: ${where}</small>`;
+  }
+  $("caption").innerHTML = cap;
+  let html = `<div class="var"><span>part1</span><span>${fmt(s.sum1)}</span></div><div class="var"><span>part2</span><span>${fmt(s.sum2)}</span></div>`;
+  html += `<div class="var"><span>stek</span><span><small>rekursiya chaqiruvlari: har bir ochiq konteynerning hozirgi yig'indisi (1-qism / 2-qism)</small></span></div>`;
+  const frames = s.stack.slice(-6);
+  html += `<div class="path">${s.stack.length > 6 ? `<span>… ${s.stack.length - 6} ta</span>` : ""}${frames.map(f => `<span class="${f.n.inRed ? "red" : ""}">${pathLabel(f.n)} ${f.n.type === "obj" ? "{}" : "[]"} ${fmt(f.a1)} / ${f.n.inRed ? "0" : fmt(f.a2)}</span>`).join("") || "<span>bo'sh</span>"}</div>`;
+  $("mem").innerHTML = html;
+}
+
+$("tree").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".tg"); if (!b) return;
+  const n = S.nodes[+b.dataset.id];
+  setOpen(n, elOf(n).classList.contains("shut"));
+});
+for (const k of Object.keys(DATASETS)) $("ds-" + k).onclick = () => load(k, false);
+load("input", true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

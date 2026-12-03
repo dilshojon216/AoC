@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 3 · Perfectly Spherical Houses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 62ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+canvas { width: 100%; display: block; }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 13px/1.65 var(--mono); overflow-x: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; min-width: 0; }
+.var { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+.var small { color: var(--muted); font-family: var(--body); font-size: 13px; }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); white-space: nowrap; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.big { font-family: var(--display); font-weight: 800; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.detail { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.detail b { color: var(--ink); font-weight: 600; }
+.note { border-left: 3px solid var(--amber); background: var(--panel); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 14px; max-width: 80ch; }
+
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) { .big { font-size: 42px; } .speed input { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { pre.code div, .progress i { transition: none !important; } }
+#cv { height: 420px; }
+.walkhead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.walkhead b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 3</div>
+    <h1>Perfectly Spherical <span>Houses</span></h1>
+    <p class="lede">Uylar cheksiz katak to'rida joylashgan. Santa (0, 0) uyiga sovg'a qoldiradi, keyin elf radio orqali yo'nalish beradi: <b>^ v &gt; &lt;</b> (shimol, janub, sharq, g'arb). Har bir to'xtagan uyiga yana sovg'a tashlaydi. 1-qism: kamida bitta sovg'a olgan uylar nechta? 2-qism: ko'rsatmalar navbatma-navbat Santa va Robo-Santaga bo'linadi. Ikkovi birgalikda nechta uyga boradi?</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot" id="ds"></div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="60"> <output id="speed-out">60/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Uylar to'ri">
+    <div class="walkhead">
+      <span id="who-line">Bosqich: <b id="who">—</b></span>
+      <span>Qadam: <b id="read">0</b> / <b id="total">0</b></span>
+      <span>Sovg'a olgan uylar: <b id="houses">1</b></span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="stage-head">
+      <h2 id="grid-title">Uylar to'ri</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <canvas id="cv" role="img" aria-label="Santa yurgan uylar to'ri"></canvas>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">—</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small id="p1-sub"></small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big" id="p1-val">—</div>
+      <div class="detail" id="p1-detail"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small id="p2-sub"></small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big" id="p2-val">—</div>
+      <div class="detail" id="p2-detail"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>To'plam (set) takrorlarni o'zi tashlaydi.</b> Har bir uyni nechta sovg'a olganini sanash shart emas, faqat «bo'lganmi?» degan savol bor. Shuning uchun koordinatalarni <code>set</code> / <code>HashSet</code> ga qo'shib, oxirida uning hajmini olamiz. Vaqt O(n), xotira esa turli uylar soniga teng.</li>
+      <li><b>Kalit turi muhim.</b> Java yechimi koordinatani <code>"3x-5"</code> satriga aylantiradi. Bu ishlaydi, lekin har qadamda yangi satr yaratiladi. Python'da <code>(x, y)</code> kortej, Go'da <code>struct{x, y int}</code>, Rust'da <code>(i32, i32)</code> to'g'ridan-to'g'ri hash qilinadi: tezroq va xato qilish qiyinroq.</li>
+      <li><b>Yo'nalishlar jadvali.</b> Python'dagi <code>MOVES = {"^": (0, 1), ...}</code> lug'ati to'rtta <code>if</code> ni bitta qidiruvga almashtiradi. Go va Rust'da <code>switch</code> / <code>match</code> ham xuddi shunday aniq ishlaydi.</li>
+      <li><b>2-qism: bo'lish va birlashtirish.</b> Juft indekslar Santaga, toqlari Robo-Santaga tegishli. Python'da bu <code>text[0::2]</code> va <code>text[1::2]</code>, Rust'da <code>step_by(2)</code> va <code>skip(1).step_by(2)</code>. Ikki yo'l mustaqil, shuning uchun ularni ketma-ket yurib, bitta umumiy to'plamga yozsak bo'ladi (animatsiyada aynan shunday). Natija to'plamlar birlashmasi.</li>
+      <li><b>Boshlang'ich uy ham hisob.</b> (0, 0) uyi yurishdan oldin sovg'a oladi, shuning uchun to'plam bo'sh emas, shu nuqta bilan boshlanadi. <code>&gt;</code> misolida javob 1 emas, 2 bo'lishining sababi shu.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. To'r inputdagi barcha yo'llar sig'adigan qilib masshtablangan, yuqori tomoni shimol (<code>^</code>).</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+
+<script>
+// ---------- umumiy dvigatel: o'ynatish, qadam, tezlik, til, ma'lumot ----------
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function makeCanvas(cv) {
+  const o = { cv, ctx: cv.getContext("2d"), W: 0, H: 0, dpr: 1 };
+  const rs = () => { o.dpr = window.devicePixelRatio || 1; o.W = cv.clientWidth; o.H = cv.clientHeight; cv.width = Math.round(o.W * o.dpr); cv.height = Math.round(o.H * o.dpr); };
+  new ResizeObserver(rs).observe(cv); rs();
+  o.begin = () => { o.ctx.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); o.ctx.clearRect(0, 0, o.W, o.H); return o.ctx; };
+  return o;
+}
+
+const INPUT = "v^<^>>>>v^>^>>^><v^<^^^^>v>^v>>v<vv><^>^v<^<>v<<>>^>v>>v<<^>^v><>^>^<>vvv^vv><<><^>vv>^><v>><><^<>^vvv^<^^^^>^<v<^v<<^vv<v<<><>>^^<><>v<^<v>^v^>v^v>>v>v^><>^<vv^<^^<<v><v^^v>v^>v<^v>v>^><>^<><^vv<v<>v<^><>v^^^vvvv<<<<<<^<v>v^<^>^>vv<^>^v^<<<^><^^<^^^>^^vv>v^>vvv^>><<><^v<^^^<<>><>^^<>^<v><<vv<vv<^<^>^<v><^<v<<v<^^vv^v>^<^^^^<<>>v^<^vvvv<<^<vvv^<vv<>v^v<^>><>>^><v<>^>^^<vvv<<>>v^v>^v<>vv<>>v><<v^^<vv<<<<v>^^>vv<>v^>><>v^^<^<^v^>v>>>v<>v>v^>>^<<v>^v>^^v<vv<vv<<<>v<>>^v>v<^^^^<v^<<><<^^>><<><>^>>v^<v>><v>v<^>>><^>v<^>v><v^^<<><v><>v>^<^>^<^>^vv^><<vvv<<^^<>^v<<<v>>v><<v<v^><>v<v^v>v<>vvv><<>v^v<^^v><>^v^^^v^>><<^v^v>v>>>vvv<>>v><<>^v^^^^><><v>vv^^>v^><v^><^^^v^<^>^v^>v<v>><<<vv^v<>^<>v>^<^<v^v^v>^^^><^<^v^>v>>^<^<<^<^>^<<v<>^<^>vv<<>>^v>^<vv<><^><v^^<<><<<<<^^v<<<^><>><>^^v^><v<<<><><v^v<vv^v>^^<^v<^^^vv>^<><vv>v>><v>^<>v^>>^>>^<>^v<^^<<<>><><v>vv<^>^<>><^^^^><><<><>>^><v>v^v<<v<><<><><>v>>>^^vvvv^^<v>^>v^^>^v><^^>^<<v>^v^>^><>>^>^v>vv<><>v<>^^<<^><^v<<v>vv<v>^v><<><<>v><>v<vv>v^<vv<>><^vv<v^^v^vv<><^^<v^v<<<>^^<<v^<v^<^^^<<v<^<^^v><v^<<^<^<v<>^>>><v<v^^vvv><^<<<>v>^<^<^<>vv^vv><<<vv>>>^v<<^^v>^>^>><<>>>^^>^^^^v<<<>vv^<v^^<><<^>>><<<>vv^<^v><^^>v>v>v^v<<v>><>v>>>^><vv^>>^^^v>><vv^<^>>v>^v>vv<v^vv>^v>v^v^v>>^^>^^>^v^^<><>vv<>>v>>v><<v<<v^<<v<<<<><>^vv<vv^v>vv>>v^^v^^>>>vv^v>v<v><vv<v<><^<v>^<^<><^^<vv^^>vv>^v>v<^^v>>v<^vv><>><>^vv^>^>v><v^^^>>vvv><vv<^<^>^vv<>^^>^><><<>^>^><<v<^<>>^^^^^<<<^<^>^><^v<<vvv^><><<<<^^v<><^^v<>^v<<vv^<>^<v^<<<v^><^^<>v^>vvv^v^<>v^<><<v^^>^v<^^v^v^vv><v><<>^vvv<>><^>^^><<^>v>>>>v<<><<<^^>><v>v><v>>^^<^<^<>^<<<^v^<^^v<><v^v<<<>>>^v>v^vvv>>vv<<^<>>vv^<><><^<<>^<^>^v<><v^^vv<^^v^^>^^^^^<<^^v>v<<<vvv>^v>^<<>^^v^vvvv<^^<v^>vv^<<^^>vvv^^v^^^v<<>v^<v<<<>>>^>v><v^v^><<<<>><<<>>^<v<v<vvv>vvv^<v<<v<><^>v<>^v<^v>^^v<<<<<^v>^<v^v<<>v<^v<^v^vv<<vvv^<>>>v<v>^<vvvvv^v><v^<^vv^>v<v^v<>^^<><v>^<<<^><>^<^<^v<v<<<<>>^<v<^^>>v<<><<v<v<^><v>>v>v^v^^^>><v>>^>>v<^<<>v<^><vvv>^<<v>>^v^>vv>>^<<vv<vv<v>>><v<v<v^<^>>v>>><v^^^^>v>>v>>^v>>><<v<v^^^v><><^>^><>><^v>>>v<v<vvvv>v^^>^>v<<<>^>>><<><<v^>v>v>^^<<><<><>>vvvvv^<^<>^<<<>v<v<>>v^><vv^<>v<^>^<^>v^v<v>><<vvvvvv^>v>v<<v^<vvv>>^^v>vv<v<<^>>^>vvv^<^<v^^^><^>><v><<>>><vv^vvv^v>>>^^v^^><>vv<><^>v<^<^v^>v^<vv<^>^>^>^>^v>>v>><>^^v<^^<^v^^^>v^<>^><>^^<>>v<<>>^<v>><v<>>>>v<^^v>^<<<<v^v>^>><<v^v<^><^<^>^^<>^><^vv^^^^<vvvvv^<><v<v^<^^><>>>^vv^>><<vvvv^<^><vv<v>^>^><<<vv>^>>^vv>^<>v<^vv>^v><>>>^>v>v^<>>^v<>><^<v<^^<><^<v^>>^>v>>v^>^>^v^>^<^<^^^^<<<^><<v<v<vvv<<<<^><vvvv^<>vvv^<>vv^>v>^<v<><^^^v^>>^v>>^v^v<v<<<<<<^^^>^v^<><^v^v^vv^>^v>v^vv^^v<^<v>^<<<>>><^v>>vv^^<vv<>^>>^^v>><^vv<><^<vvv^v>v^><^v^^>>vv>^>v^v<>><>v><><>v>^v<^^>>^>^v><^<^<<vv><>v>>^<^<<^^<vv<^v><>>>^>^^^^<^<<v><^><vv<^^>v>vvv^>^v<^>v^>v<>v^>>>><><^^>>v>vv<>><<>>><v<v<^^<>v<<>^v>^vv^>^v^^>>^^<^>v<>^<<>><^v><>>><vv^<<>^<vv^v>v<vv<vv>>><^^^<vvv>><><><^^v>v^^^^v<v>><<>^>>v^<v^>^<<^><^<>^>^>>^^^><v>^v<>v><<^>>v<v>>v^><>>^<v<><^<^^^>v>vv^v^^^^^^<>v<^^>vv>v<>v<^^^<^>^^^<<<>>^v<v^<>^>v<^<<v<vv^v><v><>>^<^<<vvvv><<^>v>>^<^v^>>v^>vvv<<<<<v^v<>^<^vv<v^><<v^^><<><<><<^>v><<^^^vv><>>^^>vv>>>^>v>v<^<<v<<>v><<v<^<<><<v<<<v<>>>v>^^v<^<^>^<v^<v<>v^^<^>^v<v><v^^>>^><>^v<>>v^<>vv>^>>v<^<^<^v<>><^<^>v<vv^>^<^><^<vv^v>^v>^^>v^>>vvv^><<v<>v<<v<<<vv^^v<v<vv^v><<v<>^^v>><<><v<<<>v<v>^^<^>v><^<<^>>>><>v>><^^v<<>>^>^>v^v>>vvv^<<>v>>v^vvv^<^^<<v^<vv^v><v^vv>v>>v^>vv^vvvv<^<^<<v>>vv^>><v>><v^^<>v><<v>v><vvv<^^v>v<>^>v^<<v>^><>v^v^>v^>><>^>>v^^v<^v>v>vv<>^^^>><v^>v>vvvv<<>vv<^^^<^v>^>v^v<<>v>>^><^<v<<^^>><v<v<<v^^^v><^<<^v^v><<>^>^<>vv><^^v>v<^vvv>v<vvv^v^<<<^v^^>>><v>><><<>v<^<v^>^^^>^vv>>v<vvv^<<^^vv<>^><vv^<v>^>>v^^<<><<>^v><><^><^v<>vv<^v<^^<^v>v>>^v><<>^>vv>>^<v^vv^<vv>>vv^v^v^^v<v<<v^<><^^>^<<<><>><^^^>^v^^v>^v<v<<>>v>>^^^<>v<>v>>>vv>^<<>><^^v>>v>^v>><v^v^v><<>v^>><><v<v>><><<>^^<><v<vvv<v>^>>vv^^v>>v<><^<v^><<>^v^v>>^^<<<^<>^<<v<<v<<^^vv><<>v<^<^^>>^>^^^>^>v<^>><v^v>><>^>><^^>v<v^><^<^v<vv<^v<^>>>><>vv^v<vvvvv>v^>>>>>><>vv>^<v>vv>>^<vv<><v^>^^^^^^v<^v><<<vv>^<^>><^^^v>vv^v>^<<<v>^^<v^<^v<^v<>>v^v<^vvvv>^^v<v<^^<v><v<v<^<^v>>^^>>^<>><vv>vvv>v<>v^v^<^^v><>>>>><^v<v^>v<^^vv>v<<<v^v<<v^^<v>>>^v<^^vvv>v>><^^><<<<<^^><<^><^><>>vv^><v<v^v>><v^<v<v>>^v<vv>^>>^>^<>>^>>^<^<<<^v^v<^v<>v^>^><v>><<>^v^^v<>vvv>^^<<<<<<>>>><<>vv><<>>^<><>v>v>vv<^<v>><<v^><^<>>>^><>v<vv>^^<v>>v>v^v><<><^>^v^<><v<><><<^<^<v^<^<<^>><<<v>^^>><^>vv<vv>v<<vv^><>>><>>^v<^<^>><vv^<>>><>^><^v>^v>^>vv^^^^<^<>>^>><>>>v>>>^<<v<^^v^^<<^v>>^>>^>^^vv>><v<vvvvvv^v>><>>^>v><^<^v><v><<^^<>><>>>>^^><v^^<^v>^vv>^v<><vv^<>><v^<>vvvv<^<v><v>>^<<v^v>v<>v<<<^vv<v^^^><v^^vvv^>vv><^><<v^v^>>v<^<v<><^^^<v^<v^^^<v^<>><^vv<^<v<v>>><^vv^v^<<^^<v<<^v>v>vv^>^>vv<<>>^^<>>>v<v<<v^><<^vv<><^^>v>>v<<v<^<v<<v^>v>v^>^>v><>v^vv>>><<^<^>>vv<^>^>>^>^^v<><<<v>vv>^vvv<v^v>^<<<>v<>^v>v<<^>>><^>>v<^<>v<><>^vv^v<<vv><<^v><<><<>^^^<<v>vv<^>><<>^>vv>^<^^^<v>^v^>v^>^^v>v>>><^<^^<^vv^>^v<>^><<v>>^><^^<v>^>^^v^>><^v>><v^v<^>>vv<>><><>^^vvv<>^^^v<vvv^v^<<<<><v^>vv>^v^<<v>vv>v>>^v^v^^<v><vvvv>^>v<<<>v^vv<v><v<>>v><^vvv>^^>>>>^v^>vv>><^><<<v>vv^v^<>v><^><>>>v^<vvv<<>><<<<v>><^v^vv<v>><^><v<^v>v>^>v^v>^>v>>^v^<^>v>>vv^<v><v>>^vv^<>^v^><v<vv<v<>vv^v><<>^>^v>v<<v^>><<<vvv>^v<<><>^>>v^>>v<>v>^v><<><^^<vv^<>v^^^>>>>v>v^v<<v^^v><><<^>v<<<<^<v<>v^<>^^><<^v<<<>v^><vv>v>>^<^>v>>v^^>vv^<>><<<<^v>v><<v^<<^<>>v^v^<<^vvv><v>v^v^^^><>vv^>^v^>^<<v>^<>^>v>^>>^<<v>>><^^>>vv<vv>><^<<<^>v^v^<<<^^vvv<vv>v><v<v>^v^^v><v^^><>>>^<^<v^v^vv>>vvv>v^>><^>>^v<v>^<^<<v^<^vvv^^^^<>^^>>^<<>^<^vv^>vvv>^<>^v<^<^^<><><>>v<<^<^>v><<^<>vv>^>v<^<v<^<>^vv><>>^>^>v><vv>^^^>^<><vv>vv><><<v<^^>v^>^>v^<>v^>v^^><<^<>v>v>^><>^^>^<>^^<^>>>v>^<>>>>^vv^>>v^>v>>>^<^^>>vvv><^^>v>v<^<<^<<^>^v>><>^>^<^<v<vvv^^^v<<>>^>>vv^>>v^<>>vv>v^^<v<>>v<v<^<vv<vv^><vv<^>>>^v>><<<v<<^>v<^<v^<<^<^>^^^v>^v<^v>v>^<>v<v^v^>vvv<^^v^v^>v><v<<>^v<^>>vv^<>v^^vvvv<^v>^^v>v>vv^<vv>v<<v<v^^<<vv><<^v^<>^v>^>>>v>^vv<<^^>^v<<v>v>^>>>^^<<vv>>>^v^<<>vv<<<^<>>>>v^v>>^^^>><v><>^^v>><<^v>^^v<vv<^v^><vvv<v^<>v<^vv<vv>^<<v^<>>>^<<v<<>v>v>>^>^v<<><<v<vv^>v<vv^<^><^^v^<^vvvv^^>>^vv^<>v^><<^><>>>><v>^<<^^>v>v>>vv^v>>^v^>^>^vv><v^><^^v<<^><><vvv^^>vv>^^>v<>v>v<<^^^>^><^^><^<>v<>^v<^^^>>^><v>>><>>vvvv^<^>>vv<<v^v^vv>vv><<vv><^vv<^^v^>^^v^>>v<>v><^<^<^<^^<<^><^^<<<v<><^v>>>v>>>v>^>>vvv^v><<^<v<<^<>><<^^<>vv<>^vvv^v^vv^><v^>v^^^^v<^>v<><v<<<<vv^>v<<<<^^^><<v<<><vv^vv<>><<<>>^>>^^<v^^v<><<v<^v><v<^^^v>>^>^v^<^>vvvv>vvv<^<^>>^^>v><^^^vv<^<v^^>v<^^<vvv<><^^<v^<<v^>v<<>>><>^^^v<v^^<v>>^^><<^^<v<>>vv>>v^vvv^^^v><^><>v>^^vvv^v>>><vv>^><<^>^v<<<^vv><<>>^^v<^><v^<^<v><^<^>>vv^^vv<^>>><>><<vv<^><>v^^>^>vvv^>v><>v><v<^<<<vv>^<^^^^>v>>>v^>v^<>^vvvvvv^>^><<<v<<<^<>v^^^>^v>>^<>^>v^^<>^<<>^<vv^v>^>^^v>^^^vv^^v>^><<vvv^vv<^^vv^><<vvvv>^<v^^<^>>v^<<<v<<><>^^^^<>><<^v>>v<><<v^^^>^><<^<>^v>^><^<^^v>v><^v^^><<v<v^v^v<><vvv>vvv>v<<v<<vvv<^vv^>^<>v>vv<v^<<<^<v>^>>^^^^^^v<v>^^v<vvvv<vv^<v>>^>^^><<<>v^^><v^>^>^v<<<^>>^v^>>^v^>^<^^v><<^v>v>^v<^^>^^>>v^><v^^>^v<>v><<<>v<^vv^>^^<^<vv<^>^<^>>^^>><>>>>>^><^^v>>^^><^^^>v><>^v><>>>^^v>v<v>v<^v>^<^^<>v><<<<<vv^v<^v^v>^vv>>v^<^<vv<v^>v<vv><<>vv^v>v>v^^^^^>>^><<<>>^^<>>vvv^<v^<<vv<<v^^v<v^^<>v<^>><<<^^vv^^vv><v^>^v^vv<v<v<<><^>v^>v>>v<<v>>>^><><^>>>><^>v^<v>v<v<>^v>^<<<^>^^v>v><<><<v>>>vv>>^>^^v<v^^>v^v<^<vv>^v<^v^^vv<vv>^^<^v^>>^v<^><vv<^<<v^^<vvvv><>>^<^><>^^<>^vv^>^v^<<^^<<vvv>^>>^^<><>^><>^v<<v^v<><<<>vv>v^^v^^^>^v<vv>^>^^><>v<vv><v^<>v>v<^vv>v^><>>vv^^v>v><>^^^<vv><><v>>^^v<><><>>vv><<<>^<^<^v<v<>v><<^vv<>>v^<^>v><><^v>^^^vv^><vv^^<<^v<>><^<^>vvv<><<^<vvv><>>vv>v<vvv<^^v^<^v>>^^^v>><vv>vv<>><vv^vv^<v^<>vv<vvv>vvv^<v>><v^^^^<>^^<<<vv<vv<<<<^^vv>>v^>>><<>^<^^>><>v<v^<^>^>^>v><^vvv<v<<^><^>^>^^vv^>>v^vv><<^vv^v<<<><><v^>v<^<v<<<v<<<>^>v>vv<>>^^<v>^<v<<>>v<vv><^<><^v>>^^>>^v><>>>>^>vvv^><vv><<vvv<v^^v>>^<v^>^<v>v<v<v>^^^<<^<v>v^>^<>>>v><>^>>^^<<<>>>vvvv^^v><<<^vv<v^<><<v>v<v<vv><^^^><^>><>><<>^^v<^<^^><vv>v<<^vv<><>>>><^>>>>v<>vv><^v^<^>^<^^<v^<vv<v<v>^^<<>^>><^^<><<v>>v<^><><v<><v><<vvv<^^vvv^>vv<>>^^>v>^v^<<v<^>^^v<>^v^^^<^>v<v^^vvv^<^<^vv^^vv>vv^>>^v><><<>>v<>>>^v<v^<>^v<v>>vv^<><<<>vv<<<<><v^>v<v^>><<^vvv<<vvvvv^>v>><^<vvv>>v^^^^>v^^v^><v<>>>>><^<<^>><><^<v<^vvv>^v>v<<v>^><v^^v>^^<<>^vvvv>vv><>v>^^^v^v<<^>>v^<<v<>v<<^<>^vv^<v><^v^v^<vv^vvvvvvv<>vv>vv>>v^vvv>v>^<^>v>v>>^^vvv<><^^>>^>v>v^^<^vvv><vv<<>^>^><^<^v>^<vv^>>^vv<>>v^<>v<vv>>v>^v>v>^^^vv>v>^<>><v>^^<<>><^<v^^^v><>^>^><v>v>v<>^>><v^^<^v>vv^^<^^^v>v^^vvv^>v>";
+const CODE = {
+  python: [
+    ["MOVES = {\"^\": (0, 1), \"v\": (0, -1), \">\": (1, 0), \"<\": (-1, 0)}", ""],
+    ["", ""],
+    ["def visit(directions):", ""],
+    ["    x, y = 0, 0", "init1 init2"],
+    ["    seen = {(x, y)}", "init1 init2"],
+    ["    for ch in directions:", "loop1 loop2"],
+    ["        dx, dy = MOVES[ch]", "move1 move2"],
+    ["        x, y = x + dx, y + dy", "move1 move2"],
+    ["        seen.add((x, y))", "add1 add2"],
+    ["    return seen", ""],
+    ["", ""],
+    ["def part1(text):", ""],
+    ["    return len(visit(text))", "p1"],
+    ["def part2(text):", ""],
+    ["    return len(visit(text[0::2]) | visit(text[1::2]))", "p2 split"],
+  ],
+  java: [
+    ["// solution1", "#"],
+    ["HashSet<String> coordinates = new HashSet<String>();", "init1"],
+    ["coordinates.add(\"0x0\");", "init1"],
+    ["for (char direction : string.toCharArray()) {", "loop1"],
+    ["    switch (direction) { case '^': newCoordinates.y+=1; ... }", "move1"],
+    ["    coordinates.add(newCoordinates.x + \"x\" + newCoordinates.y);", "add1"],
+    ["}", ""],
+    ["// solution2", "#"],
+    ["if (i%2==0) santaDirections.append(string.charAt(i));", "split"],
+    ["else robotSantaDirections.append(string.charAt(i));", "split"],
+    ["visitedCoordinates.addAll(traverse(santaDirections...));", "p2"],
+    ["visitedCoordinates.addAll(traverse(robotSantaDirections...));", "p2"],
+    ["// traverse", "#"],
+    ["visitedCoordinates.add(\"0x0\");", "init2"],
+    ["for (char direction : directions.toCharArray()) {", "loop2"],
+    ["    if (direction == '^') currentPosition.y++; // v, >, < ham", "move2"],
+    ["    visitedCoordinates.add(currentPosition.x + \"x\" + currentPosition.y);", "add2"],
+    ["}", ""],
+  ],
+  go: [
+    ["func day3Walk(dirs []byte, seen map[day3Point]bool) {", ""],
+    ["\tp := day3Point{0, 0}", "init1 init2"],
+    ["\tseen[p] = true", "init1 init2"],
+    ["\tfor _, d := range dirs {", "loop1 loop2"],
+    ["\t\tswitch d { case '^': p.y++ ... }", "move1 move2"],
+    ["\t\tseen[p] = true", "add1 add2"],
+    ["\t}", ""],
+    ["}", ""],
+    ["// Day3Part1", "#"],
+    ["day3Walk([]byte(input), seen)", "p1"],
+    ["// Day3Part2: i%2 == 0 → santa, aks holda → robo", "#"],
+    ["day3Walk(santa, seen)", "p2 split"],
+    ["day3Walk(robo, seen)", "p2 split"],
+    ["return strconv.Itoa(len(seen))", "p1 p2"],
+  ],
+  rust: [
+    ["fn walk(dirs: impl Iterator<Item = char>, seen: &mut HashSet<(i32, i32)>) {", ""],
+    ["    let (mut x, mut y) = (0, 0);", "init1 init2"],
+    ["    seen.insert((x, y));", "init1 init2"],
+    ["    for d in dirs {", "loop1 loop2"],
+    ["        match d { '^' => y += 1, 'v' => y -= 1, ... }", "move1 move2"],
+    ["        seen.insert((x, y));", "add1 add2"],
+    ["    }", ""],
+    ["}", ""],
+    ["// part1", "#"],
+    ["walk(input.chars(), &mut seen);", "p1"],
+    ["// part2", "#"],
+    ["walk(input.chars().step_by(2), &mut seen);", "p2 split"],
+    ["walk(input.chars().skip(1).step_by(2), &mut seen);", "p2 split"],
+    ["seen.len().to_string()", "p1 p2"],
+  ],
+};
+
+const MOVES = { "^": [0, 1], "v": [0, -1], ">": [1, 0], "<": [-1, 0] };
+const WHO = ["", "Santa (1-qism)", "Santa (2-qism, juft indekslar)", "Robo-Santa (toq indekslar)", "tugadi"];
+const ivLabel = (d) => d.label.startsWith("Misol: ") ? "Misol " + d.label.slice(7) : d.label;
+const viewer = InputViewer.create(document.getElementById("inview"), { stats: (t) => "^ " + [...t].filter((c) => c === "^").length + " · v " + [...t].filter((c) => c === "v").length + " · > " + [...t].filter((c) => c === ">").length + " · < " + [...t].filter((c) => c === "<").length });
+const DAY = {
+  initial: "input",
+  maxSpeed: 5000,
+  sub: ["Santa yolg'iz", "Santa + Robo-Santa"],
+  datasets: {
+    ex1: { label: "Misol: ^>v<", text: "^>v<", speed: 2 },
+    ex2: { label: "Misol: ^v^v^v^v^v", text: "^v^v^v^v^v", speed: 3 },
+    input: { label: "Demo ma'lumot", text: INPUT, speed: 400 },
+  },
+  init(name) {
+    const text = this.datasets[name].text;
+    const dirs = [null, text, [...text].filter((_, i) => i % 2 === 0).join(""), [...text].filter((_, i) => i % 2 === 1).join("")];
+    // barcha yo'llar sig'adigan chegaralar
+    let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    for (let p = 1; p <= 3; p++) {
+      let x = 0, y = 0;
+      for (const ch of dirs[p]) { x += MOVES[ch][0]; y += MOVES[ch][1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    }
+    $("total").textContent = fmt(text.length * 2);
+    viewer.setText(text, ivLabel(this.datasets[name]));
+    const s = { text, dirs, x0, x1, y0, y1, phase: 1, j: 0, x: 0, y: 0, seen1: new Map([["0,0", 1]]), seen2: new Map(), trail: [[0, 0]], last: null, total: 0, ans1: null };
+    sizeCanvas(s);
+    return s;
+  },
+  step(s) {
+    if (s.phase === 4) return false;
+    const dirs = s.dirs[s.phase];
+    if (s.j >= dirs.length) {
+      // joriy yo'l tugadi: keyingi yuruvchiga o'tamiz
+      if (s.phase === 1) s.ans1 = s.seen1.size;
+      s.phase++; s.j = 0; s.x = 0; s.y = 0; s.trail = [[0, 0]]; s.last = null;
+      if (s.phase <= 3) s.seen2.set("0,0", (s.seen2.get("0,0") || 0) | (s.phase === 2 ? 1 : 2));
+      return true;
+    }
+    const ch = dirs[s.j], [dx, dy] = MOVES[ch];
+    s.x += dx; s.y += dy; s.j++; s.total++;
+    const key = s.x + "," + s.y;
+    let fresh;
+    if (s.phase === 1) { const c = s.seen1.get(key) || 0; fresh = c === 0; s.seen1.set(key, c + 1); }
+    else { const c = s.seen2.get(key) || 0; fresh = c === 0; s.seen2.set(key, c | (s.phase === 2 ? 1 : 2)); }
+    s.last = { ch, fresh };
+    s.trail.push([s.x, s.y]); if (s.trail.length > 40) s.trail.shift();
+    return true;
+  },
+  finish(s) { while (this.step(s)); },
+  done: (s) => s.phase === 4,
+  started: (s) => s.total > 0,
+  part: (s) => (s.phase === 1 ? 1 : 2),
+  phase: (s) => (s.phase === 1 ? "1-qism" : s.phase === 4 ? "tugadi" : "2-qism"),
+  keys(s) {
+    if (s.phase === 4) return ["p2"];
+    const p = s.phase === 1 ? 1 : 2;
+    if (s.j === 0) return p === 1 ? ["init1", "p1"] : ["init2", "split", "p2"];
+    return ["loop" + p, "move" + p, "add" + p];
+  },
+  caption(s) {
+    const set = s.phase === 1 ? s.seen1 : s.seen2;
+    if (s.phase === 4) return `Ikkala yo'l tugadi. Umumiy to'plamda <b>${s.seen2.size}</b> ta uy bor: bu ikki yo'l to'plamlarining birlashmasi.`;
+    if (s.j === 0) {
+      if (s.phase === 1) return "Santa (0, 0) uyida. Bu uy darhol <code>seen</code> to'plamiga tushadi, keyin ko'rsatmalar bo'yicha yuramiz.";
+      if (s.phase === 2) return `1-qism tugadi: <b>${s.ans1}</b> ta uy. Endi ko'rsatmalar ikkiga bo'linadi. Avval Santa juft indeksli belgilar bo'yicha yuradi (${s.dirs[2].length} ta qadam).`;
+      return `Santa tugadi. Endi Robo-Santa toq indeksli belgilar bo'yicha (0, 0) dan yuradi va <b>o'sha</b> to'plamga yozadi. Yo'llar mustaqil, shuning uchun tartib natijaga ta'sir qilmaydi.`;
+    }
+    const who = s.phase === 3 ? "Robo-Santa" : "Santa";
+    return `<code>${s.last.ch}</code>: ${who} (${s.x}, ${s.y}) ga o'tdi. ` + (s.last.fresh ? `Yangi uy, to'plam <b>${set.size}</b> ta bo'ldi.` : `Bu uyga avval kelingan, to'plam o'zgarmadi (${set.size}).`);
+  },
+  mem(s) {
+    const v = (k, val, note) => `<div class="var"><span>${k}</span><span>${val}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+    const set = s.phase === 1 ? s.seen1 : s.seen2;
+    const dirs = s.dirs[Math.min(3, s.phase)];
+    let html = v("kim", WHO[s.phase])
+      + v("ch", s.last ? `'${s.last.ch}'` : "—", s.phase < 4 ? `${s.j} / ${dirs.length}` : "")
+      + v("(x, y)", s.phase < 4 ? `(${s.x}, ${s.y})` : "—")
+      + v("len(seen)", set.size, s.phase === 1 ? "1-qism to'plami" : "umumiy to'plam");
+    if (s.phase === 1) {
+      let most = 0, at = "";
+      for (const [k, c] of s.seen1) if (c > most) { most = c; at = k; }
+      html += v("eng ko'p", `${most} marta`, `(${at}) uyi`);
+    } else {
+      let a = 0, b = 0, both = 0;
+      for (const c of s.seen2.values()) { if (c === 1) a++; else if (c === 2) b++; else both++; }
+      html += `<div class="kv"><span class="hot">faqat Santa: ${a}</span><span class="cold">faqat Robo: ${b}</span><span>ikkovi: ${both}</span></div>`;
+    }
+    return html;
+  },
+  answers(s) {
+    return [
+      { value: s.ans1, done: s.ans1 !== null, detail: s.ans1 !== null ? `<code>len(seen)</code> = <b>${s.ans1}</b> ta uy` : `hozircha: <b>${s.seen1.size}</b> ta uy` },
+      { value: s.phase === 4 ? s.seen2.size : null, done: s.phase === 4, detail: s.phase === 4 ? `Santa ∪ Robo-Santa = <b>${s.seen2.size}</b> ta uy` : s.phase > 1 ? `hozircha: <b>${s.seen2.size}</b> ta uy` : "1-qismdan keyin boshlanadi" },
+    ];
+  },
+  render(s) {
+    // joriy belgining asl satrdagi o'rni: 2-qismda Santa juft, Robo toq indekslarni o'qiydi
+    const ci = s.phase === 1 ? s.j - 1 : s.phase === 2 ? 2 * (s.j - 1) : 2 * (s.j - 1) + 1;
+    viewer.setCursor(s.phase < 4 && s.j > 0 ? 0 : null, ci);
+    $("who").textContent = WHO[s.phase];
+    $("read").textContent = fmt(s.total);
+    $("houses").textContent = (s.phase === 1 ? s.seen1 : s.seen2).size;
+    $("bar").style.width = (s.total / (s.text.length * 2) * 100) + "%";
+    $("grid-title").textContent = s.phase === 1 ? "1-qism: Santa yolg'iz" : "2-qism: Santa va Robo-Santa, bitta umumiy to'plam";
+    $("legend").innerHTML = s.phase === 1
+      ? `<span style="--c: var(--amber)">sovg'a olgan uy (to'qroq = ko'p marta)</span>`
+      : `<span style="--c: var(--amber)">Santa</span><span style="--c: var(--cold)">Robo-Santa</span><span style="--c: var(--ink)">ikkovi ham</span>`;
+  },
+  draw(s) {
+    const c = canvas; if (!c.W) return;
+    const ctx = c.begin();
+    const col = { ink: css("--ink"), muted: css("--muted"), line: css("--line"), amber: css("--amber"), cold: css("--cold"), bg: css("--bg") };
+    const gw = s.x1 - s.x0 + 1, gh = s.y1 - s.y0 + 1, pad = 6;
+    const cell = Math.min((c.W - 2 * pad) / gw, (c.H - 2 * pad) / gh);
+    const ox = (c.W - gw * cell) / 2, oy = (c.H - gh * cell) / 2;
+    const X = (x) => ox + (x - s.x0) * cell, Y = (y) => oy + (s.y1 - y) * cell;
+    const gap = cell > 8 ? 1.5 : 0;
+    if (cell > 8) {
+      ctx.fillStyle = col.bg;
+      for (let x = s.x0; x <= s.x1; x++) for (let y = s.y0; y <= s.y1; y++) ctx.fillRect(X(x) + gap, Y(y) + gap, cell - 2 * gap, cell - 2 * gap);
+    } else { ctx.fillStyle = col.bg; ctx.fillRect(ox, oy, gw * cell, gh * cell); }
+    const set = s.phase === 1 ? s.seen1 : s.seen2;
+    for (const [k, v] of set) {
+      const [x, y] = k.split(",").map(Number);
+      if (s.phase === 1) { ctx.fillStyle = col.amber; ctx.globalAlpha = Math.min(1, 0.35 + 0.22 * (v - 1)); }
+      else { ctx.fillStyle = v === 1 ? col.amber : v === 2 ? col.cold : col.ink; ctx.globalAlpha = 0.9; }
+      ctx.fillRect(X(x) + gap, Y(y) + gap, cell - 2 * gap, cell - 2 * gap);
+    }
+    ctx.globalAlpha = 1;
+    // so'nggi qadamlar izi
+    if (s.phase < 4 && s.trail.length > 1) {
+      ctx.strokeStyle = col.ink; ctx.lineWidth = Math.max(1, Math.min(3, cell / 4)); ctx.globalAlpha = 0.55; ctx.beginPath();
+      s.trail.forEach(([x, y], i) => { const px = X(x) + cell / 2, py = Y(y) + cell / 2; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    // boshlang'ich uy
+    ctx.strokeStyle = col.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(X(0) + cell / 2, Y(0) + cell / 2, Math.max(4, cell * 0.7), 0, 7); ctx.stroke();
+    // yuruvchi
+    if (s.phase < 4) {
+      const r = Math.max(4, cell * 0.42);
+      ctx.fillStyle = s.phase === 3 ? col.cold : col.amber; ctx.strokeStyle = col.ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(X(s.x) + cell / 2, Y(s.y) + cell / 2, r, 0, 7); ctx.fill(); ctx.stroke();
+    }
+  },
+};
+const canvas = makeCanvas($("cv"));
+// To'r nisbatiga mos balandlik
+function sizeCanvas(s) {
+  const gw = s.x1 - s.x0 + 1, gh = s.y1 - s.y0 + 1;
+  const w = $("cv").clientWidth || 600;
+  const h = Math.max(220, Math.min(620, Math.round(w * gh / gw), gh * 60));
+  $("cv").style.height = h + "px";
+}
+window.addEventListener("resize", () => st && sizeCanvas(st));
+
+let lang = "python";
+try { const v = localStorage.getItem("aoc15-lang"); if (v && CODE[v]) lang = v; } catch (e) {}
+let st = null, dsName = null, playing = false, acc = 0, speed = 1, dirty = true;
+const MAXS = DAY.maxSpeed;
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+const fmtSpeed = (s) => s >= 10000 ? fmt(Math.round(s / 1000)) + "k/s" : s + "/s";
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmtSpeed(speed); }
+
+for (const [k, d] of Object.entries(DAY.datasets)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "ds-" + k; b.textContent = d.label;
+  b.onclick = () => load(k, false);
+  $("ds").appendChild(b);
+}
+$("p1-sub").textContent = DAY.sub[0]; $("p2-sub").textContent = DAY.sub[1];
+
+function load(name, finished) {
+  dsName = name; st = DAY.init(name); playing = false; acc = 0;
+  if (finished) DAY.finish(st);
+  for (const k of Object.keys(DAY.datasets)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  setSpeedFromValue(speedToSlider(DAY.datasets[name].speed));
+  dirty = true; syncButtons();
+}
+function renderCode() {
+  const keys = DAY.keys(st), part = DAY.part(st);
+  $("code").innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some((x) => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (part === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  $("mem-panel").className = "panel " + (part === 2 ? "part2" : "part1");
+  $("phase").textContent = DAY.phase(st);
+}
+function update() {
+  DAY.render(st);
+  renderCode();
+  $("caption").innerHTML = DAY.caption(st);
+  $("mem").innerHTML = DAY.mem(st);
+  DAY.answers(st).forEach((r, i) => {
+    $(`p${i + 1}-val`).textContent = r.value == null ? "—" : String(r.value);
+    $(`p${i + 1}-detail`).innerHTML = r.detail;
+    $(`p${i + 1}-pill`).textContent = r.done ? "yakuniy javob" : "jarayonda";
+  });
+}
+function syncButtons() {
+  const done = DAY.done(st);
+  $("play").textContent = playing ? "Pauza" : done ? "Qaytadan o'ynatish" : DAY.started(st) ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+let last = 0;
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    acc += dt / 1000 * speed;
+    let n = Math.floor(acc); acc -= n;
+    const t0 = performance.now(); let k = 0;
+    while (n-- > 0) {
+      if (!DAY.step(st, false)) break;
+      if ((++k & 255) === 0 && performance.now() - t0 > 12) { acc = 0; break; }
+    }
+    if (k) dirty = true;
+    if (DAY.done(st)) { playing = false; dirty = true; syncButtons(); }
+  }
+  if (dirty) { update(); dirty = false; }
+  DAY.draw(st, now);
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && DAY.done(st)) { load(dsName, false); playing = true; }
+  else playing = !playing;
+  acc = 1; // birinchi qadam darhol
+  syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; DAY.step(st, false); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; DAY.finish(st); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("aoc15-lang", l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  renderCode();
+}
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, select, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+load(DAY.initial, true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

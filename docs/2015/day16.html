@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 16 · Aunt Sue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+/* Layout: sarlavha → boshqaruv → MFCSAM lentasi + joriy Sue + 500 katak → kod/xotira → javoblar → xulosa */
+.tape { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.tape div { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: var(--bg); font: 12.5px var(--mono); display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.tape div b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tape div i { font-style: normal; color: var(--cold); font-weight: 600; }
+.tape div.used { border-color: var(--muted); }
+.tape div.cur { border-color: var(--amber); background: var(--amber-soft); box-shadow: inset 0 0 0 1px var(--amber); }
+.tape div.cur.bad { border-color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px var(--bad); }
+.tape div.cur.good { border-color: var(--good); background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
+.tape div.range { border-style: dashed; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+@media (max-width: 780px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.card { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 12px 14px; display: grid; gap: 10px; }
+.card h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: .02em; }
+.card h3 small { font: 13px var(--mono); color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.props { display: grid; gap: 6px; }
+.prop { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); font: 13px var(--mono); }
+.prop .mk { font-weight: 600; text-align: center; color: var(--muted); }
+.prop.ok { border-color: var(--good); }
+.prop.ok .mk { color: var(--good); }
+.prop.bad { border-color: var(--bad); background: var(--bad-soft); }
+.prop.bad .mk { color: var(--bad); }
+.prop.cur { box-shadow: inset 3px 0 0 var(--amber); }
+.prop.skip { opacity: .45; }
+.prop .why { color: var(--muted); font-size: 12px; }
+.verdict { font: 600 13px var(--mono); }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.grid500 { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 2px; }
+.grid500 i { aspect-ratio: 1; border-radius: 2px; background: var(--line); opacity: .55; }
+.grid500 i.f1 { background: var(--bad); opacity: .35; }
+.grid500 i.f2 { background: var(--bad); opacity: .6; }
+.grid500 i.f3 { background: var(--bad); opacity: .9; }
+.grid500 i.m { background: var(--good); opacity: 1; box-shadow: 0 0 0 2px var(--good); }
+.grid500 i.cur { opacity: 1; background: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 6px; border-radius: 2px; }
+.bars { display: grid; gap: 4px; font: 12px var(--mono); }
+.bars div { display: grid; grid-template-columns: 13ch minmax(0, 1fr) 4ch; gap: 8px; align-items: center; }
+.bars span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.bars em { display: block; height: 8px; background: var(--bad); opacity: .7; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 16</div>
+    <h1>Aunt <span>Sue</span></h1>
+    <p class="lede">Sovg'ani 500 ta Sue xoladan biri yuborgan. MFCSAM mashinasi o'ramdan 10 ta narsaning sonini aniqladi. Har bir Sue haqida esa faqat <b>3 ta</b> narsa ma'lum, qolganlari <b>noma'lum</b> (0 emas!). <b>1-qism:</b> ma'lum uchala qiymati lentaga aynan teng bo'lgan Sue. <b>2-qism:</b> lenta qisman «oraliq»: <code>cats</code>, <code>trees</code> uchun Sue'da <b>ko'proq</b>, <code>pomeranians</code>, <code>goldfish</code> uchun <b>kamroq</b> bo'lishi kerak.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="60"> <output id="speed-out">60/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Qidiruv">
+    <div class="stage-head">
+      <h2 id="stage-title">MFCSAM lentasi</h2>
+      <div class="stats">
+        <span>qism: <b id="st-part">1</b></span>
+        <span>Sue: <b id="st-sue">0</b> / <b>500</b></span>
+        <span>tekshiruv: <b id="st-checks">0</b></span>
+        <span>mos: <b id="st-match">0</b></span>
+      </div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="tape" id="tape"></div>
+    <div class="duo">
+      <div class="card" id="card"></div>
+      <div style="display:grid;gap:10px;min-width:0">
+        <div class="grid500" id="grid" role="img" aria-label="500 ta Sue: har bir katak bitta Sue"></div>
+        <div class="legend">
+          <span><i style="background:var(--line)"></i>hali tekshirilmagan</span>
+          <span><i style="background:var(--bad);opacity:.35"></i>1-narsada yiqildi</span>
+          <span><i style="background:var(--bad);opacity:.6"></i>2-da</span>
+          <span><i style="background:var(--bad);opacity:.9"></i>3-da</span>
+          <span><i style="background:var(--good)"></i>hammasi mos</span>
+        </div>
+        <div>
+          <div class="stats" style="margin-bottom:6px"><span>Qaysi narsa nechta Sue'ni chiqarib tashladi</span></div>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">boshlash</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>hammasi aynan teng</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>&gt; va &lt; oraliqlar bilan</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>«Yo'q» ≠ «nol».</b> Shartning asosiy tuzog'i shu: Sue haqida ro'yxatda yo'q narsa <i>noma'lum</i>, 0 emas. Shuning uchun faqat ma'lum 3 ta qiymat tekshiriladi. Agar yo'q narsalarni 0 deb, lentaning 10 tasini ham solishtirsak, 500 ta Sue'dan <b>birortasi ham</b> mos kelmaydi: javob umuman topilmaydi.</li>
+      <li><b>Filtrlash: «hammasi rost» = birinchi yolg'ongacha.</b> <code>all(...)</code>, Java'dagi <code>while (ok &amp;&amp; p.find())</code>, Go'dagi <code>break</code> va Rust'dagi <code>.all()</code> birinchi mos kelmagan qiymatda to'xtaydi. 1-qismda 500 ta Sue'ning 460 tasi birinchi narsadayoq, 36 tasi ikkinchisida, 3 tasi uchinchisida yiqiladi. Jami 1 500 o'rniga atigi 544 ta taqqoslash bajariladi (2-qismda 617 ta).</li>
+      <li><b>Qoidani funksiya sifatida uzatish.</b> Qidiruv (<code>find</code>) ikkala qismda bir xil, faqat taqqoslash qoidasi almashadi: Python'da oddiy funksiya, Java'da <code>BiPredicate&lt;String, Integer&gt;</code> va <code>Day16::ranged</code> metod havolasi, Go'da <code>func(string, int) bool</code>, Rust'da <code>fn(&amp;str, u32) -&gt; bool</code> ko'rsatkichi. 2-qism uchun yangi sikl yozilmadi, faqat bitta kichik funksiya qo'shildi.</li>
+      <li><b>Oraliq qoida javobni butunlay o'zgartiradi.</b> 1-qism javobi <b>Sue 213</b> (<code>pomeranians: 3, cars: 2, children: 3</code>) 2-qismda yiqiladi, chunki <code>pomeranians</code> endi 3 dan <i>kam</i> bo'lishi kerak, 3 &lt; 3 esa yolg'on. Haqiqiy xola <b>Sue 388</b> (<code>trees: 6, goldfish: 1, samoyeds: 2</code>): 6 &gt; 3 va 1 &lt; 5 rost, samoyeds esa aynan teng.</li>
+      <li><b>Javob yagona ekanini tekshirish foydali.</b> Kod birinchi mos Sue'ni topib to'xtaydi, sahifa esa 500 tasini ham ko'rib chiqadi: har ikki qismda ham faqat bitta Sue mos keladi, demak «birinchisi» va «yagonasi» bir xil. 2-qismda yana 54 ta Sue uchtadan ikkitasiga mos keladi, ya'ni bitta xato taqqoslash belgisi (masalan <code>&gt;=</code>) osongina boshqa javob berishi mumkin edi.</li>
+      <li><b>Eng ko'p «chiqaruvchi» narsalar.</b> 1-qismda <code>cars</code> 62 ta, <code>vizslas</code> 61 ta Sue'ni chiqarib tashlaydi. Aniq tenglik sharti kuchli filtr bo'ladi: Sue'lardagi son 0–10 oralig'ida istalgancha bo'lishi mumkin, mos keladigani esa bitta.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam (bitta taqqoslash). Sahifa kodga o'xshab birinchi mos kelmagan narsada to'xtaydi, lekin javob yagona ekanini ko'rsatish uchun 500 ta Sue'ning hammasini ko'rib chiqadi. Kod esa birinchi topilganda <code>return</code> qiladi.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+// sintetik demo ma'lumot
+const INPUT_TEXT = "Sue 1: samoyeds: 1, cats: 7, akitas: 7\nSue 2: trees: 1, goldfish: 7, pomeranians: 0\nSue 3: goldfish: 7, perfumes: 4, children: 3\nSue 4: perfumes: 0, cats: 0, vizslas: 0\nSue 5: cars: 10, children: 3, goldfish: 6\nSue 6: children: 7, cars: 7, pomeranians: 8\nSue 7: pomeranians: 10, vizslas: 3, perfumes: 7\nSue 8: akitas: 8, children: 10, goldfish: 1\nSue 9: samoyeds: 5, akitas: 8, cats: 6\nSue 10: cars: 4, pomeranians: 9, akitas: 7\nSue 11: cars: 7, goldfish: 3, children: 6\nSue 12: goldfish: 8, samoyeds: 10, vizslas: 5\nSue 13: cats: 2, trees: 8, perfumes: 6\nSue 14: vizslas: 7, trees: 0, children: 4\nSue 15: perfumes: 2, goldfish: 8, samoyeds: 3\nSue 16: children: 6, pomeranians: 8, cars: 5\nSue 17: perfumes: 4, vizslas: 10, trees: 8\nSue 18: perfumes: 8, children: 2, goldfish: 8\nSue 19: cars: 0, pomeranians: 7, goldfish: 5\nSue 20: perfumes: 8, cars: 6, pomeranians: 7\nSue 21: vizslas: 0, goldfish: 8, perfumes: 8\nSue 22: perfumes: 9, vizslas: 0, trees: 3\nSue 23: samoyeds: 1, cars: 8, perfumes: 4\nSue 24: children: 0, cats: 7, cars: 0\nSue 25: akitas: 1, pomeranians: 9, perfumes: 2\nSue 26: vizslas: 2, akitas: 2, cats: 4\nSue 27: cars: 10, samoyeds: 4, akitas: 7\nSue 28: vizslas: 1, trees: 0, cars: 4\nSue 29: goldfish: 3, vizslas: 4, perfumes: 1\nSue 30: akitas: 9, cars: 6, pomeranians: 0\nSue 31: pomeranians: 2, children: 0, goldfish: 2\nSue 32: trees: 8, cars: 3, goldfish: 10\nSue 33: cars: 8, trees: 10, pomeranians: 0\nSue 34: goldfish: 0, vizslas: 4, perfumes: 2\nSue 35: pomeranians: 1, children: 1, akitas: 4\nSue 36: akitas: 9, samoyeds: 4, goldfish: 2\nSue 37: children: 9, cars: 3, perfumes: 9\nSue 38: trees: 6, samoyeds: 3, children: 5\nSue 39: cats: 9, pomeranians: 3, goldfish: 7\nSue 40: cats: 8, goldfish: 7, akitas: 0\nSue 41: vizslas: 0, goldfish: 2, akitas: 3\nSue 42: vizslas: 6, samoyeds: 3, perfumes: 4\nSue 43: cats: 10, goldfish: 8, vizslas: 7\nSue 44: cars: 0, pomeranians: 1, cats: 2\nSue 45: samoyeds: 4, perfumes: 5, pomeranians: 9\nSue 46: cars: 5, akitas: 5, vizslas: 1\nSue 47: akitas: 2, pomeranians: 9, trees: 8\nSue 48: cats: 6, vizslas: 1, children: 6\nSue 49: samoyeds: 1, perfumes: 9, vizslas: 9\nSue 50: goldfish: 9, cats: 1, pomeranians: 4\nSue 51: vizslas: 7, akitas: 4, cats: 1\nSue 52: children: 9, akitas: 10, perfumes: 0\nSue 53: cats: 0, goldfish: 3, perfumes: 3\nSue 54: perfumes: 1, goldfish: 7, samoyeds: 2\nSue 55: pomeranians: 6, samoyeds: 6, cats: 8\nSue 56: akitas: 7, cars: 5, perfumes: 1\nSue 57: pomeranians: 0, vizslas: 0, children: 4\nSue 58: perfumes: 6, vizslas: 5, trees: 6\nSue 59: cats: 9, perfumes: 7, vizslas: 1\nSue 60: akitas: 10, pomeranians: 5, trees: 4\nSue 61: samoyeds: 4, cars: 3, pomeranians: 3\nSue 62: vizslas: 1, cats: 7, akitas: 1\nSue 63: perfumes: 6, vizslas: 4, pomeranians: 0\nSue 64: vizslas: 9, samoyeds: 4, perfumes: 3\nSue 65: vizslas: 3, cats: 3, cars: 0\nSue 66: pomeranians: 4, goldfish: 8, cats: 1\nSue 67: cats: 4, children: 5, cars: 7\nSue 68: trees: 8, samoyeds: 5, cats: 1\nSue 69: cars: 2, samoyeds: 2, perfumes: 5\nSue 70: akitas: 2, cats: 3, perfumes: 2\nSue 71: cars: 9, children: 10, vizslas: 8\nSue 72: pomeranians: 6, samoyeds: 8, akitas: 2\nSue 73: children: 1, pomeranians: 10, akitas: 7\nSue 74: goldfish: 8, cars: 7, akitas: 8\nSue 75: trees: 5, children: 2, goldfish: 4\nSue 76: trees: 9, children: 0, goldfish: 0\nSue 77: vizslas: 2, samoyeds: 4, cars: 4\nSue 78: goldfish: 9, perfumes: 1, samoyeds: 3\nSue 79: trees: 8, children: 5, samoyeds: 8\nSue 80: trees: 5, pomeranians: 7, cars: 10\nSue 81: trees: 5, pomeranians: 8, goldfish: 9\nSue 82: akitas: 1, pomeranians: 8, children: 10\nSue 83: vizslas: 4, samoyeds: 4, pomeranians: 4\nSue 84: cars: 7, vizslas: 9, samoyeds: 1\nSue 85: cats: 2, cars: 2, goldfish: 4\nSue 86: goldfish: 7, pomeranians: 10, children: 6\nSue 87: vizslas: 8, goldfish: 0, samoyeds: 8\nSue 88: cats: 4, akitas: 1, perfumes: 2\nSue 89: perfumes: 3, cats: 6, trees: 6\nSue 90: goldfish: 7, samoyeds: 2, vizslas: 9\nSue 91: trees: 6, pomeranians: 9, cats: 8\nSue 92: goldfish: 4, cats: 3, akitas: 6\nSue 93: cars: 8, children: 7, pomeranians: 9\nSue 94: children: 4, perfumes: 3, pomeranians: 2\nSue 95: akitas: 4, samoyeds: 4, pomeranians: 9\nSue 96: akitas: 8, trees: 5, samoyeds: 7\nSue 97: goldfish: 9, cats: 6, pomeranians: 3\nSue 98: akitas: 1, cats: 9, children: 0\nSue 99: cars: 1, akitas: 8, samoyeds: 5\nSue 100: perfumes: 8, akitas: 10, goldfish: 5\nSue 101: cars: 1, vizslas: 7, children: 7\nSue 102: vizslas: 5, akitas: 10, goldfish: 9\nSue 103: trees: 6, cats: 3, goldfish: 8\nSue 104: children: 7, akitas: 9, pomeranians: 8\nSue 105: goldfish: 7, akitas: 9, samoyeds: 10\nSue 106: cars: 8, pomeranians: 0, vizslas: 10\nSue 107: goldfish: 5, perfumes: 9, cars: 9\nSue 108: cats: 10, trees: 10, pomeranians: 4\nSue 109: children: 10, goldfish: 6, samoyeds: 4\nSue 110: samoyeds: 5, cats: 4, children: 6\nSue 111: cars: 7, akitas: 4, samoyeds: 7\nSue 112: samoyeds: 4, trees: 8, children: 1\nSue 113: perfumes: 5, goldfish: 1, cats: 10\nSue 114: trees: 8, children: 2, samoyeds: 1\nSue 115: goldfish: 3, akitas: 8, cars: 3\nSue 116: pomeranians: 1, vizslas: 1, akitas: 8\nSue 117: vizslas: 2, trees: 4, children: 10\nSue 118: cars: 9, akitas: 3, vizslas: 6\nSue 119: cars: 7, goldfish: 4, samoyeds: 9\nSue 120: vizslas: 9, pomeranians: 3, akitas: 10\nSue 121: children: 6, goldfish: 3, vizslas: 4\nSue 122: pomeranians: 9, cats: 7, samoyeds: 9\nSue 123: samoyeds: 8, akitas: 2, trees: 2\nSue 124: samoyeds: 4, trees: 6, vizslas: 3\nSue 125: cats: 1, pomeranians: 1, akitas: 3\nSue 126: goldfish: 1, vizslas: 2, trees: 0\nSue 127: children: 10, perfumes: 0, pomeranians: 7\nSue 128: cars: 10, trees: 4, vizslas: 1\nSue 129: perfumes: 3, samoyeds: 6, cats: 3\nSue 130: trees: 2, perfumes: 3, goldfish: 3\nSue 131: akitas: 3, trees: 7, goldfish: 4\nSue 132: vizslas: 3, trees: 1, cats: 0\nSue 133: children: 5, perfumes: 6, trees: 9\nSue 134: akitas: 2, pomeranians: 10, goldfish: 2\nSue 135: children: 2, perfumes: 10, goldfish: 8\nSue 136: children: 2, goldfish: 1, akitas: 7\nSue 137: akitas: 8, children: 0, cars: 8\nSue 138: samoyeds: 1, children: 6, akitas: 1\nSue 139: pomeranians: 10, children: 2, trees: 4\nSue 140: pomeranians: 5, trees: 10, goldfish: 4\nSue 141: akitas: 0, pomeranians: 9, cars: 9\nSue 142: samoyeds: 9, vizslas: 8, goldfish: 10\nSue 143: cars: 8, children: 6, vizslas: 8\nSue 144: pomeranians: 10, cars: 1, goldfish: 4\nSue 145: perfumes: 2, cats: 1, akitas: 2\nSue 146: children: 0, pomeranians: 0, goldfish: 10\nSue 147: cats: 8, cars: 5, trees: 1\nSue 148: vizslas: 8, children: 0, samoyeds: 7\nSue 149: samoyeds: 0, goldfish: 8, trees: 4\nSue 150: cats: 1, akitas: 4, vizslas: 0\nSue 151: goldfish: 5, children: 2, akitas: 4\nSue 152: goldfish: 1, cats: 6, akitas: 3\nSue 153: cars: 5, perfumes: 5, pomeranians: 8\nSue 154: goldfish: 2, trees: 10, cats: 7\nSue 155: cars: 4, perfumes: 2, children: 3\nSue 156: vizslas: 1, goldfish: 6, perfumes: 5\nSue 157: samoyeds: 4, cats: 10, children: 8\nSue 158: vizslas: 5, goldfish: 5, akitas: 4\nSue 159: vizslas: 8, cars: 1, children: 2\nSue 160: vizslas: 9, perfumes: 1, cars: 7\nSue 161: akitas: 5, trees: 6, cars: 1\nSue 162: perfumes: 0, children: 8, samoyeds: 7\nSue 163: perfumes: 9, akitas: 5, pomeranians: 5\nSue 164: vizslas: 7, goldfish: 9, akitas: 5\nSue 165: cars: 0, perfumes: 2, samoyeds: 4\nSue 166: pomeranians: 2, samoyeds: 6, cats: 9\nSue 167: children: 1, cats: 3, akitas: 4\nSue 168: cats: 1, cars: 3, perfumes: 10\nSue 169: samoyeds: 0, cars: 9, goldfish: 5\nSue 170: trees: 3, akitas: 9, pomeranians: 7\nSue 171: pomeranians: 10, goldfish: 5, trees: 8\nSue 172: pomeranians: 4, trees: 6, cats: 3\nSue 173: children: 8, cars: 7, goldfish: 1\nSue 174: goldfish: 0, cars: 5, perfumes: 7\nSue 175: children: 10, pomeranians: 0, akitas: 8\nSue 176: cats: 8, akitas: 10, vizslas: 9\nSue 177: cars: 8, akitas: 8, goldfish: 6\nSue 178: perfumes: 4, akitas: 2, trees: 8\nSue 179: trees: 4, samoyeds: 10, cars: 0\nSue 180: goldfish: 6, children: 6, vizslas: 4\nSue 181: children: 0, cats: 6, cars: 4\nSue 182: trees: 10, akitas: 7, vizslas: 5\nSue 183: goldfish: 7, trees: 5, cats: 2\nSue 184: goldfish: 2, samoyeds: 4, children: 5\nSue 185: samoyeds: 4, akitas: 8, goldfish: 4\nSue 186: goldfish: 5, akitas: 7, perfumes: 3\nSue 187: trees: 1, goldfish: 1, cars: 2\nSue 188: pomeranians: 0, samoyeds: 1, perfumes: 4\nSue 189: samoyeds: 6, trees: 10, cats: 2\nSue 190: children: 9, cats: 0, goldfish: 8\nSue 191: pomeranians: 5, cars: 0, goldfish: 10\nSue 192: cats: 10, cars: 1, goldfish: 4\nSue 193: akitas: 0, samoyeds: 3, trees: 10\nSue 194: cats: 10, goldfish: 7, perfumes: 4\nSue 195: cars: 1, trees: 9, goldfish: 7\nSue 196: cats: 9, samoyeds: 3, goldfish: 2\nSue 197: cars: 8, akitas: 4, goldfish: 7\nSue 198: cars: 7, pomeranians: 1, vizslas: 0\nSue 199: vizslas: 8, akitas: 10, children: 7\nSue 200: akitas: 8, cats: 4, pomeranians: 4\nSue 201: pomeranians: 2, goldfish: 4, samoyeds: 3\nSue 202: goldfish: 8, cars: 9, children: 8\nSue 203: samoyeds: 4, goldfish: 7, akitas: 4\nSue 204: akitas: 7, trees: 5, pomeranians: 9\nSue 205: trees: 2, pomeranians: 9, vizslas: 2\nSue 206: perfumes: 0, trees: 8, samoyeds: 5\nSue 207: cars: 5, samoyeds: 9, pomeranians: 7\nSue 208: trees: 2, vizslas: 2, cats: 4\nSue 209: pomeranians: 9, cats: 2, children: 10\nSue 210: cats: 8, pomeranians: 9, cars: 10\nSue 211: akitas: 0, goldfish: 0, vizslas: 4\nSue 212: perfumes: 3, pomeranians: 4, cats: 10\nSue 213: pomeranians: 3, cars: 2, children: 3\nSue 214: vizslas: 4, samoyeds: 2, cats: 10\nSue 215: perfumes: 1, children: 1, vizslas: 1\nSue 216: akitas: 4, vizslas: 8, pomeranians: 0\nSue 217: vizslas: 2, children: 6, cats: 5\nSue 218: pomeranians: 4, cats: 0, vizslas: 8\nSue 219: vizslas: 10, cats: 2, perfumes: 9\nSue 220: akitas: 10, goldfish: 9, cats: 9\nSue 221: cars: 8, trees: 6, goldfish: 4\nSue 222: pomeranians: 0, akitas: 9, samoyeds: 8\nSue 223: cats: 3, samoyeds: 6, pomeranians: 4\nSue 224: cars: 8, children: 4, akitas: 8\nSue 225: akitas: 6, trees: 1, samoyeds: 5\nSue 226: cats: 8, cars: 8, vizslas: 8\nSue 227: perfumes: 7, children: 10, akitas: 2\nSue 228: samoyeds: 10, cats: 3, perfumes: 7\nSue 229: vizslas: 2, perfumes: 2, akitas: 6\nSue 230: trees: 9, goldfish: 2, cats: 4\nSue 231: akitas: 10, children: 2, cars: 6\nSue 232: cars: 0, cats: 6, trees: 9\nSue 233: goldfish: 6, akitas: 6, vizslas: 9\nSue 234: trees: 7, children: 0, cats: 10\nSue 235: children: 9, perfumes: 2, cats: 8\nSue 236: cars: 9, vizslas: 10, akitas: 5\nSue 237: trees: 1, pomeranians: 8, cars: 5\nSue 238: samoyeds: 5, cats: 6, children: 5\nSue 239: akitas: 6, children: 6, goldfish: 5\nSue 240: akitas: 3, vizslas: 10, trees: 9\nSue 241: cars: 5, samoyeds: 10, children: 1\nSue 242: cars: 5, samoyeds: 1, trees: 9\nSue 243: children: 6, trees: 10, pomeranians: 2\nSue 244: goldfish: 3, pomeranians: 5, cats: 5\nSue 245: pomeranians: 5, trees: 7, cars: 10\nSue 246: pomeranians: 6, goldfish: 8, trees: 1\nSue 247: perfumes: 2, trees: 2, akitas: 0\nSue 248: goldfish: 0, perfumes: 10, cats: 1\nSue 249: samoyeds: 10, trees: 8, goldfish: 4\nSue 250: samoyeds: 4, perfumes: 0, cats: 7\nSue 251: goldfish: 0, pomeranians: 8, perfumes: 3\nSue 252: goldfish: 5, samoyeds: 10, cars: 3\nSue 253: cats: 2, cars: 6, samoyeds: 9\nSue 254: children: 6, cars: 3, pomeranians: 0\nSue 255: cars: 3, pomeranians: 6, cats: 7\nSue 256: cats: 1, children: 8, goldfish: 1\nSue 257: trees: 0, children: 0, pomeranians: 4\nSue 258: trees: 2, akitas: 9, goldfish: 2\nSue 259: cars: 8, vizslas: 6, trees: 8\nSue 260: samoyeds: 3, goldfish: 7, cars: 4\nSue 261: vizslas: 9, samoyeds: 4, akitas: 2\nSue 262: perfumes: 5, cats: 2, vizslas: 4\nSue 263: akitas: 6, perfumes: 4, vizslas: 9\nSue 264: trees: 2, children: 4, samoyeds: 3\nSue 265: pomeranians: 8, cats: 6, perfumes: 3\nSue 266: perfumes: 6, samoyeds: 3, trees: 1\nSue 267: cats: 0, samoyeds: 6, children: 6\nSue 268: goldfish: 10, samoyeds: 8, cars: 8\nSue 269: cats: 2, pomeranians: 4, goldfish: 3\nSue 270: goldfish: 3, vizslas: 4, samoyeds: 2\nSue 271: vizslas: 1, trees: 8, akitas: 4\nSue 272: pomeranians: 4, trees: 9, children: 9\nSue 273: cats: 4, vizslas: 9, trees: 0\nSue 274: children: 2, vizslas: 10, samoyeds: 1\nSue 275: cats: 3, goldfish: 8, pomeranians: 8\nSue 276: goldfish: 6, cats: 10, pomeranians: 8\nSue 277: samoyeds: 1, akitas: 3, children: 9\nSue 278: goldfish: 4, trees: 0, pomeranians: 10\nSue 279: samoyeds: 6, cars: 4, pomeranians: 10\nSue 280: goldfish: 7, perfumes: 1, akitas: 10\nSue 281: samoyeds: 7, perfumes: 0, children: 7\nSue 282: pomeranians: 3, goldfish: 1, vizslas: 1\nSue 283: cars: 8, pomeranians: 5, goldfish: 3\nSue 284: pomeranians: 5, vizslas: 0, cats: 7\nSue 285: children: 4, samoyeds: 7, cars: 0\nSue 286: perfumes: 9, cars: 6, cats: 1\nSue 287: goldfish: 6, cars: 4, akitas: 5\nSue 288: trees: 0, children: 6, perfumes: 4\nSue 289: perfumes: 9, vizslas: 9, samoyeds: 8\nSue 290: akitas: 6, cats: 6, vizslas: 8\nSue 291: children: 9, cats: 8, perfumes: 0\nSue 292: cats: 5, vizslas: 8, cars: 0\nSue 293: vizslas: 10, cats: 1, trees: 8\nSue 294: trees: 2, vizslas: 5, children: 5\nSue 295: pomeranians: 9, samoyeds: 1, cars: 6\nSue 296: vizslas: 5, cars: 5, goldfish: 4\nSue 297: perfumes: 1, vizslas: 10, children: 3\nSue 298: akitas: 9, goldfish: 9, perfumes: 1\nSue 299: cats: 6, samoyeds: 1, akitas: 2\nSue 300: akitas: 3, cars: 3, perfumes: 1\nSue 301: akitas: 8, trees: 4, children: 3\nSue 302: cars: 5, cats: 4, vizslas: 8\nSue 303: samoyeds: 5, children: 0, trees: 0\nSue 304: vizslas: 8, goldfish: 0, samoyeds: 9\nSue 305: cars: 3, goldfish: 3, samoyeds: 1\nSue 306: perfumes: 4, samoyeds: 7, cats: 3\nSue 307: children: 5, vizslas: 9, trees: 5\nSue 308: pomeranians: 7, children: 0, cars: 2\nSue 309: akitas: 0, cars: 3, children: 1\nSue 310: cars: 8, samoyeds: 3, children: 3\nSue 311: trees: 7, akitas: 8, pomeranians: 5\nSue 312: vizslas: 3, goldfish: 9, cats: 2\nSue 313: pomeranians: 9, akitas: 7, goldfish: 5\nSue 314: children: 1, trees: 10, perfumes: 10\nSue 315: perfumes: 5, goldfish: 1, vizslas: 10\nSue 316: goldfish: 9, pomeranians: 9, trees: 10\nSue 317: cars: 9, perfumes: 10, trees: 9\nSue 318: trees: 4, perfumes: 10, samoyeds: 8\nSue 319: akitas: 4, goldfish: 4, perfumes: 0\nSue 320: perfumes: 7, children: 5, trees: 3\nSue 321: cars: 7, trees: 5, pomeranians: 10\nSue 322: samoyeds: 0, goldfish: 10, cars: 1\nSue 323: vizslas: 8, children: 0, akitas: 4\nSue 324: goldfish: 5, children: 4, vizslas: 9\nSue 325: children: 5, pomeranians: 1, cats: 10\nSue 326: cats: 6, samoyeds: 9, akitas: 5\nSue 327: pomeranians: 8, children: 9, samoyeds: 10\nSue 328: vizslas: 6, akitas: 6, cars: 8\nSue 329: trees: 6, cats: 3, pomeranians: 9\nSue 330: children: 3, pomeranians: 6, cars: 6\nSue 331: pomeranians: 5, samoyeds: 0, akitas: 10\nSue 332: akitas: 2, trees: 10, cars: 2\nSue 333: children: 8, vizslas: 5, goldfish: 8\nSue 334: trees: 9, vizslas: 10, cats: 4\nSue 335: cars: 0, akitas: 4, goldfish: 1\nSue 336: trees: 9, cats: 10, pomeranians: 4\nSue 337: goldfish: 0, vizslas: 1, pomeranians: 9\nSue 338: cars: 2, perfumes: 4, samoyeds: 0\nSue 339: cats: 10, pomeranians: 0, children: 6\nSue 340: children: 0, cats: 0, perfumes: 8\nSue 341: vizslas: 9, perfumes: 0, children: 8\nSue 342: pomeranians: 4, trees: 4, perfumes: 9\nSue 343: cars: 3, perfumes: 2, akitas: 3\nSue 344: goldfish: 8, children: 7, pomeranians: 0\nSue 345: vizslas: 1, perfumes: 0, goldfish: 9\nSue 346: samoyeds: 2, cars: 3, cats: 3\nSue 347: samoyeds: 0, akitas: 5, cats: 2\nSue 348: cats: 3, trees: 0, samoyeds: 4\nSue 349: vizslas: 7, children: 3, cats: 3\nSue 350: samoyeds: 3, cats: 0, children: 1\nSue 351: cats: 4, pomeranians: 8, akitas: 6\nSue 352: pomeranians: 3, children: 5, akitas: 5\nSue 353: vizslas: 10, trees: 6, goldfish: 1\nSue 354: goldfish: 5, pomeranians: 2, trees: 9\nSue 355: cats: 6, pomeranians: 4, perfumes: 8\nSue 356: akitas: 6, vizslas: 7, cars: 5\nSue 357: vizslas: 7, perfumes: 8, goldfish: 0\nSue 358: vizslas: 2, samoyeds: 4, akitas: 9\nSue 359: samoyeds: 2, cars: 7, perfumes: 10\nSue 360: samoyeds: 1, perfumes: 9, cars: 4\nSue 361: pomeranians: 2, vizslas: 4, cars: 7\nSue 362: akitas: 2, cats: 8, goldfish: 5\nSue 363: trees: 10, cats: 5, samoyeds: 1\nSue 364: samoyeds: 0, trees: 3, children: 10\nSue 365: vizslas: 8, perfumes: 10, cars: 10\nSue 366: vizslas: 2, perfumes: 6, cats: 0\nSue 367: akitas: 3, pomeranians: 4, children: 5\nSue 368: perfumes: 5, goldfish: 0, pomeranians: 3\nSue 369: akitas: 1, children: 2, pomeranians: 3\nSue 370: vizslas: 2, cars: 2, akitas: 3\nSue 371: cats: 7, akitas: 9, goldfish: 8\nSue 372: trees: 3, samoyeds: 6, vizslas: 1\nSue 373: akitas: 2, pomeranians: 2, cars: 3\nSue 374: children: 5, samoyeds: 2, trees: 0\nSue 375: vizslas: 10, cats: 3, pomeranians: 1\nSue 376: trees: 2, pomeranians: 9, vizslas: 10\nSue 377: children: 7, pomeranians: 8, vizslas: 0\nSue 378: children: 8, vizslas: 5, trees: 2\nSue 379: trees: 10, cats: 9, vizslas: 10\nSue 380: akitas: 7, vizslas: 5, cats: 6\nSue 381: cats: 10, akitas: 10, perfumes: 5\nSue 382: children: 3, samoyeds: 5, vizslas: 4\nSue 383: akitas: 6, perfumes: 0, trees: 4\nSue 384: samoyeds: 1, akitas: 6, children: 6\nSue 385: perfumes: 5, pomeranians: 10, akitas: 9\nSue 386: trees: 10, akitas: 2, cars: 5\nSue 387: samoyeds: 6, vizslas: 5, cats: 8\nSue 388: trees: 6, goldfish: 1, samoyeds: 2\nSue 389: pomeranians: 1, children: 1, perfumes: 0\nSue 390: cars: 9, perfumes: 7, trees: 5\nSue 391: cars: 6, samoyeds: 0, trees: 6\nSue 392: cars: 2, perfumes: 9, trees: 9\nSue 393: vizslas: 5, children: 7, perfumes: 3\nSue 394: cars: 7, akitas: 5, cats: 3\nSue 395: samoyeds: 0, perfumes: 5, trees: 9\nSue 396: vizslas: 7, samoyeds: 0, trees: 9\nSue 397: pomeranians: 10, children: 2, trees: 8\nSue 398: pomeranians: 1, goldfish: 5, trees: 4\nSue 399: samoyeds: 2, perfumes: 2, vizslas: 9\nSue 400: cars: 8, akitas: 6, pomeranians: 7\nSue 401: trees: 2, cars: 8, akitas: 9\nSue 402: cars: 4, akitas: 10, pomeranians: 2\nSue 403: children: 6, vizslas: 6, cats: 10\nSue 404: cars: 7, samoyeds: 8, trees: 7\nSue 405: vizslas: 1, pomeranians: 1, children: 1\nSue 406: cars: 7, goldfish: 6, samoyeds: 2\nSue 407: trees: 9, perfumes: 3, children: 9\nSue 408: trees: 4, perfumes: 5, goldfish: 2\nSue 409: perfumes: 0, akitas: 8, samoyeds: 0\nSue 410: cats: 7, cars: 5, pomeranians: 7\nSue 411: vizslas: 0, cats: 7, goldfish: 4\nSue 412: goldfish: 8, trees: 1, vizslas: 2\nSue 413: goldfish: 9, cars: 7, perfumes: 8\nSue 414: samoyeds: 5, vizslas: 2, perfumes: 9\nSue 415: pomeranians: 7, perfumes: 10, cars: 2\nSue 416: cats: 0, perfumes: 7, goldfish: 2\nSue 417: vizslas: 4, cars: 6, perfumes: 0\nSue 418: goldfish: 4, trees: 4, cars: 10\nSue 419: perfumes: 4, goldfish: 2, vizslas: 1\nSue 420: trees: 2, samoyeds: 7, perfumes: 1\nSue 421: cars: 5, cats: 7, vizslas: 10\nSue 422: cars: 8, vizslas: 9, perfumes: 7\nSue 423: vizslas: 8, trees: 3, goldfish: 2\nSue 424: pomeranians: 9, cars: 3, perfumes: 0\nSue 425: vizslas: 6, children: 0, perfumes: 5\nSue 426: vizslas: 3, perfumes: 4, goldfish: 3\nSue 427: vizslas: 10, goldfish: 2, cars: 0\nSue 428: goldfish: 3, vizslas: 1, pomeranians: 9\nSue 429: vizslas: 4, goldfish: 1, pomeranians: 6\nSue 430: children: 6, vizslas: 2, cats: 1\nSue 431: cars: 2, samoyeds: 6, vizslas: 6\nSue 432: vizslas: 3, cars: 3, akitas: 2\nSue 433: samoyeds: 2, cars: 1, perfumes: 7\nSue 434: perfumes: 6, cars: 2, samoyeds: 5\nSue 435: perfumes: 0, vizslas: 5, samoyeds: 2\nSue 436: pomeranians: 9, perfumes: 7, trees: 0\nSue 437: cats: 9, samoyeds: 2, trees: 3\nSue 438: vizslas: 5, samoyeds: 1, akitas: 6\nSue 439: trees: 3, children: 3, perfumes: 3\nSue 440: children: 4, akitas: 8, perfumes: 3\nSue 441: cats: 6, perfumes: 5, cars: 1\nSue 442: trees: 10, cars: 4, perfumes: 2\nSue 443: goldfish: 6, vizslas: 6, cars: 6\nSue 444: vizslas: 3, cars: 1, pomeranians: 2\nSue 445: pomeranians: 3, perfumes: 10, children: 6\nSue 446: trees: 0, perfumes: 2, cats: 8\nSue 447: children: 4, perfumes: 6, goldfish: 2\nSue 448: pomeranians: 5, vizslas: 9, goldfish: 0\nSue 449: cars: 8, trees: 5, samoyeds: 9\nSue 450: children: 3, vizslas: 10, cats: 10\nSue 451: cats: 0, goldfish: 5, samoyeds: 2\nSue 452: samoyeds: 7, akitas: 10, children: 0\nSue 453: trees: 1, cats: 7, goldfish: 8\nSue 454: perfumes: 2, cars: 8, cats: 10\nSue 455: goldfish: 3, cars: 8, perfumes: 6\nSue 456: trees: 1, vizslas: 1, perfumes: 3\nSue 457: perfumes: 1, vizslas: 5, cats: 1\nSue 458: pomeranians: 0, cats: 8, cars: 6\nSue 459: pomeranians: 7, cats: 9, akitas: 0\nSue 460: perfumes: 6, goldfish: 10, akitas: 0\nSue 461: perfumes: 9, children: 7, akitas: 7\nSue 462: pomeranians: 7, akitas: 7, vizslas: 8\nSue 463: children: 7, akitas: 7, samoyeds: 4\nSue 464: perfumes: 8, samoyeds: 10, vizslas: 6\nSue 465: goldfish: 7, cars: 10, perfumes: 3\nSue 466: akitas: 2, children: 7, cats: 1\nSue 467: vizslas: 8, akitas: 4, cars: 2\nSue 468: cats: 7, cars: 0, samoyeds: 7\nSue 469: trees: 2, vizslas: 0, cars: 8\nSue 470: pomeranians: 7, akitas: 4, cats: 0\nSue 471: akitas: 9, cars: 6, children: 1\nSue 472: cats: 1, vizslas: 9, trees: 7\nSue 473: cars: 3, vizslas: 2, children: 0\nSue 474: perfumes: 1, cats: 8, children: 8\nSue 475: akitas: 8, pomeranians: 2, samoyeds: 3\nSue 476: pomeranians: 9, cats: 6, vizslas: 4\nSue 477: perfumes: 9, samoyeds: 3, akitas: 1\nSue 478: perfumes: 0, akitas: 6, children: 9\nSue 479: akitas: 6, trees: 1, goldfish: 2\nSue 480: pomeranians: 6, children: 5, goldfish: 5\nSue 481: cars: 3, samoyeds: 3, perfumes: 0\nSue 482: vizslas: 5, cats: 3, trees: 3\nSue 483: akitas: 1, samoyeds: 7, goldfish: 10\nSue 484: perfumes: 4, children: 4, trees: 4\nSue 485: pomeranians: 10, samoyeds: 0, goldfish: 6\nSue 486: trees: 2, cars: 3, children: 7\nSue 487: cats: 3, akitas: 8, goldfish: 5\nSue 488: cats: 7, pomeranians: 9, cars: 1\nSue 489: samoyeds: 10, trees: 9, vizslas: 10\nSue 490: perfumes: 8, goldfish: 6, cars: 0\nSue 491: goldfish: 2, samoyeds: 0, perfumes: 4\nSue 492: goldfish: 3, perfumes: 9, cats: 4\nSue 493: trees: 8, goldfish: 1, akitas: 5\nSue 494: samoyeds: 10, cars: 10, akitas: 0\nSue 495: cars: 7, cats: 4, vizslas: 1\nSue 496: akitas: 6, samoyeds: 6, cats: 0\nSue 497: trees: 7, samoyeds: 3, goldfish: 8\nSue 498: children: 6, goldfish: 9, perfumes: 1\nSue 499: pomeranians: 1, children: 4, trees: 9\nSue 500: children: 1, vizslas: 1, perfumes: 0";
+const MAXS = 3000, LS_KEY = "aoc15-d16-lang";
+const TAPE = { children: 3, cats: 7, samoyeds: 2, pomeranians: 3, akitas: 0, vizslas: 0, goldfish: 5, trees: 3, cars: 2, perfumes: 1 };
+// 2-qism: qaysi narsa qanday taqqoslanadi
+const OP2 = { cats: ">", trees: ">", pomeranians: "<", goldfish: "<" };
+const CODE = {
+  python: [
+    ["TAPE = {", "tape"],
+    ["    \"children\": 3, \"cats\": 7, \"samoyeds\": 2, \"pomeranians\": 3, \"akitas\": 0,", "tape"],
+    ["    \"vizslas\": 0, \"goldfish\": 5, \"trees\": 3, \"cars\": 2, \"perfumes\": 1,", "tape"],
+    ["}", ""],
+    ["", ""],
+    ["def exact(key: str, have: int) -> bool:", ""],
+    ["    return TAPE[key] == have", "exact"],
+    ["", ""],
+    ["def find(text: str, ok) -> int:", ""],
+    ["    # Xotirada yo'q narsalar tekshirilmaydi: faqat ma'lumlari mos kelsa yetarli", "#"],
+    ["    for n, props in parse(text).items():", "loop"],
+    ["        if all(ok(k, v) for k, v in props.items()):", "rule"],
+    ["            return n", "ret"],
+    ["    return -1", ""],
+    ["", ""],
+    ["def part1(text: str):", ""],
+    ["    return find(text, exact)", "p1"],
+    ["", ""],
+    ["def ranged(key: str, have: int) -> bool:", ""],
+    ["    # cats/trees -> ko'proq, pomeranians/goldfish -> kamroq, qolganlari aynan teng", "#"],
+    ["    if key in (\"cats\", \"trees\"):", "gt"],
+    ["        return have > TAPE[key]", "gt"],
+    ["    if key in (\"pomeranians\", \"goldfish\"):", "lt"],
+    ["        return have < TAPE[key]", "lt"],
+    ["    return exact(key, have)", "eqd"],
+    ["", ""],
+    ["def part2(text: str):", ""],
+    ["    return find(text, ranged)", "p2"],
+  ],
+  java: [
+    ["static final Map<String, Integer> TAPE = Map.of(", "tape"],
+    ["        \"children\", 3, \"cats\", 7, \"samoyeds\", 2, \"pomeranians\", 3, \"akitas\", 0,", "tape"],
+    ["        \"vizslas\", 0, \"goldfish\", 5, \"trees\", 3, \"cars\", 2, \"perfumes\", 1);", "tape"],
+    ["", ""],
+    ["static boolean exact(String key, int have) {", ""],
+    ["    return TAPE.get(key) == have;", "exact"],
+    ["}", ""],
+    ["", ""],
+    ["static boolean ranged(String key, int have) {", ""],
+    ["    return switch (key) {", ""],
+    ["        case \"cats\", \"trees\" -> have > TAPE.get(key);", "gt"],
+    ["        case \"pomeranians\", \"goldfish\" -> have < TAPE.get(key);", "lt"],
+    ["        default -> exact(key, have);", "eqd"],
+    ["    };", ""],
+    ["}", ""],
+    ["", ""],
+    ["static int part1(String data) {", ""],
+    ["    return find(data, Day16::exact);", "p1"],
+    ["}", ""],
+    ["", ""],
+    ["static int find(String data, BiPredicate<String, Integer> rule) {", ""],
+    ["    for (String line : data.split(\"\\n\")) {", "loop"],
+    ["        Matcher sue = SUE.matcher(line);", "loop"],
+    ["        if (!sue.find()) continue;", ""],
+    ["        boolean ok = true;", "loop"],
+    ["        Matcher p = PROP.matcher(sue.group(2));", "loop"],
+    ["        while (ok && p.find()) ok = rule.test(p.group(1), Integer.parseInt(p.group(2)));", "rule"],
+    ["        if (ok) return Integer.parseInt(sue.group(1));", "ret"],
+    ["    }", ""],
+    ["    return -1;", ""],
+    ["}", ""],
+    ["", ""],
+    ["// solution(): 2-qism", "#"],
+    ["System.out.println(\"Part 2: \" + find(data, Day16::ranged));", "p2"],
+  ],
+  go: [
+    ["var day16Tape = map[string]int{", "tape"],
+    ["\t\"children\": 3, \"cats\": 7, \"samoyeds\": 2, \"pomeranians\": 3, \"akitas\": 0,", "tape"],
+    ["\t\"vizslas\": 0, \"goldfish\": 5, \"trees\": 3, \"cars\": 2, \"perfumes\": 1,", "tape"],
+    ["}", ""],
+    ["", ""],
+    ["func day16Exact(key string, have int) bool {", ""],
+    ["\treturn day16Tape[key] == have", "exact"],
+    ["}", ""],
+    ["", ""],
+    ["func day16Find(input string, ok func(string, int) bool) int {", ""],
+    ["\tfor _, line := range strings.Split(input, \"\\n\") {", "loop"],
+    ["\t\tm := day16Sue.FindStringSubmatch(line)", "loop"],
+    ["\t\tif m == nil {", ""],
+    ["\t\t\tcontinue", ""],
+    ["\t\t}", ""],
+    ["\t\tmatch := true", "loop"],
+    ["\t\tfor _, p := range day16Prop.FindAllStringSubmatch(m[2], -1) {", "rule"],
+    ["\t\t\tv, _ := strconv.Atoi(p[2])", "rule"],
+    ["\t\t\tif !ok(p[1], v) {", "rule"],
+    ["\t\t\t\tmatch = false", "miss"],
+    ["\t\t\t\tbreak", "miss"],
+    ["\t\t\t}", ""],
+    ["\t\t}", ""],
+    ["\t\tif match {", "ret"],
+    ["\t\t\tn, _ := strconv.Atoi(m[1])", "ret"],
+    ["\t\t\treturn n", "ret"],
+    ["\t\t}", ""],
+    ["\t}", ""],
+    ["\treturn -1", ""],
+    ["}", ""],
+    ["", ""],
+    ["func Day16Part1(input string) string {", ""],
+    ["\treturn strconv.Itoa(day16Find(input, day16Exact))", "p1"],
+    ["}", ""],
+    ["", ""],
+    ["func day16Ranged(key string, have int) bool {", ""],
+    ["\tswitch key {", ""],
+    ["\tcase \"cats\", \"trees\":", "gt"],
+    ["\t\treturn have > day16Tape[key]", "gt"],
+    ["\tcase \"pomeranians\", \"goldfish\":", "lt"],
+    ["\t\treturn have < day16Tape[key]", "lt"],
+    ["\t}", ""],
+    ["\treturn day16Exact(key, have)", "eqd"],
+    ["}", ""],
+    ["", ""],
+    ["func Day16Part2(input string) string {", ""],
+    ["\treturn strconv.Itoa(day16Find(input, day16Ranged))", "p2"],
+    ["}", ""],
+  ],
+  rust: [
+    ["fn tape(key: &str) -> Option<u32> {", ""],
+    ["    TAPE.iter().find(|(k, _)| *k == key).map(|&(_, v)| v)", "tape"],
+    ["}", ""],
+    ["", ""],
+    ["fn exact(key: &str, have: u32) -> bool {", ""],
+    ["    tape(key) == Some(have)", "exact"],
+    ["}", ""],
+    ["", ""],
+    ["fn find(input: &str, ok: fn(&str, u32) -> bool) -> Option<u32> {", ""],
+    ["    input", "loop"],
+    ["        .lines()", "loop"],
+    ["        .filter_map(parse)", "loop"],
+    ["        .find(|(_, props)| props.iter().all(|&(k, v)| ok(k, v)))", "rule"],
+    ["        .map(|(n, _)| n)", "ret"],
+    ["}", ""],
+    ["", ""],
+    ["pub fn part1(input: &str) -> String {", ""],
+    ["    find(input, exact).map_or(\"-1\".to_string(), |n| n.to_string())", "p1"],
+    ["}", ""],
+    ["", ""],
+    ["fn ranged(key: &str, have: u32) -> bool {", ""],
+    ["    match (key, tape(key)) {", ""],
+    ["        (\"cats\" | \"trees\", Some(t)) => have > t,", "gt"],
+    ["        (\"pomeranians\" | \"goldfish\", Some(t)) => have < t,", "lt"],
+    ["        _ => exact(key, have),", "eqd"],
+    ["    }", ""],
+    ["}", ""],
+    ["", ""],
+    ["pub fn part2(input: &str) -> String {", ""],
+    ["    find(input, ranged).map_or(\"-1\".to_string(), |n| n.to_string())", "p2"],
+    ["}", ""],
+  ],
+};
+// ---------- umumiy pleyer ----------
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+let speed = 30;
+function setSpeedFromValue(v) {
+  $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s";
+}
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  renderCode();
+}
+function renderCode() {
+  const keys = activeKeys(), pre = $("code");
+  pre.innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some(x => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (S.part === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  const el = pre.querySelector(".on");
+  if (el) {
+    const top = el.offsetTop - pre.offsetTop, h = pre.clientHeight;
+    if (top < pre.scrollTop || top > pre.scrollTop + h - 30) pre.scrollTop = Math.max(0, top - h / 3);
+  }
+}
+let playing = false, acc = 0, last = 0, dirty = true;
+function syncButtons() {
+  const done = isDone();
+  $("play").textContent = playing ? "Pauza" : done ? "Qaytadan o'ynatish" : started() ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    acc += dt / 1000 * speed;
+    let n = Math.floor(acc); acc -= n;
+    if (n > 0) {
+      while (n-- > 0) { if (!step()) break; }
+      dirty = true;
+      if (isDone()) { playing = false; syncButtons(); }
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && isDone()) { reset(); playing = true; }
+  else playing = !playing;
+  acc = 1; dirty = true;
+  syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; finish(); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+const viewer = InputViewer.create($("inview"), { stats: (t) => t.split("\n").filter(l => /^Sue \d+:/.test(l.trim())).length + " ta Sue" });
+
+// ---------- o'qish: kod bilan bir xil regex ----------
+function parse(text) {
+  const sues = [];
+  text.split("\n").forEach((line, li) => {
+    const m = /^Sue (\d+): (.*)/.exec(line.trim()); if (!m) return;
+    const props = [...m[2].matchAll(/(\w+): (\d+)/g)].map(p => [p[1], +p[2]]);
+    sues.push({ n: +m[1], props, line: li });
+  });
+  return sues;
+}
+// Kod bilan bir xil qoidalar
+const exact = (k, v) => TAPE[k] === v;
+const ranged = (k, v) => OP2[k] === ">" ? v > TAPE[k] : OP2[k] === "<" ? v < TAPE[k] : exact(k, v);
+const opOf = (part, k) => part === 2 && OP2[k] ? OP2[k] : "=";
+
+// ---------- holat ----------
+// bosqichlar: start → check (Sue i, narsa j) … → done1 → join → check … → done2
+let S;
+const SUES = parse(INPUT_TEXT);
+function freshPart(part) {
+  return { part, i: 0, j: -1, res: [], checks: 0, matches: [], kills: {}, failAt: [0, 0, 0], cell: new Array(SUES.length).fill(""), last: null };
+}
+function load(finished) {
+  S = Object.assign(freshPart(1), { phase: "start", ans: [null, null], ansAll: [null, null], prev: null });
+  viewer.setText(INPUT_TEXT, "Demo ma'lumot");
+  setSpeedFromValue(speedToSlider(30));
+  buildGrid();
+  if (finished) finish();
+  dirty = true; syncButtons();
+}
+function reset() { load(false); }
+const isDone = () => S.phase === "done2";
+const started = () => S.phase !== "start";
+
+function step() {
+  switch (S.phase) {
+    case "start": case "join":
+      S.phase = "check"; S.i = 0; S.j = 0; S.res = []; check(); return true;
+    case "check": {
+      const sue = SUES[S.i], lastRes = S.res[S.res.length - 1];
+      const over = !lastRes || S.res.length === sue.props.length;
+      if (!over) { S.j++; check(); return true; }
+      // keyingi Sue
+      if (S.i + 1 < SUES.length) { S.i++; S.j = 0; S.res = []; check(); return true; }
+      const p = S.part;
+      S.ans[p - 1] = S.matches[0] ?? -1; S.ansAll[p - 1] = S.matches.slice();
+      S.phase = "done" + p; S.j = -1;
+      return true;
+    }
+    case "done1": {
+      const keep = { ans: S.ans, ansAll: S.ansAll, prev: { kills: S.kills, failAt: S.failAt, checks: S.checks } };
+      S = Object.assign(freshPart(2), keep, { phase: "join" });
+      buildGrid();
+      return true;
+    }
+  }
+  return false;
+}
+// joriy Sue'ning j-narsasini tekshirish
+function check() {
+  const sue = SUES[S.i], [k, v] = sue.props[S.j];
+  const ok = (S.part === 1 ? exact : ranged)(k, v);
+  S.res.push(ok); S.checks++;
+  if (!ok) {
+    S.kills[k] = (S.kills[k] || 0) + 1; S.failAt[S.j]++;
+    S.cell[S.i] = "f" + (S.j + 1);
+  } else if (S.res.length === sue.props.length) {
+    S.cell[S.i] = "m"; S.matches.push(sue.n);
+  }
+}
+function finish() { while (step()); }
+
+function activeKeys() {
+  const ph = S.phase, p = S.part;
+  if (ph === "start") return ["tape", "p1"];
+  if (ph === "join") return ["p2"];
+  if (ph.startsWith("done")) return ["p" + p];
+  const sue = SUES[S.i], [k] = sue.props[S.j], ok = S.res[S.j];
+  const keys = ["rule"];
+  if (S.j === 0) keys.push("loop");
+  if (p === 1) keys.push("exact");
+  else { const op = OP2[k]; keys.push(op === ">" ? "gt" : op === "<" ? "lt" : "eqd"); if (!op) keys.push("exact"); }
+  if (!ok) keys.push("miss");
+  if (ok && S.res.length === sue.props.length) keys.push("ret");
+  return keys;
+}
+
+// ---------- chizish ----------
+function buildGrid() {
+  $("grid").innerHTML = SUES.map(s => `<i title="Sue ${s.n}"></i>`).join("");
+}
+function render() {
+  const s = S, p = s.part, checking = s.phase === "check";
+  const sue = checking ? SUES[s.i] : null, curK = sue ? sue.props[s.j][0] : null, curOk = sue ? s.res[s.j] : null;
+  // lenta
+  const used = new Set(sue ? sue.props.map(x => x[0]) : []);
+  $("tape").innerHTML = Object.entries(TAPE).map(([k, v]) => {
+    const op = opOf(p, k);
+    const cls = [k === curK ? "cur " + (curOk ? "good" : "bad") : "", used.has(k) ? "used" : "", op !== "=" ? "range" : ""].join(" ");
+    return `<div class="${cls}"><span>${k}</span><span>${op !== "=" ? `<i>${esc(op)}</i> ` : ""}<b>${v}</b></span></div>`;
+  }).join("");
+  // joriy Sue kartasi
+  let card = "";
+  if (sue) {
+    const doneSue = !curOk || s.res.length === sue.props.length;
+    card = `<h3>Sue ${sue.n}<small>${s.i + 1}-qator</small></h3><div class="props">` + sue.props.map(([k, v], j) => {
+      const r = s.res[j], op = opOf(p, k);
+      const cls = r === undefined ? "skip" : r ? "ok" : "bad";
+      const mk = r === undefined ? "·" : r ? "✓" : "✗";
+      const why = r === undefined ? "tekshirilmaydi" : `${v} ${op === "=" ? (r ? "=" : "≠") : r ? op : "≯≮"[op === ">" ? 0 : 1]} ${TAPE[k]}`;
+      return `<div class="prop ${cls}${j === s.j ? " cur" : ""}"><span class="mk">${mk}</span><span>${k}: <b>${v}</b></span><span class="why">${esc(why)}</span></div>`;
+    }).join("") + `</div>`;
+    card += doneSue ? `<div class="verdict ${curOk ? "good" : "bad"}">${curOk ? "Hammasi mos: shu Sue bo'lishi mumkin!" : "Mos emas: qolgan narsalar tekshirilmaydi, keyingi Sue."}</div>` : `<div class="verdict">tekshirilmoqda…</div>`;
+  } else if (s.phase.startsWith("done")) {
+    const n = s.ans[p - 1], su = SUES.find(x => x.n === n);
+    card = `<h3>Sue ${n}<small>${p}-qism javobi</small></h3><div class="props">` + su.props.map(([k, v]) => {
+      const op = opOf(p, k);
+      return `<div class="prop ok"><span class="mk">✓</span><span>${k}: <b>${v}</b></span><span class="why">${esc(`${v} ${op} ${TAPE[k]}`)}</span></div>`;
+    }).join("") + `</div><div class="verdict good">500 ta Sue'dan faqat shu biri mos keldi.</div>`;
+  } else {
+    card = `<h3>${p === 2 ? "2-qism" : "Tayyor"}<small>500 ta Sue</small></h3><div class="verdict">${p === 2 ? "Endi cats/trees uchun <b>&gt;</b>, pomeranians/goldfish uchun <b>&lt;</b> taqqoslanadi (lentadagi uzuq chiziqli kataklar)." : "O'ynatishni bosing: Sue'lar birma-bir lentaga solishtiriladi."}</div>`;
+  }
+  $("card").innerHTML = card;
+  // 500 katak
+  const cells = $("grid").children;
+  for (let i = 0; i < cells.length; i++) {
+    const c = s.cell[i] + (checking && i === s.i ? " cur" : "");
+    if (cells[i].className !== c) cells[i].className = c;
+  }
+  // ustunlar
+  const kills = Object.entries(s.kills).sort((a, b) => b[1] - a[1]), mx = kills.length ? kills[0][1] : 1;
+  $("bars").innerHTML = kills.length ? kills.map(([k, v]) => `<div><span>${k}</span><span><em style="width:${v / mx * 100}%"></em></span><span>${v}</span></div>`).join("") : `<div><span>—</span><span></span><span></span></div>`;
+  // statistika
+  const checked = checking ? s.i + 1 : s.phase.startsWith("done") ? SUES.length : 0;
+  $("st-part").textContent = p;
+  $("st-sue").textContent = checked;
+  $("st-checks").textContent = fmt(s.checks);
+  $("st-match").textContent = s.matches.length;
+  $("stage-title").textContent = "MFCSAM lentasi · " + (p === 1 ? "hammasi «=»" : "«>» va «<» oraliqlar bilan");
+  $("bar").style.width = (checked / SUES.length * 100) + "%";
+  viewer.setCursor(sue ? sue.line : s.phase.startsWith("done") ? SUES.find(x => x.n === s.ans[p - 1]).line : null);
+  for (const q of [1, 2]) {
+    const v = s.ans[q - 1];
+    $("p" + q + "-val").textContent = v === null ? "—" : v;
+    $("p" + q + "-val").className = "big" + (v === null ? " wait" : "");
+    $("p" + q + "-pill").textContent = v === null ? "jarayonda" : "yakuniy javob";
+    const su = v === null ? null : SUES.find(x => x.n === v);
+    $("p" + q + "-sub").textContent = su ? su.props.map(([k, n]) => `${k}: ${n}`).join(", ") + ` · mos kelganlar: ${s.ansAll[q - 1].length} ta` : "";
+  }
+  renderCode();
+  renderMem();
+}
+
+function renderMem() {
+  const s = S, p = s.part;
+  $("mem-panel").className = "panel " + (p === 2 ? "part2" : "part1");
+  $("phase").textContent = p + "-qism";
+  const sue = s.phase === "check" ? SUES[s.i] : null;
+  let cap = "";
+  if (s.phase === "start") cap = `MFCSAM lentasida 10 ta narsa bor. Har bir Sue haqida esa faqat 3 tasi ma'lum. Ro'yxatda yo'q narsa <b>tekshirilmaydi</b> (u 0 emas, noma'lum).`;
+  else if (s.phase === "join") cap = `2-qism: <code>find</code> o'sha-o'sha, unga faqat boshqa qoida (<code>ranged</code>) beriladi. cats/trees → <b>&gt;</b>, pomeranians/goldfish → <b>&lt;</b>, qolganlari <b>=</b>.`;
+  else if (sue) {
+    const [k, v] = sue.props[s.j], ok = s.res[s.j], op = opOf(p, k);
+    const rule = p === 1 ? "exact" : "ranged";
+    cap = `Sue ${sue.n}, ${s.j + 1}-narsa: <code>${rule}("${k}", ${v})</code> → <code>${v} ${op === "=" ? "==" : op} ${TAPE[k]}</code> → <b>${ok ? "rost" : "yolg'on"}</b>.`;
+    if (!ok) cap += s.j < sue.props.length - 1 ? ` Qolgan ${sue.props.length - 1 - s.j} ta narsa tekshirilmaydi: <code>all</code> birinchi yolg'onda to'xtaydi.` : ` Bu Sue mos emas.`;
+    else if (s.res.length === sue.props.length) cap += ` Uchalasi ham mos: <b>Sue ${sue.n}</b> nomzod! Kod shu yerda <code>return</code> qiladi; sahifa yagonalikni ko'rsatish uchun davom etadi.`;
+  } else {
+    cap = `${p}-qism tugadi: 500 ta Sue'dan <b>${s.ansAll[p - 1].length}</b> tasi mos keldi → <b>Sue ${s.ans[p - 1]}</b>. Taqqoslashlar: ${fmt(s.checks)} ta (500 × 3 = 1 500 emas).`;
+    if (p === 2 && s.ans[0] !== null) cap += ` 1-qism javobi Sue ${s.ans[0]} endi yiqildi: <code>pomeranians: 3</code>, lekin 3 &lt; 3 yolg'on.`;
+  }
+  if (playing && speed > 60) cap += ` <br><small>Tezlik katta: bir kadrda ko'p qadam bajariladi, ekranda faqat oxirgisi.</small>`;
+  $("caption").innerHTML = cap;
+  let html = `<div class="var"><span>n</span><span>${sue ? sue.n : "—"}</span></div>`;
+  html += `<div class="var"><span>props</span><span>${sue ? "{" + sue.props.map(([k, v]) => `"${k}": ${v}`).join(", ") + "}" : "—"}</span></div>`;
+  if (sue) { const [k, v] = sue.props[s.j]; html += `<div class="var"><span>k, v</span><span>"${k}", ${v} <small>TAPE["${k}"] = ${TAPE[k]}</small></span></div>`; }
+  html += `<div class="var"><span>ok</span><span>${p === 1 ? "exact" : "ranged"} <small>(qoida funksiya sifatida uzatilgan)</small></span></div>`;
+  html += `<div class="var"><span>yiqildi</span><span class="kv">${s.failAt.map((v, i) => `<span>${i + 1}-narsada ${v}</span>`).join("")}</span></div>`;
+  html += `<div class="var"><span>mos</span><span class="kv">${s.matches.length ? s.matches.map(n => `<span class="${p === 2 ? "cold" : "hot"}">Sue ${n}</span>`).join("") : "<span class=\"dim\">hali yo'q</span>"}</span></div>`;
+  html += `<div class="kv">${s.ans.map((v, i) => `<span class="${v === null ? "dim" : i ? "cold" : "hot"}">part${i + 1} = ${v === null ? "?" : v}</span>`).join("")}</div>`;
+  $("mem").innerHTML = html;
+}
+
+load(true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

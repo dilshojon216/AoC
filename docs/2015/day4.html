@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 4 · The Ideal Stocking Stuffer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 62ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+canvas { width: 100%; display: block; }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 13px/1.65 var(--mono); overflow-x: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; min-width: 0; }
+.var { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+.var small { color: var(--muted); font-family: var(--body); font-size: 13px; }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); white-space: nowrap; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.big { font-family: var(--display); font-weight: 800; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.detail { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.detail b { color: var(--ink); font-weight: 600; }
+.note { border-left: 3px solid var(--amber); background: var(--panel); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 14px; max-width: 80ch; }
+
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) { .big { font-size: 42px; } .speed input { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { pre.code div, .progress i { transition: none !important; } }
+.mine { display: grid; gap: 12px; min-width: 0; }
+.msg { font-family: var(--mono); font-size: 15px; overflow-wrap: anywhere; color: var(--muted); }
+.msg b { color: var(--ink); }
+.msg i { font-style: normal; color: var(--amber); font-weight: 600; }
+.counter { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 9vw, 72px); line-height: 1; font-variant-numeric: tabular-nums; }
+.hash { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; font-family: var(--mono); font-size: 16px; max-width: 640px; }
+.hash span { text-align: center; padding: 4px 0; border-radius: 3px; background: var(--bg); color: var(--muted); }
+.hash span.slot { outline: 1px dashed var(--muted); outline-offset: -1px; }
+.hash span.z { background: var(--c); color: var(--bg); font-weight: 600; outline: 0; }
+@media (max-width: 560px) { .hash { grid-template-columns: repeat(8, minmax(0, 1fr)); font-size: 14px; } }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.box h2 { margin: 0; font: 600 15px var(--body); }
+.box p { margin: 0; color: var(--muted); font-size: 13px; }
+table.t { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+table.t th { text-align: left; color: var(--muted); font-weight: 400; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+table.t td { padding: 3px 6px; white-space: nowrap; }
+table.t td.h { white-space: normal; overflow-wrap: anywhere; color: var(--muted); }
+table.t td.h b { color: var(--amber); }
+table.t tr.goal td:first-child { color: var(--amber); font-weight: 600; }
+table.t tr.goal2 td:first-child { color: var(--cold); font-weight: 600; }
+.hist { display: grid; gap: 5px; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.hrow { display: grid; grid-template-columns: 6ch minmax(0, 1fr) 10ch; gap: 8px; align-items: center; }
+.hrow .track { height: 12px; background: var(--bg); border-radius: 3px; overflow: hidden; position: relative; }
+.hrow .track i { display: block; height: 100%; background: var(--bar); }
+.hrow.goal .track i { background: var(--amber); }
+.hrow.goal2 .track i { background: var(--cold); }
+.hrow span:last-child { text-align: right; color: var(--muted); }
+.recent { font-family: var(--mono); font-size: 12px; display: grid; gap: 2px; }
+.recent div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 8px; color: var(--muted); }
+.recent div span:last-child { overflow-wrap: anywhere; }
+.recent b { color: var(--amber); }
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 4</div>
+    <h1>The Ideal <span>Stocking Stuffer</span></h1>
+    <p class="lede">Santa AdventCoin «qazib oladi». Maxfiy kalitning (<b>demokey15</b>) oxiriga 0, 1, 2, … sonini qo'shib, MD5 hashini olamiz. Hash o'n oltilik ko'rinishda boshidan <b>5 ta nol</b> bilan boshlansa, 1-qism topildi, <b>6 ta nol</b> bo'lsa, 2-qism. Formula yoki qisqa yo'l yo'q: sonlarni birma-bir sinab ko'rish kerak.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot" id="ds"></div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="60"> <output id="speed-out">60/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage mine part1" id="stage" aria-label="Hash qazish">
+    <div class="stage-head"><h2>Hozir sinalayotgan son</h2><span class="pill" id="goal-pill">maqsad: 5 ta nol</span></div>
+    <div class="counter" id="n">0</div>
+    <div class="msg" id="msg"></div>
+    <div class="hash" id="hash" aria-label="MD5 hash"></div>
+    <div class="progress" title="Taxminiy kutilgan urinishlar"><i id="bar"></i></div>
+    <div class="msg" id="odds" style="font-size:13px"></div>
+  </section>
+  <section class="cols">
+    <div class="box">
+      <h2>Rekordlar: k ta nol birinchi marta qaysi sonda chiqdi</h2>
+      <p>Har bir qo'shimcha nol ehtimolni 16 marta kamaytiradi, shuning uchun o'rtacha 16<sup>k</sup> ta urinish kerak.</p>
+      <table class="t" id="records"></table>
+    </div>
+    <div class="box">
+      <h2>Barcha sinalgan hashlar: boshidagi nollar soni</h2>
+      <p>Ustunlar logarifmik shkalada. Har bir qator oldingisidan taxminan 16 marta qisqa.</p>
+      <div class="hist" id="hist"></div>
+      <h2 style="margin-top:6px">Oxirgi urinishlar</h2>
+      <div class="recent" id="recent"></div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">—</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small id="p1-sub"></small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big" id="p1-val">—</div>
+      <div class="detail" id="p1-detail"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small id="p2-sub"></small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big" id="p2-val">—</div>
+      <div class="detail" id="p2-detail"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>Bu brute force, va bu normal.</b> Kriptografik hashning maqsadi natijani oldindan bilib bo'lmasligi. Shuning uchun yagona yo'l: sinash. 5 ta nol uchun o'rtacha 16⁵ ≈ 1 million, 6 ta nol uchun 16⁶ ≈ 16,8 million urinish kerak. Demo kalitda omad kelgan: 561 957 va 765 181.</li>
+      <li><b>2-qism 1-qismdan davom etadi.</b> 6 ta nol bilan boshlangan hash, albatta, 5 ta nol bilan ham boshlanadi. Demak 2-qism javobi 1-qism javobidan kichik bo'lolmaydi va qidiruvni o'sha yerdan boshlash mumkin. Java yechimi 2-qismni 0 dan qaytadan boshlaydi, ya'ni 561 957 ta hashni ikki marta hisoblaydi.</li>
+      <li><b>Hex satr yasamaslik.</b> Java har bir hashni <code>String.format("%02x")</code> bilan 32 belgili satrga aylantiradi. Go va Rust esa baytlarning o'zini tekshiradi: 5 ta nol = birinchi ikki bayt 0 va uchinchi baytning yuqori yarmi 0. Bu hech qanday satr ajratmaydi.</li>
+      <li><b>Hasherni qayta ishlatish.</b> Kalit qismi har safar bir xil, shuning uchun Python <code>base.copy()</code>, Rust esa <code>base.clone()</code> qiladi va faqat sonni qo'shadi. Go'da bufer qayta ishlatiladi (<code>strconv.AppendInt</code>). Shuning uchun Go va Rust Python'dan bir necha barobar tez tugaydi.</li>
+      <li><b>Kutubxona farqi.</b> Python va Go'da MD5 standart kutubxonada bor (<code>hashlib</code>, <code>crypto/md5</code>). Rust'da tashqi <code>md-5</code> crate kerak bo'ldi. Bu sahifadagi animatsiya uchun MD5 oddiy JavaScript'da qayta yozildi va Node'ning <code>crypto</code> moduli bilan solishtirib tekshirildi.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Har bir hash brauzerda haqiqatan hisoblanadi, hech narsa oldindan yozib qo'yilmagan. Tezlik yuqori bo'lganda ekran har kadrda faqat oxirgi hashni ko'rsatadi, lekin oradagilar ham hisoblanadi va statistikaga qo'shiladi.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+
+<script>
+// ---------- umumiy dvigatel: o'ynatish, qadam, tezlik, til, ma'lumot ----------
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function makeCanvas(cv) {
+  const o = { cv, ctx: cv.getContext("2d"), W: 0, H: 0, dpr: 1 };
+  const rs = () => { o.dpr = window.devicePixelRatio || 1; o.W = cv.clientWidth; o.H = cv.clientHeight; cv.width = Math.round(o.W * o.dpr); cv.height = Math.round(o.H * o.dpr); };
+  new ResizeObserver(rs).observe(cv); rs();
+  o.begin = () => { o.ctx.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); o.ctx.clearRect(0, 0, o.W, o.H); return o.ctx; };
+  return o;
+}
+
+// MD5: faqat qisqa ASCII satrlar uchun (≤ 55 bayt, bitta 64 baytli blok)
+const MD5_S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+const MD5_K = new Int32Array(64);
+for (let i = 0; i < 64; i++) MD5_K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+const MD5_M = new Int32Array(16), MD5_OUT = new Int32Array(4);
+function md5(str) {
+  MD5_M.fill(0);
+  const L = str.length;
+  for (let i = 0; i < L; i++) MD5_M[i >> 2] |= str.charCodeAt(i) << ((i & 3) << 3);
+  MD5_M[L >> 2] |= 0x80 << ((L & 3) << 3);
+  MD5_M[14] = L << 3;
+  let a = 0x67452301, b = 0xefcdab89 | 0, c = 0x98badcfe | 0, d = 0x10325476;
+  for (let i = 0; i < 64; i++) {
+    let f, g;
+    if (i < 16) { f = (b & c) | (~b & d); g = i; }
+    else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) & 15; }
+    else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) & 15; }
+    else { f = c ^ (b | ~d); g = (7 * i) & 15; }
+    const x = (a + f + MD5_K[i] + MD5_M[g]) | 0;
+    a = d; d = c; c = b;
+    b = (b + ((x << MD5_S[i]) | (x >>> (32 - MD5_S[i])))) | 0;
+  }
+  MD5_OUT[0] = (a + 0x67452301) | 0; MD5_OUT[1] = (b + 0xefcdab89) | 0;
+  MD5_OUT[2] = (c + 0x98badcfe) | 0; MD5_OUT[3] = (d + 0x10325476) | 0;
+  return MD5_OUT;
+}
+// Hex boshidagi nollar soni (birinchi so'z = 8 ta hex belgi)
+function leadingZeros(w) {
+  let z = 0;
+  for (let k = 0; k < 4; k++) {
+    const byte = (w >>> (k * 8)) & 255;
+    if (byte >> 4) return z; z++;
+    if (byte & 15) return z; z++;
+  }
+  return z;
+}
+function md5hex(str) {
+  const o = md5(str); let h = "";
+  for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) h += ((o[k] >>> (j * 8)) & 255).toString(16).padStart(2, "0");
+  return h;
+}
+const INPUT = "demokey15";
+const CODE = {
+  python: [
+    ["def mine(key, prefix, start=0):", ""],
+    ["    base = hashlib.md5(key.encode())", "init"],
+    ["    n = start", "init"],
+    ["    while True:", "loop"],
+    ["        h = base.copy()", "hash"],
+    ["        h.update(str(n).encode())", "hash"],
+    ["        if h.hexdigest().startswith(prefix):", "check"],
+    ["            return n", "found"],
+    ["        n += 1", "inc"],
+    ["", ""],
+    ["def part1(text): return mine(text, \"00000\")", "p1"],
+    ["def part2(text):", ""],
+    ["    return mine(text, \"000000\", mine(text, \"00000\"))", "p2"],
+  ],
+  java: [
+    ["// solution1 (solution2 da \"000000\")", "#"],
+    ["int counter = 0;", "init"],
+    ["while (true) {", "loop"],
+    ["    String hash = md5(data + counter);", "hash"],
+    ["    if (isStartsWithFiveZeros(hash)) break;", "check found p1"],
+    ["    if (isStartsWithSixZeros(hash)) break;  // solution2", "check found p2"],
+    ["    counter++;", "inc"],
+    ["}", ""],
+    ["// md5(): MessageDigest + String.format(\"%02x\")", "#"],
+  ],
+  go: [
+    ["func day4Mine(key string, zeros int, start int) int {", ""],
+    ["\tbuf := []byte(key)", "init"],
+    ["\tfor n := start; ; n++ {", "loop inc"],
+    ["\t\tdata := strconv.AppendInt(buf[:len(key)], int64(n), 10)", "hash"],
+    ["\t\tsum := md5.Sum(data)", "hash"],
+    ["\t\tif day4LeadingZeros(sum[:], zeros) {", "check"],
+    ["\t\t\treturn n", "found"],
+    ["\t\t}", ""],
+    ["\t}", ""],
+    ["}", ""],
+    ["// Day4Part1: day4Mine(input, 5, 0)", "p1"],
+    ["// Day4Part2: day4Mine(input, 6, day4Mine(input, 5, 0))", "p2"],
+  ],
+  rust: [
+    ["fn mine(key: &str, zeros: usize, start: u64) -> u64 {", ""],
+    ["    let mut base = Md5::new();", "init"],
+    ["    base.update(key.as_bytes());", "init"],
+    ["    let mut n = start;", "init"],
+    ["    loop {", "loop"],
+    ["        buf.clear(); write!(buf, \"{n}\").unwrap();", "hash"],
+    ["        let mut h = base.clone(); h.update(&buf);", "hash"],
+    ["        if leading_zeros(&h.finalize(), zeros) {", "check"],
+    ["            return n;", "found"],
+    ["        }", ""],
+    ["        n += 1;", "inc"],
+    ["    }", ""],
+    ["}", ""],
+    ["// part1: mine(input, 5, 0)", "p1"],
+    ["// part2: mine(input, 6, mine(input, 5, 0))", "p2"],
+  ],
+};
+
+function hexOf(o) {
+  let h = "";
+  for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) h += ((o[k] >>> (j * 8)) & 255).toString(16).padStart(2, "0");
+  return h;
+}
+const zeroHtml = (hex) => { let z = 0; while (z < 32 && hex[z] === "0") z++; return `<b>${hex.slice(0, z)}</b>${hex.slice(z)}`; };
+let booted = false;
+const ivLabel = (d) => d.label.startsWith("Misol: ") ? "Misol " + d.label.slice(7) : d.label;
+const viewer = InputViewer.create(document.getElementById("inview"), { stats: () => "hash qilinadigan satr: kalit + n" });
+const DAY = {
+  initial: "input",
+  maxSpeed: 1000000,
+  sub: ["5 ta nol", "6 ta nol"],
+  datasets: {
+    ex: { label: "Misol: abcdef", text: "abcdef", speed: 100000 },
+    input: { label: "Demo ma'lumot", text: INPUT, speed: 40000 },
+  },
+  init(name) {
+    viewer.setText(this.datasets[name].text, ivLabel(this.datasets[name]));
+    return { key: this.datasets[name].text, n: 0, phase: 1, ans1: null, ans2: null, hist: new Array(9).fill(0), rec: [], lastN: null, lastHex: "", lastZ: 0, recent: [], tried: 0, turbo: false, found: 0 };
+  },
+  step(s) {
+    if (s.phase === 3) return false;
+    const out = md5(s.key + s.n), z = leadingZeros(out[0]);
+    s.hist[z]++; s.tried++; s.lastN = s.n; s.lastZ = z; s.found = 0;
+    for (let k = 1; k <= z; k++) if (!s.rec[k]) s.rec[k] = { n: s.n, hex: hexOf(out) };
+    if (s.phase === 1 && z >= 5) { s.ans1 = s.n; s.found = 1; s.phase = 2; }
+    if (s.phase === 2 && z >= 6) { s.ans2 = s.n; s.found = s.found || 2; s.phase = 3; }
+    s.recent.push(s.n); if (s.recent.length > 8) s.recent.shift();
+    if (s.phase !== 3) s.n++;
+    return true;
+  },
+  // Birinchi yuklashda oxirigacha darhol; tugma bosilganda esa kadrma-kadr (sahifa qotmasin)
+  finish(s) {
+    const budget = booted ? 60 : Infinity; booted = true;
+    const t0 = performance.now(); let k = 0;
+    while (this.step(s)) if ((++k & 4095) === 0 && performance.now() - t0 > budget) { s.turbo = true; return; }
+    s.turbo = false;
+  },
+  done: (s) => s.phase === 3,
+  started: (s) => s.tried > 0,
+  part: (s) => (s.phase === 1 || s.found === 1 ? 1 : 2),
+  phase: (s) => (s.phase === 3 ? "tugadi" : s.phase + "-qism"),
+  keys(s) {
+    if (!s.tried) return ["init", "p1"];
+    if (s.found === 1) return ["check", "found", "p1"];
+    if (s.found === 2 || s.phase === 3) return ["check", "found", "p2"];
+    return ["loop", "hash", "check", "inc"];
+  },
+  caption(s) {
+    if (s.turbo) return `Oxiriga tezlashtirilmoqda… ${fmt(s.tried)} ta hash sinaldi.`;
+    if (!s.tried) return `<code>n = 0</code> dan boshlaymiz. Har qadamda <code>"${esc(s.key)}" + n</code> satrining MD5 hashini olib, boshidagi nollarni sanaymiz.`;
+    const tail = s.found ? "" : ` Kerakli ${s.phase === 1 ? 5 : 6} ta emas, keyingi son: n = ${fmt(s.n)}.`;
+    if (s.found === 1) return `<b>${fmt(s.ans1)}</b>: hash ${s.lastZ} ta nol bilan boshlandi, 1-qism topildi! 2-qism shu joydan davom etadi: 6 nolli hash 5 nolli ham bo'ladi, demak undan oldingi sonlarni qayta tekshirish shart emas.`;
+    if (s.found === 2) return `<b>${fmt(s.ans2)}</b>: 6 ta nol! 2-qism topildi. Jami ${fmt(s.tried)} ta hash sinaldi.`;
+    if (s.phase === 3) return `Tugadi. Jami <b>${fmt(s.tried)}</b> ta MD5 hash hisoblandi.`;
+    return `n = ${fmt(s.lastN)}: hash boshida <b>${s.lastZ}</b> ta nol.${tail}`;
+  },
+  mem(s) {
+    const v = (k, val, note) => `<div class="var"><span>${k}</span><span>${val}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+    return v("key", `"${esc(s.key)}"`)
+      + v("n", s.lastN === null ? "—" : fmt(s.lastN), "oxirgi sinalgan son")
+      + v("prefix", s.phase === 1 ? '"00000"' : '"000000"')
+      + v("nollar", s.lastN === null ? "—" : s.lastZ, "oxirgi hash boshida")
+      + v("sinaldi", fmt(s.tried), "ta hash");
+  },
+  answers(s) {
+    return [
+      { value: s.ans1, done: s.ans1 !== null, detail: s.ans1 !== null ? `md5("${esc(s.key)}${s.ans1}") = <b>${esc(s.rec[5].hex.slice(0, 12))}</b>…` : `hozircha ${fmt(s.tried)} ta sinaldi` },
+      { value: s.ans2, done: s.ans2 !== null, detail: s.ans2 !== null ? `md5("${esc(s.key)}${s.ans2}") = <b>${esc(s.rec[6].hex.slice(0, 12))}</b>…` : s.ans1 !== null ? `${fmt(s.ans1)} dan davom etmoqda` : "1-qismdan keyin boshlanadi" },
+    ];
+  },
+  render(s) {
+    const need = s.phase === 1 || s.found === 1 ? 5 : 6;
+    const show = s.lastN === null ? s.n : s.lastN;
+    const hex = s.lastN === null ? "" : hexOf(md5(s.key + s.lastN));
+    $("stage").className = "stage mine " + (need === 5 ? "part1" : "part2");
+    $("goal-pill").textContent = s.phase === 3 ? "topildi" : `maqsad: ${need} ta nol`;
+    $("n").textContent = fmt(show);
+    $("msg").innerHTML = `md5("<b>${esc(s.key)}</b><i>${show}</i>")`;
+    let html = "";
+    for (let i = 0; i < 32; i++) {
+      const ch = hex ? hex[i] : "·";
+      const cls = i < s.lastZ && hex ? "z" : i < need ? "slot" : "";
+      html += `<span class="${cls}">${ch}</span>`;
+    }
+    $("hash").innerHTML = html;
+    const exp = Math.pow(16, need);
+    $("bar").style.width = Math.min(100, show / exp * 100) + "%";
+    $("odds").textContent = `Kutilgan urinishlar soni ~16^${need} = ${fmt(exp)}. Hozir: ${fmt(show + 1)} (${(Math.min(9.99, (show + 1) / exp) * 100).toFixed(1)}%).`;
+    let rows = `<tr><th>k</th><th>birinchi n</th><th>hash</th></tr>`;
+    for (let k = 1; k <= 6; k++) {
+      const r = s.rec[k];
+      rows += `<tr class="${k === 5 ? "goal" : k === 6 ? "goal2" : ""}"><td>${k}</td><td>${r ? fmt(r.n) : "—"}</td><td class="h">${r ? zeroHtml(r.hex) : `kutilmoqda (~${fmt(Math.pow(16, k))})`}</td></tr>`;
+    }
+    $("records").innerHTML = rows;
+    const maxLog = Math.log10(Math.max(10, s.hist[0] + 1));
+    let hh = "";
+    for (let z = 0; z <= 6; z++) {
+      const c = z === 6 ? s.hist.slice(6).reduce((a, b) => a + b, 0) : s.hist[z];
+      const w = c ? Math.max(2, Math.log10(c + 1) / maxLog * 100) : 0;
+      hh += `<div class="hrow ${z === 5 ? "goal" : z === 6 ? "goal2" : ""}"><span>${z}${z === 6 ? "+" : ""} nol</span><div class="track"><i style="width:${w}%"></i></div><span>${fmt(c)}</span></div>`;
+    }
+    $("hist").innerHTML = hh;
+    $("recent").innerHTML = s.recent.slice().reverse().map((n) => `<div><span>${fmt(n)}</span><span>${zeroHtml(hexOf(md5(s.key + n)))}</span></div>`).join("");
+  },
+  draw(s) {
+    if (s.turbo) {
+      const t0 = performance.now();
+      while (performance.now() - t0 < 30) { let k = 0; while (k++ < 2048 && this.step(s)); if (s.phase === 3) break; }
+      if (s.phase === 3) { s.turbo = false; syncButtons(); }
+      dirty = true;
+    }
+  },
+};
+
+let lang = "python";
+try { const v = localStorage.getItem("aoc15-lang"); if (v && CODE[v]) lang = v; } catch (e) {}
+let st = null, dsName = null, playing = false, acc = 0, speed = 1, dirty = true;
+const MAXS = DAY.maxSpeed;
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+const fmtSpeed = (s) => s >= 10000 ? fmt(Math.round(s / 1000)) + "k/s" : s + "/s";
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmtSpeed(speed); }
+
+for (const [k, d] of Object.entries(DAY.datasets)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "ds-" + k; b.textContent = d.label;
+  b.onclick = () => load(k, false);
+  $("ds").appendChild(b);
+}
+$("p1-sub").textContent = DAY.sub[0]; $("p2-sub").textContent = DAY.sub[1];
+
+function load(name, finished) {
+  dsName = name; st = DAY.init(name); playing = false; acc = 0;
+  if (finished) DAY.finish(st);
+  for (const k of Object.keys(DAY.datasets)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  setSpeedFromValue(speedToSlider(DAY.datasets[name].speed));
+  dirty = true; syncButtons();
+}
+function renderCode() {
+  const keys = DAY.keys(st), part = DAY.part(st);
+  $("code").innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some((x) => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (part === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  $("mem-panel").className = "panel " + (part === 2 ? "part2" : "part1");
+  $("phase").textContent = DAY.phase(st);
+}
+function update() {
+  DAY.render(st);
+  renderCode();
+  $("caption").innerHTML = DAY.caption(st);
+  $("mem").innerHTML = DAY.mem(st);
+  DAY.answers(st).forEach((r, i) => {
+    $(`p${i + 1}-val`).textContent = r.value == null ? "—" : String(r.value);
+    $(`p${i + 1}-detail`).innerHTML = r.detail;
+    $(`p${i + 1}-pill`).textContent = r.done ? "yakuniy javob" : "jarayonda";
+  });
+}
+function syncButtons() {
+  const done = DAY.done(st);
+  $("play").textContent = playing ? "Pauza" : done ? "Qaytadan o'ynatish" : DAY.started(st) ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+let last = 0;
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    acc += dt / 1000 * speed;
+    let n = Math.floor(acc); acc -= n;
+    const t0 = performance.now(); let k = 0;
+    while (n-- > 0) {
+      if (!DAY.step(st, false)) break;
+      if ((++k & 255) === 0 && performance.now() - t0 > 12) { acc = 0; break; }
+    }
+    if (k) dirty = true;
+    if (DAY.done(st)) { playing = false; dirty = true; syncButtons(); }
+  }
+  if (dirty) { update(); dirty = false; }
+  DAY.draw(st, now);
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && DAY.done(st)) { load(dsName, false); playing = true; }
+  else playing = !playing;
+  acc = 1; // birinchi qadam darhol
+  syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; DAY.step(st, false); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; DAY.finish(st); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("aoc15-lang", l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  renderCode();
+}
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, select, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+load(DAY.initial, true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

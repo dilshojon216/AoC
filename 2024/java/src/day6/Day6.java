@@ -1,89 +1,90 @@
 package day6;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
+import java.nio.file.Path;
 
-public  class Day6 {
-    private static String taskInput;
-    public Day6(String input){
-        taskInput=input;
+public class Day6 {
+
+    private static final int[][] DIRECTIONS = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}}; // yuqori, o'ng, past, chap
+
+    private final String taskInput;
+
+    public Day6(String input) {
+        taskInput = input;
     }
 
-    public void solution(){
-        try{
-            String data = new String(Files.readAllBytes(new File(taskInput).toPath())).trim();
-             String[] dataGr=data.split("\n");
-            System.out.println(Arrays.toString(dataGr));
-
-             int sumPart1=0;
-             int sumPart2=0;
-
-             int startColumn=-1;
-             int startRow=-1;
-             int rowLength=dataGr.length;
-             int columLength=dataGr[0].length();
-
-
-            for (int i = 0; i < rowLength; i++) {
-                for (int j = 0; j < columLength; j++) {
-                    if(dataGr[i].charAt(j)=='^'){
-                        startColumn=j;
-                        startRow=i;
-                    }
-
-                }
-            }
-
-            for (int i = 0; i <rowLength ; i++) {
-                for(int j=0;j<columLength;j++){
-                     int rowIndex=startRow;
-                     int columIndex=startColumn;
-                     int direction=0; // 0-up 1-right 2-down 3-left
-                    Set<String> seen = new HashSet<>();
-                    Set<String> seenRC = new HashSet<>();
-                    while (true){
-                        String state=rowIndex+","+columIndex+","+direction;
-                        seen.add(state);
-                        seenRC.add(rowIndex+","+ columIndex);
-                        // Direction offsets
-                        int[][] directions = { {-1, 0}, {0, 1}, {1, 0}, {0, -1} };
-                        int dr = directions[direction][0];
-                        int dc = directions[direction][1];
-                        int rr = rowIndex + dr;
-                        int cc = columIndex + dc;
-                        // Check grid boundaries
-                        if (!(0 <= rr && rr < rowLength && 0 <= cc && cc < columLength)) {
-                            if (dataGr[i].charAt(j) == '#') {
-                                sumPart1 = seenRC.size();
-                            }
-                            break;
-                        }
-                        // Check for obstacles or target position
-
-                        if (dataGr[rr].charAt(cc) == '#' || (rr == i && cc == j)) {
-
-                            direction = (direction + 1) % 4; // Turn clockwise
-
-                        } else {
-                            rowIndex = rr;
-                            columIndex = cc; // Move forward
-                        }
-                    }
-                }
-            }
-
-            System.out.println("Part1: " + sumPart1);
-
-            System.out.println("Part2: " + sumPart2);
-
-
-        } catch (Exception e) {
+    public void solution() {
+        try {
+            char[][] grid = parse(Files.readString(Path.of(taskInput)));
+            System.out.println("Part1: " + part1(grid));
+            System.out.println("Part2: " + part2(grid));
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    static char[][] parse(String data) {
+        return data.trim().lines().map(line -> line.trim().toCharArray()).toArray(char[][]::new);
+    }
+
+    // Qorovulning yo'li. visited ga bosib o'tilgan kataklar yoziladi.
+    // Qaytadi: true — aylanib qoldi (halqa), false — xaritadan chiqib ketdi.
+    static boolean walk(char[][] grid, int row, int col, boolean[][] visited) {
+        int height = grid.length, width = grid[0].length;
+        boolean[] seen = new boolean[height * width * 4]; // (katak, yo'nalish) holatlari
+        int direction = 0;
+        while (true) {
+            int state = (row * width + col) * 4 + direction;
+            if (seen[state]) return true;
+            seen[state] = true;
+            visited[row][col] = true;
+            int r = row + DIRECTIONS[direction][0], c = col + DIRECTIONS[direction][1];
+            if (r < 0 || r >= height || c < 0 || c >= width) return false;
+            if (grid[r][c] == '#') {
+                direction = (direction + 1) % 4; // to'siq: o'ngga buriladi
+            } else {
+                row = r;
+                col = c;
+            }
+        }
+    }
+
+    static int[] start(char[][] grid) {
+        for (int r = 0; r < grid.length; r++)
+            for (int c = 0; c < grid[r].length; c++)
+                if (grid[r][c] == '^') return new int[]{r, c};
+        throw new IllegalArgumentException("boshlang'ich nuqta (^) topilmadi");
+    }
+
+    static boolean[][] path(char[][] grid) {
+        int[] s = start(grid);
+        boolean[][] visited = new boolean[grid.length][grid[0].length];
+        walk(grid, s[0], s[1], visited);
+        return visited;
+    }
+
+    static int part1(char[][] grid) {
+        int count = 0;
+        for (boolean[] row : path(grid))
+            for (boolean v : row)
+                if (v) count++;
+        return count;
+    }
+
+    // Yangi to'siq faqat asl yo'ldagi katakka qo'yilsa ta'sir qiladi
+    static int part2(char[][] grid) {
+        int[] s = start(grid);
+        boolean[][] original = path(grid);
+        int loops = 0;
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[r].length; c++) {
+                if (!original[r][c] || (r == s[0] && c == s[1])) continue;
+                grid[r][c] = '#';
+                if (walk(grid, s[0], s[1], new boolean[grid.length][grid[0].length])) loops++;
+                grid[r][c] = '.';
+            }
+        }
+        return loops;
     }
 }

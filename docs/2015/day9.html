@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 9 · All in a Single Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sarlavha → boshqaruv → shaharlar grafi + hisoblagichlar → uzunliklar taqsimoti → kod + xotira → javoblar → xulosa */
+:root {
+  --bg: #e7ebee;       /* galvanised steel */
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;    /* crate stencil */
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;     /* frosted, rarely touched */
+  --cold-soft: #d3e5ee;
+  --plum: #8a3f7a;
+  --plum-soft: #efdcea;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --plum: #d58bc6; --plum-soft: #3a2235; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --plum: #d58bc6; --plum-soft: #3a2235; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 62ch; color: var(--muted); }
+.lede code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 6ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stage-head .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stage-head .meta b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 6px 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.legend code { font-family: var(--mono); font-size: 12px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+.row-label { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.stat { background: var(--bg); border-radius: 6px; padding: 8px 10px; display: grid; min-width: 0; }
+.stat b { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.big { font-family: var(--display); font-weight: 800; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.product { font-family: var(--mono); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.product b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 13px/1.65 var(--mono); overflow-x: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 7ch; }
+.var > span + span { color: var(--muted); font-family: var(--body); overflow-wrap: anywhere; min-width: 0; }
+.var > span + span b, .var > span + span code { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cool { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .big { font-size: 42px; }
+  .stat b { font-size: 24px; }
+  .speed input { width: 110px; }
+}
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+
+/* Input ko'rish paneli (_shared/input-viewer.html) */
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+.mapwrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 780px) { .mapwrap { grid-template-columns: minmax(0, 1fr); } }
+svg.map { width: 100%; height: auto; display: block; }
+svg.map .edge { stroke: var(--line); stroke-width: 1; }
+svg.map .edge.all { stroke: var(--bar); }
+svg.map .best { stroke: var(--amber); stroke-width: 11; stroke-linecap: round; opacity: .35; fill: none; }
+svg.map .leg { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+svg.map .node { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+svg.map .node.first { fill: var(--ink); }
+svg.map .ord { font: 600 12px var(--mono); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+svg.map .ord.first { fill: var(--panel); }
+svg.map .name { font: 500 14px var(--body); fill: var(--ink); dominant-baseline: central; }
+svg.map .dlab rect { fill: var(--panel); stroke: var(--ink); stroke-width: 1; }
+svg.map .dlab.all rect { stroke: var(--line); }
+svg.map .dlab text { font: 600 12px var(--mono); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.side { display: grid; gap: 10px; align-content: start; }
+.sum { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; background: var(--bg); border-radius: 6px; padding: 8px 10px; }
+.sum b { color: var(--ink); }
+.stat.s1 b { color: var(--amber); }
+.stat.s2 b { color: var(--cold); }
+canvas { width: 100%; height: 200px; display: block; }
+.route { font-family: var(--mono); font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+@media (max-width: 560px) { canvas { height: 160px; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 9</div>
+    <h1>All in a Single <span>Night</span></h1>
+    <p class="lede">Santa bir kechada barcha shaharlarga aynan bir martadan kirib chiqishi kerak. Istalgan shahardan boshlab, istalganida tugatishi mumkin. Har ikki shahar orasidagi masofa berilgan. 1-qism: eng qisqa marshrut uzunligi. 2-qism: eng uzun marshrut. Shaharlar atigi 8 ta, shuning uchun hamma 8! = 40 320 ta tartibni birma-bir sinab ko'rish mumkin, animatsiya aynan shuni ko'rsatadi.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Misol (3 shahar)</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="60"> <output id="speed-out">60/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Joriy marshrut">
+    <div class="stage-head">
+      <h2>Joriy marshrut grafda</h2>
+      <span class="meta">marshrut <b id="ri">0</b> / <b id="rn">0</b></span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="mapwrap">
+      <svg class="map" id="map" viewBox="0 0 560 400" role="img" aria-label="Shaharlar va joriy marshrut"></svg>
+      <div class="side">
+        <div class="stats">
+          <div class="stat"><b id="cur">—</b><span>joriy uzunlik</span></div>
+          <div class="stat s1"><b id="best">—</b><span>eng qisqa (hozircha)</span></div>
+          <div class="stat s2"><b id="worst">—</b><span>eng uzun (hozircha)</span></div>
+        </div>
+        <div class="sum" id="legs"></div>
+        <div class="legend">
+          <span style="--c: var(--ink)">joriy marshrut (1 → n)</span>
+          <span style="--c: var(--amber)">eng qisqa marshrut (hozircha)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Uzunliklar taqsimoti">
+    <div class="stage-head">
+      <h2>Sinab ko'rilgan marshrutlar uzunligi taqsimoti</h2>
+      <div class="legend">
+        <span style="--c: var(--amber)">eng qisqa</span>
+        <span style="--c: var(--cold)">eng uzun</span>
+        <span style="--c: var(--ink)">joriy</span>
+      </div>
+    </div>
+    <canvas id="cv" role="img" aria-label="Marshrut uzunliklari gistogrammasi"></canvas>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">o'qish</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>eng qisqa marshrut</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big" id="p1-big">—</div>
+      <div class="route" id="p1-route"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>eng uzun marshrut</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big" id="p2-big">—</div>
+      <div class="route" id="p2-route"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>Bu kichik Travelling Salesman masalasi.</b> Umumiy holda u NP-qiyin, lekin n = 8 da to'liq qidiruv atigi 8! = 40 320 marshrut × 7 qo'shish. Bu soniyaning ulushida tugaydi. Kirish hajmiga qarab algoritm tanlash AoC'ning asosiy ko'nikmasi.</li>
+      <li><b>Bitta o'tishda ikkala javob.</b> Min va max'ni bitta tsiklda yangilab boramiz. Go va Rust'dagi rekursiya <code>best</code> / <code>worst</code> ni birga hisoblaydi. Python'da <code>min()</code> va <code>max()</code> generatorni ikki marta aylantiradi, bu soddaroq, lekin ishni ikki baravar qiladi.</li>
+      <li><b>Hamma marshrutni xotirada saqlash shart emas.</b> Java yechimi avval 40 320 ta <code>ArrayList</code> quradi, keyin uzunliklar ro'yxatini, keyin stream bilan min/max oladi. Python'dagi <code>yield</code> generator, Go va Rust'dagi rekursiv DFS esa faqat joriy yo'lni saqlaydi: xotira O(n).</li>
+      <li><b>Kalit turi muhim.</b> Java'da masofa <code>"A->B"</code> satr kaliti bilan, ya'ni har bir qadamda yangi satr yig'ib qidiriladi. Python'da tuple <code>(a, b)</code>, Go'da <code>[2]string</code> massiv kalit. Rust'da shaharlarni indekslarga o'girib, <code>dist[i][j]</code> jadvalidan foydalandik: hash ham, satr ham yo'q.</li>
+      <li><b>Simmetriya va kesish.</b> Har bir marshrut teskari yo'nalishda yana bir marta uchraydi (A→B→C va C→B→A bir xil uzunlik). Gistogrammadagi har bir ustun shuning uchun juft sonda. Kattaroq n uchun yarmini tashlash yoki «joriy yig'indi allaqachon eng yaxshisidan katta bo'lsa to'xtash» (branch and bound) qo'l keladi. Kattaroq n uchun esa Held-Karp DP: O(n² · 2ⁿ).</li>
+      <li><b>Tartib tillarda har xil.</b> Python <code>permutations(sorted(...))</code> leksikografik tartibda beradi. Java <code>HashSet</code> dan olgani uchun tartibi boshqacha. Javob o'zgarmaydi, lekin «birinchi topilgan eng qisqa marshrut» har xil bo'lishi mumkin. Animatsiya saralangan, leksikografik tartibda yuradi.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Har bir marshrut uchun ikki qadam: uzunlikni yig'ish va eng qisqa / eng uzun bilan solishtirish.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const EXAMPLE = ["London to Dublin = 464", "London to Belfast = 518", "Dublin to Belfast = 141"];
+const INPUT = ["Toshkent to Samarqand = 49","Toshkent to Buxoro = 160","Toshkent to Xiva = 31","Toshkent to Nukus = 80","Toshkent to Termiz = 45","Toshkent to Andijon = 141","Toshkent to Qarshi = 130","Samarqand to Buxoro = 135","Samarqand to Xiva = 112","Samarqand to Nukus = 68","Samarqand to Termiz = 39","Samarqand to Andijon = 139","Samarqand to Qarshi = 22","Buxoro to Xiva = 114","Buxoro to Nukus = 125","Buxoro to Termiz = 15","Buxoro to Andijon = 129","Buxoro to Qarshi = 83","Xiva to Nukus = 73","Xiva to Termiz = 41","Xiva to Andijon = 96","Xiva to Qarshi = 22","Nukus to Termiz = 20","Nukus to Andijon = 21","Nukus to Qarshi = 153","Termiz to Andijon = 17","Termiz to Qarshi = 112","Andijon to Qarshi = 70"];
+
+const CODE = {
+  python: [
+    [String.raw`dist = {}`, "parse"],
+    [String.raw`for a, b, d in ROUTE.findall(text):`, "parse"],
+    [String.raw`    dist[a, b] = dist[b, a] = int(d)`, "parse"],
+    [String.raw`cities = sorted({a for a, _ in dist})`, "parse"],
+    ["", ""],
+    [String.raw`for route in permutations(cities):`, "route"],
+    [String.raw`    yield sum(dist[a, b] for a, b in zip(route, route[1:]))`, "route"],
+    ["", ""],
+    [String.raw`# 1-qism va 2-qism`, "#"],
+    [String.raw`min(all_lengths(text))`, "min"],
+    [String.raw`max(all_lengths(text))`, "max"],
+  ],
+  java: [
+    [String.raw`Map<String,Integer> allDistance = buildDistanceMap(dataGr);`, "parse"],
+    [String.raw`List<String> places = new ArrayList<>(buildPlaceMap(dataGr));`, "parse"],
+    [String.raw`ArrayList<ArrayList<String>> allRoutes = buildAllRoutes(places);`, "parse"],
+    ["", ""],
+    [String.raw`// calculateDistances(allRoutes, allDistance)`, "#"],
+    [String.raw`for (List<String> route : routes) {`, "route"],
+    [String.raw`    int total = 0;`, "route"],
+    [String.raw`    for (int i = 0; i < route.size() - 1; i++) {`, "route"],
+    [String.raw`        String key = route.get(i) + "->" + route.get(i + 1);`, "route"],
+    [String.raw`        total += distances.getOrDefault(key, 0);`, "route"],
+    [String.raw`    }`, ""],
+    [String.raw`    allDistances.add(total);`, "route"],
+    [String.raw`}`, ""],
+    ["", ""],
+    [String.raw`int sumPart1 = allPossibleDistances.stream().min(Integer::compareTo).orElseThrow();`, "min"],
+    [String.raw`int sumPart2 = allPossibleDistances.stream().max(Integer::compareTo).orElseThrow();`, "max"],
+  ],
+  go: [
+    [String.raw`sort.Strings(cities)`, "parse"],
+    [String.raw`best, worst := int(^uint(0)>>1), 0`, "parse"],
+    [String.raw`used := make([]bool, len(cities))`, "parse"],
+    [String.raw`var walk func(prev, depth, total int)`, ""],
+    [String.raw`walk = func(prev, depth, total int) {`, ""],
+    [String.raw`	if depth == len(cities) {`, "min max"],
+    [String.raw`		best, worst = min(best, total), max(worst, total)`, "min max"],
+    [String.raw`		return`, ""],
+    [String.raw`	}`, ""],
+    [String.raw`	for i, c := range cities {`, "route"],
+    [String.raw`		if used[i] {`, "route"],
+    [String.raw`			continue`, ""],
+    [String.raw`		}`, ""],
+    [String.raw`		add := 0`, "route"],
+    [String.raw`		if prev >= 0 {`, "route"],
+    [String.raw`			add = dist[[2]string{cities[prev], c}]`, "route"],
+    [String.raw`		}`, ""],
+    [String.raw`		used[i] = true`, "route"],
+    [String.raw`		walk(i, depth+1, total+add)`, "route"],
+    [String.raw`		used[i] = false`, ""],
+    [String.raw`	}`, ""],
+    [String.raw`}`, ""],
+    [String.raw`walk(-1, 0, 0)`, "parse"],
+  ].map(([t, k]) => [t.replace(/\t/g, "    "), k]),
+  rust: [
+    [String.raw`fn walk(dist: &[Vec<u32>], used: &mut [bool], prev: usize,`, ""],
+    [String.raw`        depth: usize, total: u32, out: &mut (u32, u32)) {`, ""],
+    [String.raw`    if depth == dist.len() {`, "min max"],
+    [String.raw`        out.0 = out.0.min(total);`, "min"],
+    [String.raw`        out.1 = out.1.max(total);`, "max"],
+    [String.raw`        return;`, ""],
+    [String.raw`    }`, ""],
+    [String.raw`    for next in 0..dist.len() {`, "route"],
+    [String.raw`        if used[next] {`, "route"],
+    [String.raw`            continue;`, ""],
+    [String.raw`        }`, ""],
+    [String.raw`        used[next] = true;`, "route"],
+    [String.raw`        let add = if depth == 0 { 0 } else { dist[prev][next] };`, "route"],
+    [String.raw`        walk(dist, used, next, depth + 1, total + add, out);`, "route"],
+    [String.raw`        used[next] = false;`, ""],
+    [String.raw`    }`, ""],
+    [String.raw`}`, ""],
+    ["", ""],
+    [String.raw`let dist = parse(input); // n x n jadval`, "parse"],
+    [String.raw`let mut out = (u32::MAX, 0);`, "parse"],
+    [String.raw`walk(&dist, &mut used, 0, 0, 0, &mut out);`, "parse"],
+  ],
+};
+
+// k-chi leksikografik permutatsiya (Python permutations bilan bir xil tartib)
+function unrank(n, k) {
+  const pool = [...Array(n).keys()], out = [];
+  let f = 1; for (let i = 2; i < n; i++) f *= i;
+  for (let i = n - 1; i >= 0; i--) {
+    const q = Math.floor(k / f); k %= f;
+    out.push(pool.splice(q, 1)[0]);
+    if (i > 0) f /= i;
+  }
+  return out;
+}
+// keyingi leksikografik permutatsiya (joyida)
+function nextPerm(a) {
+  let i = a.length - 2;
+  while (i >= 0 && a[i] >= a[i + 1]) i--;
+  if (i < 0) return false;
+  let j = a.length - 1;
+  while (a[j] <= a[i]) j--;
+  [a[i], a[j]] = [a[j], a[i]];
+  for (let l = i + 1, r = a.length - 1; l < r; l++, r--) [a[l], a[r]] = [a[r], a[l]];
+  return true;
+}
+
+let D = null;
+const DAY = {
+  key: "aoc15-d9", maxSpeed: 5000, code: CODE,
+  sets: { example: { lines: EXAMPLE, speed: 1 }, input: { lines: INPUT, speed: 120 } },
+  load(name) {
+    viewer.setText(this.sets[name].lines.join("\n"), name === "example" ? "Misol" : "Demo ma'lumot");
+    const edges = this.sets[name].lines.map((l) => { const m = l.match(/(\w+) to (\w+) = (\d+)/); return [m[1], m[2], +m[3]]; });
+    const cities = [...new Set(edges.flatMap((e) => [e[0], e[1]]))].sort();
+    const n = cities.length, idx = new Map(cities.map((c, i) => [c, i]));
+    const dist = cities.map(() => Array(n).fill(0));
+    for (const [a, b, d] of edges) dist[idx.get(a)][idx.get(b)] = dist[idx.get(b)][idx.get(a)] = d;
+    let N = 1; for (let i = 2; i <= n; i++) N *= i;
+    // hamma marshrut uzunligi va har bir qadamdagi eng yaxshi / eng yomon indeks
+    const len = new Int32Array(N), bestI = new Int32Array(N), worstI = new Int32Array(N);
+    const p = [...Array(n).keys()];
+    let r = 0;
+    do {
+      let s = 0; for (let i = 0; i + 1 < n; i++) s += dist[p[i]][p[i + 1]];
+      len[r] = s;
+      bestI[r] = r && len[bestI[r - 1]] <= s ? bestI[r - 1] : r;
+      worstI[r] = r && len[worstI[r - 1]] >= s ? worstI[r - 1] : r;
+      r++;
+    } while (nextPerm(p));
+    let lo = Infinity, hi = -Infinity; for (const v of len) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    // shaharlar aylana bo'ylab
+    const pos = cities.map((_, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return [280 + 175 * Math.cos(a), 200 + 160 * Math.sin(a), Math.cos(a)];
+    });
+    // juftlik → input qatori raqami
+    const lineOf = {};
+    edges.forEach(([a, b], li) => { const i = idx.get(a), j = idx.get(b); lineOf[Math.min(i, j) * n + Math.max(i, j)] = li; });
+    D = { cities, dist, n, N, len, bestI, worstI, lo, hi, pos, lineOf };
+    $("rn").textContent = fmt(N);
+    return 1 + 2 * N;
+  },
+  render(pos) {
+    const r = pos ? Math.floor((pos - 1) / 2) : -1;   // joriy marshrut indeksi
+    const cmp = pos > 0 && (pos - 1) % 2 === 1;        // solishtirish qadami
+    const seenUpto = r < 0 ? -1 : cmp ? r : r - 1;     // shu indeksgacha min/max yangilangan
+    const route = r >= 0 ? unrank(D.n, r) : null;
+    const names = (rt) => rt.map((i) => D.cities[i]).join(" → ");
+    const best = seenUpto >= 0 ? D.bestI[seenUpto] : -1, worst = seenUpto >= 0 ? D.worstI[seenUpto] : -1;
+    const done = pos === 2 * D.N;
+
+    $("ri").textContent = fmt(r + 1);
+    $("bar").style.width = ((pos + 1) / (2 * D.N + 1) * 100) + "%";
+    $("cur").textContent = r >= 0 ? D.len[r] : "—";
+    $("best").textContent = best >= 0 ? D.len[best] : "—";
+    $("worst").textContent = worst >= 0 ? D.len[worst] : "—";
+
+    // ---- graf ----
+    const P_ = D.pos;
+    let svg = "";
+    for (let i = 0; i < D.n; i++) for (let j = i + 1; j < D.n; j++)
+      svg += `<line class="edge${r < 0 ? " all" : ""}" x1="${P_[i][0]}" y1="${P_[i][1]}" x2="${P_[j][0]}" y2="${P_[j][1]}"/>`;
+    if (best >= 0) {
+      const b = unrank(D.n, best);
+      svg += `<polyline class="best" points="${b.map((i) => P_[i][0] + "," + P_[i][1]).join(" ")}"/>`;
+    }
+    const lab = (i, j, cls) => {
+      const x = (P_[i][0] + P_[j][0]) / 2, y = (P_[i][1] + P_[j][1]) / 2, t = String(D.dist[i][j]), w = 10 + t.length * 8;
+      return `<g class="dlab ${cls}"><rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="20" rx="4"/><text x="${x}" y="${y}">${t}</text></g>`;
+    };
+    if (route) for (let k = 0; k + 1 < D.n; k++) {
+      const a = route[k], b = route[k + 1];
+      svg += `<line class="leg" x1="${P_[a][0]}" y1="${P_[a][1]}" x2="${P_[b][0]}" y2="${P_[b][1]}"/>`;
+    }
+    if (r < 0 && D.n <= 4) for (let i = 0; i < D.n; i++) for (let j = i + 1; j < D.n; j++) svg += lab(i, j, "all");
+    if (route) for (let k = 0; k + 1 < D.n; k++) svg += lab(route[k], route[k + 1], "");
+    const order = route ? new Map(route.map((c, k) => [c, k + 1])) : new Map();
+    D.cities.forEach((c, i) => {
+      const [x, y, cx] = P_[i], o = order.get(i), first = o === 1 ? " first" : "";
+      svg += `<circle class="node${first}" cx="${x}" cy="${y}" r="13"/>`;
+      if (o) svg += `<text class="ord${first}" x="${x}" y="${y}">${o}</text>`;
+      const right = cx >= -0.01, tx = x + (right ? 20 : -20);
+      svg += `<text class="name" x="${tx}" y="${y}" text-anchor="${Math.abs(cx) < 0.2 ? "middle" : right ? "start" : "end"}" dy="${Math.abs(cx) < 0.2 ? (y < 200 ? -26 : 26) : 0}">${esc(c)}</text>`;
+    });
+    $("map").innerHTML = svg;
+
+    $("legs").innerHTML = route
+      ? route.slice(1).map((c, k) => D.dist[route[k]][c]).join(" + ") + ` = <b>${D.len[r]}</b>`
+      : `${D.n} ta shahar, ${D.n * (D.n - 1) / 2} ta masofa o'qildi`;
+
+    // ---- javoblar ----
+    $("p1-big").textContent = best >= 0 ? D.len[best] : "—";
+    $("p2-big").textContent = worst >= 0 ? D.len[worst] : "—";
+    $("p1-route").textContent = best >= 0 ? names(unrank(D.n, best)) : "";
+    $("p2-route").textContent = worst >= 0 ? names(unrank(D.n, worst)) : "";
+    $("p1-pill").textContent = $("p2-pill").textContent = done ? "yakuniy javob" : "jarayonda";
+
+    // ---- kod va izoh ----
+    const newBest = cmp && D.bestI[r] === r && (r === 0 || D.len[D.bestI[r - 1]] > D.len[r]);
+    const newWorst = cmp && D.worstI[r] === r && (r === 0 || D.len[D.worstI[r - 1]] < D.len[r]);
+    const keys = r < 0 ? ["parse"] : cmp ? ["min", "max"] : ["route"];
+    renderCode(keys, newWorst && !newBest ? 2 : 1);
+    $("phase").textContent = r < 0 ? "o'qish" : cmp ? "solishtirish" : "yig'ish";
+    let cap;
+    if (r < 0) cap = `Input o'qildi: <b>${D.n}</b> ta shahar, <b>${D.n * (D.n - 1) / 2}</b> ta juft masofa (ikki tomonga ham yoziladi). Endi <b>${fmt(D.N)}</b> ta tartibni birma-bir sinaymiz.`;
+    else if (!cmp) cap = `${fmt(r + 1)}-marshrut: ${esc(names(route))}. Qo'shni shaharlar orasidagi ${D.n - 1} ta masofa yig'indisi = <b>${D.len[r]}</b>.`;
+    else {
+      const prevB = r ? D.len[D.bestI[r - 1]] : null, prevW = r ? D.len[D.worstI[r - 1]] : null;
+      if (r === 0) cap = `Birinchi marshrut: eng qisqa ham, eng uzun ham hozircha <b>${D.len[0]}</b>.`;
+      else if (newBest) cap = `<b>${D.len[r]}</b> &lt; ${prevB}: yangi eng qisqa marshrut topildi!`;
+      else if (newWorst) cap = `<b>${D.len[r]}</b> &gt; ${prevW}: yangi eng uzun marshrut topildi!`;
+      else cap = `${D.len[r]} oraliqda (${prevB} … ${prevW}): rekordlar o'zgarmadi.`;
+      if (done) cap += ` Hammasi ko'rib chiqildi: javoblar <b>${D.len[best]}</b> va <b>${D.len[worst]}</b>.`;
+    }
+    $("caption").innerHTML = cap;
+    // input panelida: oxirgi qo'shilgan oyoq (leg) qaysi qatorda yozilgan
+    if (route && !done) { const a = route[D.n - 2], b = route[D.n - 1]; viewer.setCursor(D.lineOf[Math.min(a, b) * D.n + Math.max(a, b)]); } else viewer.setCursor(null);
+    let mem = `<div class="var"><span>cities</span><span>${D.cities.map(esc).join(", ")}</span></div>`;
+    if (route) {
+      mem += `<div class="var"><span>route</span><span></span></div><div class="kv">${route.map((c, k) => `<span class="${k === 0 ? "hot" : ""}">${esc(D.cities[c])}</span>`).join("")}</div>`;
+      mem += `<div class="var"><span>total</span><span><b>${D.len[r]}</b></span></div>`;
+    }
+    mem += `<div class="kv"><span class="hot">best: ${best >= 0 ? D.len[best] : "∞"}</span><span class="cool">worst: ${worst >= 0 ? D.len[worst] : 0}</span><span>${fmt(Math.max(0, seenUpto + 1))} / ${fmt(D.N)} solishtirildi</span></div>`;
+    $("mem").innerHTML = mem;
+
+    drawHist(seenUpto, r, best, worst);
+  },
+};
+
+// ---- gistogramma ----
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, dpr = 1;
+new ResizeObserver(() => { dpr = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); P.dirty = true; }).observe(cv);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function drawHist(upto, r, best, worst) {
+  if (!W) return;
+  const col = { ink: css("--ink"), muted: css("--muted"), line: css("--line"), bar: css("--bar"), amber: css("--amber"), cold: css("--cold") };
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const B = Math.min(40, D.hi - D.lo + 1), span = (D.hi - D.lo + 1) / B;
+  const bin = (v) => Math.min(B - 1, Math.floor((v - D.lo) / span));
+  const cnt = new Array(B).fill(0);
+  for (let i = 0; i <= upto; i++) cnt[bin(D.len[i])]++;
+  // y o'qi: oxirgi holatdagi eng katta ustunga moslab, animatsiya davomida sakramasin
+  if (!D.maxCnt) { const all = new Array(B).fill(0); for (const v of D.len) all[bin(v)]++; D.maxCnt = Math.max(...all); }
+  const padL = 8, padR = 8, padT = 10, padB = 22, pw = W - padL - padR, ph = H - padT - padB, bw = pw / B;
+  ctx.strokeStyle = col.line; ctx.beginPath(); ctx.moveTo(padL, padT + ph + .5); ctx.lineTo(W - padR, padT + ph + .5); ctx.stroke();
+  const hb = best >= 0 ? bin(D.len[best]) : -1, hw = worst >= 0 ? bin(D.len[worst]) : -1, hc = r >= 0 ? bin(D.len[r]) : -1;
+  for (let b = 0; b < B; b++) {
+    const h = cnt[b] / D.maxCnt * ph;
+    ctx.fillStyle = b === hb ? col.amber : b === hw ? col.cold : col.bar;
+    if (cnt[b]) ctx.fillRect(padL + b * bw + 1, padT + ph - Math.max(2, h), Math.max(1, bw - 2), Math.max(2, h));
+  }
+  if (hc >= 0) { ctx.strokeStyle = col.ink; ctx.lineWidth = 2; const x = padL + (hc + .5) * bw; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke(); ctx.lineWidth = 1; }
+  ctx.font = "12px " + css("--mono"); ctx.fillStyle = col.muted; ctx.textBaseline = "top";
+  ctx.textAlign = "left"; ctx.fillText(D.lo, padL, padT + ph + 5);
+  ctx.textAlign = "right"; ctx.fillText(D.hi, W - padR, padT + ph + 5);
+  ctx.textAlign = "center"; ctx.fillText("marshrut uzunligi →", W / 2, padT + ph + 5);
+}
+
+// ---------- umumiy pleer: qadamlar 0..n-1, sahifa DAY.load / DAY.render ni beradi ----------
+const $ = (id) => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const P = { name: null, n: 1, pos: 0, playing: false, acc: 0, dirty: true, speed: 1 };
+
+// slider 0..100 → 1..maxSpeed qadam/soniya (logarifmik)
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(DAY.maxSpeed, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(DAY.maxSpeed) * 100);
+function setSpeedFromValue(v) {
+  $("speed").value = v; P.speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(P.speed) + "/s";
+}
+
+function loadSet(name, finished) {
+  P.name = name; P.n = DAY.load(name); P.pos = finished ? P.n - 1 : 0;
+  P.playing = false; P.acc = 0; P.dirty = true;
+  for (const k of Object.keys(DAY.sets)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  setSpeedFromValue(speedToSlider(DAY.sets[name].speed));
+  syncButtons();
+}
+const isDone = () => P.pos >= P.n - 1;
+function syncButtons() {
+  $("play").textContent = P.playing ? "Pauza" : isDone() ? "Qaytadan o'ynatish" : P.pos ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = isDone();
+}
+function go(pos) { P.pos = Math.max(0, Math.min(P.n - 1, pos)); P.dirty = true; }
+function togglePlay() {
+  if (!P.playing && isDone()) { go(0); P.playing = true; P.acc = 0; }
+  else P.playing = !P.playing;
+  syncButtons();
+}
+
+let lang = "python";
+try { const v = localStorage.getItem(DAY.key + "-lang"); if (v && DAY.code[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(DAY.key + "-lang", l); } catch (e) {}
+  for (const k of Object.keys(DAY.code)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  P.dirty = true;
+}
+// keys: hozir faol bo'lgan bosqich kalitlari; part 2 bo'lsa ko'k rang
+function renderCode(keys, part) {
+  $("code").innerHTML = DAY.code[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some((x) => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (part === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  $("mem-panel").className = "panel " + (part === 2 ? "part2" : "part1");
+}
+
+let last = 0;
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (P.playing) {
+    P.acc += dt / 1000 * P.speed;
+    const k = Math.floor(P.acc);
+    if (k > 0) {
+      P.acc -= k; go(P.pos + k);
+      if (isDone()) { P.playing = false; syncButtons(); }
+    }
+  }
+  if (P.dirty) { P.dirty = false; DAY.render(P.pos); }
+  requestAnimationFrame(frame);
+}
+
+function startPlayer() {
+  $("play").onclick = togglePlay;
+  $("step").onclick = () => { P.playing = false; go(P.pos + 1); syncButtons(); };
+  $("finish").onclick = () => { P.playing = false; go(P.n - 1); syncButtons(); };
+  for (const k of Object.keys(DAY.code)) $("lang-" + k).onclick = () => setLang(k);
+  for (const k of Object.keys(DAY.sets)) $("ds-" + k).onclick = () => loadSet(k, false);
+  $("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, button")) return;
+    if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+    if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+  });
+  loadSet("input", true);
+  setLang(lang);
+  requestAnimationFrame(frame);
+}
+
+const viewer = InputViewer.create(document.getElementById("inview"), { stats: (t) => { const n = new Set(t.split("\n").flatMap((l) => [l.split(" ")[0], l.split(" ")[2]])).size; return `${n} ta shahar, ${n * (n - 1) / 2} ta masofa`; } });
+startPlayer();
+</script>
+</body>
+</html>

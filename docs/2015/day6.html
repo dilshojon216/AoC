@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 6 · Probably a Fire Hazard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sarlavha → boshqaruv → chiroqlar panjarasi + buyruqlar lentasi → kod/xotira → javoblar → xulosa */
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --grid-off: #d5dce1;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c; --grid-off: #0c1013; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c; --grid-off: #0c1013; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px; margin: 0;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 62ch; color: var(--muted); }
+.lede code { font-family: var(--mono); font-size: 13px; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 5.5ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+.progress.p2 i { background: var(--cold); }
+
+.board { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .board { grid-template-columns: minmax(0, 1fr); } }
+.gridbox { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.gridbox-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+.gridbox-head h2 { margin: 0; font: 600 15px var(--body); }
+.gridbox .tabs button { padding: 4px 10px; font-size: 13px; }
+canvas { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 4px; image-rendering: pixelated; }
+.axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; align-items: center; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); border: 1px solid var(--line); }
+.ramp { display: inline-block; width: 120px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--grid-off), var(--cold), var(--amber)); vertical-align: -1px; border: 1px solid var(--line); }
+
+.side { display: grid; gap: 12px; min-width: 0; }
+.feed { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.feed h2 { margin: 0; font: 600 15px var(--body); }
+.feed-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.feed-head b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.instr { font-family: var(--mono); font-size: 13px; display: grid; gap: 3px; }
+.instr div { padding: 3px 8px; border-radius: 4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.instr div.now { background: var(--amber-soft); color: var(--ink); box-shadow: inset 3px 0 0 var(--amber); font-weight: 600; }
+.p2 .instr div.now { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.instr div.empty { visibility: hidden; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--bg); border-radius: 6px; padding: 8px 10px; display: grid; min-width: 0; }
+.stat b { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.stat .up { color: var(--cold); }
+.stat .down { color: var(--amber); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 13px/1.65 var(--mono); overflow-x: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; }
+.caption code, footer code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 9ch; }
+.var > span + span { font-variant-numeric: tabular-nums; }
+.var small { color: var(--muted); font-family: var(--body); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.big { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.product { font-family: var(--mono); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+
+@media (max-width: 560px) {
+  .big { font-size: 44px; }
+  .stat b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 6</div>
+    <h1>Probably a <span>Fire Hazard</span></h1>
+    <p class="lede">Hovlida 1000 × 1000 ta chiroq bor, hammasi boshida o'chiq. Har bir buyruq bitta to'g'ri to'rtburchakni tanlaydi va undagi chiroqlarni yoqadi (<code>turn on</code>), o'chiradi (<code>turn off</code>) yoki holatini teskarisiga o'zgartiradi (<code>toggle</code>). 1-qismda oxirida nechta chiroq yonib turganini sanaymiz. 2-qismda bu buyruqlar yorqinlikni o'zgartiradi: yoqish +1, o'chirish −1 (lekin 0 dan pastga tushmaydi), toggle +2. Javob: barcha chiroqlarning umumiy yorqinligi.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Misol (3 ta)</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="40"> <output id="speed-out">6/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="board" aria-label="Chiroqlar panjarasi">
+    <div class="gridbox">
+      <div class="gridbox-head">
+        <h2 id="grid-title">1000 × 1000 chiroq</h2>
+        <div class="seg tabs" role="group" aria-label="Qaysi panjara">
+          <button id="view-1" type="button" aria-pressed="false">1-qism</button>
+          <button id="view-2" type="button" aria-pressed="true">2-qism</button>
+        </div>
+      </div>
+      <canvas id="cv" role="img" aria-label="1000 ga 1000 chiroq panjarasi, joriy buyruq to'rtburchagi ajratilgan"></canvas>
+      <div class="axis"><span>x = 0</span><span>x →</span><span>999</span></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="side">
+      <div class="feed part1" id="feed">
+        <div class="feed-head"><span><b id="part-label">1-qism</b> · buyruq <b id="ins-no">0</b> / <b id="ins-total">0</b></span></div>
+        <div class="progress" id="prog"><i id="bar"></i></div>
+        <div class="instr" id="instr"></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>to'rtburchak</span><b id="s-rect">—</b><span id="s-rect2">&nbsp;</span></div>
+        <div class="stat"><span>chiroqlar soni</span><b id="s-cells">—</b><span>&nbsp;</span></div>
+        <div class="stat"><span id="s-tot-l">yonayotganlar</span><b id="s-tot">0</b><span id="s-delta">&nbsp;</span></div>
+        <div class="stat"><span id="s-x-l">eng yorqin</span><b id="s-x">0</b><span>&nbsp;</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">1-qism</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>yonayotgan chiroqlar</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big" id="p1-big">0</div>
+      <div class="product" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>umumiy yorqinlik</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big" id="p2-big">0</div>
+      <div class="product" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>2D panjarani 1D massivda saqlash.</b> <code>index = x * 1000 + y</code> formulasi bilan million chiroq bitta tekis massivga sig'adi. Bu ro'yxatlar ichidagi ro'yxatlardan ancha tejamli va tezroq (keshga yaxshi tushadi).</li>
+      <li><b>To'g'ridan-to'g'ri simulyatsiya yetarli.</b> 300 ta buyruq, har biri eng ko'pi bilan 10⁶ katak: jami bir necha o'n million amal. Go va Rust buni ~30–90 ms da, sof Python esa ~1 s da bajaradi. Kattaroq bo'lsa, koordinatalarni siqish (coordinate compression) yoki numpy kesimlari (<code>grid[x1:x2+1, y1:y2+1] += 1</code>) kerak bo'lardi.</li>
+      <li><b>Son turini tanlash muhim.</b> Java yechimi 2-qismda ham <code>byte[]</code> ishlatadi. <code>byte</code> ning maksimumi 127, demo ma'lumotda eng yorqin chiroq 38 ga yetadi, shuning uchun javob to'g'ri chiqadi. Boshqa ma'lumotda bu jimgina toshib ketishi mumkin. Portlarda <code>int</code> / <code>u32</code> ishlatildi.</li>
+      <li><b>«0 dan pastga tushmaydi».</b> Har til buni o'zicha yozadi: Python'da <code>max(0, v - 1)</code>, Go'da o'rnatilgan <code>max</code>, Rust'da <code>saturating_sub(1)</code>. Rust'da oddiy <code>v - 1</code> esa 0 da debug rejimida panic beradi.</li>
+      <li><b>Qayta ishlatish uchun closure.</b> Go va Rust versiyalarida panjarani aylanib chiqish bitta funksiya (<code>applyLights</code> / <code>run</code>). Qism faqat «bitta chiroq bilan nima qilish kerak» degan kichik funksiyani beradi, shuning uchun 1- va 2-qism bir xil sikldan foydalanadi.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam (bitta buyruq). Panjarada x o'ngga, y pastga qarab o'sadi. Ajratilgan ramka joriy buyruq to'rtburchagi.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+
+<script>
+const EXAMPLE = ["turn on 0,0 through 999,999", "toggle 0,0 through 999,0", "turn off 499,499 through 500,500"];
+const INPUT = ["turn on 137,582 through 272,647","turn off 507,779 through 753,999","turn on 388,214 through 642,233","toggle 399,443 through 794,840","turn off 2,712 through 143,999","turn on 234,605 through 401,625","toggle 22,26 through 304,35","turn on 390,702 through 611,999","turn on 29,540 through 425,769","turn on 507,566 through 688,689","turn off 693,224 through 846,240","toggle 426,569 through 482,669","turn off 644,741 through 710,999","toggle 340,738 through 601,959","turn on 519,686 through 679,836","toggle 601,511 through 807,817","turn on 35,491 through 420,904","toggle 413,424 through 506,616","toggle 561,719 through 943,915","toggle 88,449 through 353,509","toggle 797,167 through 999,361","turn on 501,750 through 746,777","toggle 315,720 through 623,999","turn on 403,662 through 494,924","turn on 232,12 through 513,297","toggle 237,414 through 418,714","turn off 361,470 through 703,755","turn on 623,746 through 824,999","turn on 758,524 through 999,927","turn off 574,210 through 607,461","toggle 373,583 through 480,846","turn off 423,496 through 640,678","toggle 1,551 through 325,958","turn off 627,339 through 939,358","turn on 235,650 through 521,954","toggle 185,93 through 598,228","turn on 33,689 through 80,702","turn off 463,14 through 595,156","turn on 112,639 through 293,792","turn on 71,171 through 206,446","turn off 172,672 through 508,999","toggle 301,465 through 470,724","turn on 485,116 through 649,318","turn on 351,431 through 488,491","toggle 259,747 through 371,999","turn on 442,21 through 456,229","toggle 149,36 through 236,269","toggle 721,518 through 944,801","toggle 225,645 through 494,880","toggle 228,536 through 248,743","turn off 691,589 through 999,917","toggle 436,60 through 593,129","turn off 217,48 through 258,92","toggle 317,305 through 403,523","turn on 578,258 through 587,550","turn on 38,604 through 334,844","toggle 175,798 through 498,999","turn on 38,387 through 220,442","toggle 210,587 through 436,894","turn on 198,504 through 543,708","turn off 303,516 through 316,687","turn off 626,411 through 640,496","toggle 205,335 through 610,409","turn on 347,439 through 488,789","toggle 98,388 through 279,744","toggle 547,496 through 672,534","turn on 742,41 through 815,132","turn on 170,551 through 312,944","toggle 340,614 through 475,807","turn on 346,348 through 500,473","toggle 618,798 through 873,872","turn on 593,564 through 762,589","turn off 416,74 through 824,154","turn on 128,349 through 447,654","turn on 800,387 through 999,673","turn on 229,579 through 370,770","toggle 302,577 through 365,816","turn on 283,110 through 439,121","turn on 628,686 through 679,902","turn on 117,40 through 244,447","turn on 600,431 through 664,666","turn on 171,697 through 257,999","turn off 105,445 through 522,727","turn off 301,563 through 670,812","turn on 322,102 through 660,269","turn on 40,27 through 447,183","turn off 743,610 through 978,815","turn on 320,408 through 357,575","turn on 615,466 through 748,581","toggle 632,796 through 989,999","turn off 677,364 through 775,646","turn on 212,314 through 343,503","turn on 83,287 through 473,521","toggle 92,667 through 426,845","turn off 232,399 through 258,571","toggle 191,324 through 351,454","toggle 342,103 through 660,404","turn on 610,94 through 727,109","turn on 249,411 through 391,698","turn on 72,746 through 88,999","turn off 10,297 through 267,542","toggle 157,103 through 560,515","toggle 335,78 through 680,171","turn on 183,794 through 260,962","toggle 312,109 through 580,422","turn on 300,129 through 377,413","turn off 739,32 through 999,448","toggle 688,566 through 999,676","turn off 182,306 through 462,391","toggle 49,731 through 180,865","toggle 796,65 through 999,483","turn off 440,562 through 722,791","turn on 550,464 through 757,642","turn off 175,264 through 192,675","toggle 661,426 through 675,462","toggle 708,363 through 783,671","turn off 128,141 through 274,349","turn on 577,410 through 895,460","turn on 239,497 through 334,772","toggle 324,512 through 553,868","turn on 654,748 through 781,913","turn off 506,703 through 626,999","toggle 422,345 through 739,722","toggle 669,281 through 786,310","toggle 73,781 through 408,974","turn on 163,523 through 327,680","toggle 709,306 through 904,395","toggle 718,718 through 960,999","toggle 87,126 through 355,423","turn on 386,180 through 519,403","toggle 222,583 through 614,988","toggle 53,506 through 259,878","turn off 652,356 through 920,445","turn on 557,747 through 830,798","turn on 261,643 through 402,999","toggle 85,142 through 427,498","turn off 717,83 through 845,283","turn on 443,406 through 614,635","turn off 129,637 through 242,703","toggle 441,615 through 655,680","turn off 676,302 through 808,500","turn on 767,572 through 869,847","turn on 449,592 through 469,918","turn off 620,248 through 730,341","toggle 291,151 through 398,295","turn off 318,599 through 672,832","turn off 172,558 through 428,778","turn on 124,787 through 421,988","turn on 209,290 through 627,307","toggle 120,582 through 131,866","toggle 303,690 through 640,764","turn off 76,512 through 374,929","toggle 318,447 through 669,634","turn off 776,541 through 781,609","turn off 452,735 through 636,896","turn off 552,408 through 957,787","turn off 699,585 through 761,921","turn on 386,391 through 676,397","toggle 284,650 through 658,999","turn on 745,523 through 986,835","toggle 529,418 through 898,579","turn off 719,174 through 999,521","turn off 543,202 through 817,208","toggle 694,398 through 917,610","toggle 344,636 through 724,999","turn off 766,69 through 999,200","turn off 655,664 through 982,679","toggle 416,738 through 500,999","turn off 797,406 through 893,803","toggle 75,794 through 85,977","turn off 270,725 through 625,999","turn off 310,155 through 447,408","toggle 173,478 through 201,621","toggle 522,100 through 829,321","turn on 71,363 through 412,594","toggle 20,168 through 388,255","turn off 707,95 through 999,452","turn off 282,619 through 393,894","turn off 212,242 through 354,282","toggle 76,715 through 418,908","toggle 479,523 through 861,553","toggle 172,304 through 553,674","turn off 569,276 through 886,659","toggle 237,401 through 446,494","toggle 495,265 through 668,636","toggle 227,264 through 593,394","toggle 676,31 through 887,198","turn on 442,779 through 849,921","toggle 194,74 through 573,163","toggle 593,454 through 970,534","turn off 620,268 through 894,356","turn on 141,797 through 512,999","turn off 369,317 through 497,381","toggle 735,211 through 999,372","turn on 69,108 through 277,277","turn on 504,102 through 532,135","turn on 611,23 through 965,45","toggle 506,720 through 881,999","toggle 452,350 through 597,415","turn on 627,709 through 680,827","turn off 409,238 through 644,436","turn on 768,172 through 893,322","toggle 473,560 through 677,673","turn off 462,732 through 636,991","turn on 607,113 through 652,141","turn off 15,5 through 183,206","turn on 594,294 through 803,380","turn on 776,661 through 999,681","turn on 15,396 through 360,678","turn off 58,578 through 193,649","toggle 81,473 through 241,485","turn on 36,549 through 309,620","turn on 43,280 through 269,331","turn off 194,28 through 525,99","toggle 762,285 through 865,629","turn off 458,399 through 786,541","toggle 266,657 through 395,787","toggle 61,602 through 155,786","toggle 438,619 through 729,950","turn off 534,62 through 819,278","toggle 551,204 through 830,426","toggle 678,71 through 819,456","turn on 625,738 through 758,833","turn on 98,154 through 207,378","toggle 45,54 through 96,321","turn off 480,513 through 535,678","toggle 41,129 through 62,360","turn off 680,131 through 999,498","toggle 456,25 through 729,168","turn off 92,256 through 140,415","turn on 35,393 through 415,531","turn on 320,752 through 458,999","toggle 389,119 through 549,172","toggle 435,251 through 725,361","toggle 338,346 through 744,551","turn on 598,492 through 669,831","toggle 459,536 through 832,838","toggle 718,532 through 738,686","turn on 761,160 through 955,364","turn on 533,332 through 747,513","turn on 129,588 through 156,746","turn off 666,546 through 884,703","turn off 326,361 through 497,749","toggle 766,532 through 775,806","turn off 124,152 through 501,323","turn on 335,586 through 571,734","turn off 491,465 through 875,664","turn on 80,592 through 153,621","toggle 536,503 through 669,909","toggle 251,719 through 638,897","turn off 370,658 through 581,820","turn off 475,612 through 752,876","turn on 171,29 through 304,385","turn on 226,576 through 288,675","toggle 784,420 through 999,450","toggle 101,558 through 242,928","turn off 109,209 through 148,537","toggle 584,539 through 629,581","turn on 222,658 through 488,884","turn off 22,604 through 276,972","turn on 290,225 through 601,482","turn off 240,435 through 590,627","turn off 557,193 through 933,235","turn on 262,417 through 271,804","turn off 544,788 through 812,999","toggle 78,413 through 344,825","turn off 592,598 through 617,783","turn on 469,6 through 627,367","turn on 707,657 through 988,723","toggle 309,524 through 475,926","toggle 556,660 through 843,809","toggle 538,421 through 808,635","toggle 617,645 through 779,881","toggle 309,134 through 541,439","turn on 143,563 through 277,893","toggle 9,434 through 352,728","turn off 37,377 through 247,526","toggle 674,769 through 688,820","turn off 92,4 through 234,246","turn off 278,800 through 608,999","turn off 492,787 through 695,999","turn off 119,495 through 198,712","turn on 151,18 through 289,211","turn off 130,603 through 346,740","toggle 526,294 through 746,652","turn off 280,443 through 682,696","turn off 220,732 through 430,999","turn on 435,93 through 506,203","toggle 153,234 through 171,291","turn off 259,159 through 660,214","toggle 408,665 through 508,671","toggle 91,437 through 122,723","turn off 223,547 through 405,576","toggle 667,105 through 955,457","toggle 429,687 through 494,827","turn on 700,285 through 950,702","turn on 721,48 through 999,382","turn on 89,399 through 436,633","toggle 301,698 through 560,904","turn off 118,620 through 177,701"];
+const DATASETS = {
+  example: { data: EXAMPLE, speed: 1 },
+  input: { data: INPUT, speed: 6 },
+};
+const N = 1000;
+
+// [qator matni, shu qatorga tegishli qadam kalitlari]
+const CODE = {
+  python: [
+    ["LINE = re.compile(r\"(turn on|turn off|toggle) (\\d+),(\\d+) through (\\d+),(\\d+)\")", "parse"],
+    ["", ""],
+    ["def part1(text):", ""],
+    ["    grid = bytearray(SIZE * SIZE)", "init1"],
+    ["    for cmd, x1, y1, x2, y2 in parse(text):", "parse loop1"],
+    ["        for x in range(x1, x2 + 1):", "loop1"],
+    ["            row = x * SIZE", "loop1"],
+    ["            for i in range(row + y1, row + y2 + 1):", "loop1"],
+    ["                if cmd == \"turn on\":", "on1"],
+    ["                    grid[i] = 1", "on1"],
+    ["                elif cmd == \"turn off\":", "off1"],
+    ["                    grid[i] = 0", "off1"],
+    ["                else:  # toggle", "tog1"],
+    ["                    grid[i] ^= 1", "tog1"],
+    ["    return sum(grid)", "sum1"],
+    ["", ""],
+    ["def part2(text):", ""],
+    ["    grid = [0] * (SIZE * SIZE)", "init2"],
+    ["    for cmd, x1, y1, x2, y2 in parse(text):", "parse loop2"],
+    ["        ...  # xuddi shu ikki sikl", "loop2"],
+    ["                if cmd == \"turn on\":", "on2"],
+    ["                    grid[i] += 1", "on2"],
+    ["                elif cmd == \"turn off\":", "off2"],
+    ["                    grid[i] = max(0, grid[i] - 1)", "off2"],
+    ["                else:  # toggle", "tog2"],
+    ["                    grid[i] += 2", "tog2"],
+    ["    return sum(grid)", "sum2"],
+  ],
+  java: [
+    ["byte[] lightsPart1 = new byte[1000 * 1000];", "init1"],
+    ["dataGr.forEach(string -> {", "loop1"],
+    ["    CoordinateCommand commandData = parseCommandPart1(string);", "parse"],
+    ["    for (int x = commandData.x1; x <= commandData.x2; x++) {", "loop1"],
+    ["        for (int y = commandData.y1; y <= commandData.y2; y++) {", "loop1"],
+    ["            int index = 1000 * x + y;", "loop1"],
+    ["            if (Objects.equals(commandData.command, \"turn on\")) lightsPart1[index] = 1;", "on1"],
+    ["            if (Objects.equals(commandData.command, \"turn off\")) lightsPart1[index] = 0;", "off1"],
+    ["            if (Objects.equals(commandData.command, \"toggle\"))", "tog1"],
+    ["                lightsPart1[index] = (byte) (lightsPart1[index] == 0 ? 1 : 0);", "tog1"],
+    ["}}});", ""],
+    ["for (byte light : lightsPart1) if (light == 1) sumPart1++;", "sum1"],
+    ["", ""],
+    ["byte[] lightsPart2 = new byte[1000 * 1000];", "init2"],
+    ["dataGr.forEach(string -> { ... // xuddi shu ikki sikl", "loop2"],
+    ["    switch (commandData.command) {", "loop2"],
+    ["        case \"turn on\":  lightsPart2[index] += 1; break;", "on2"],
+    ["        case \"turn off\": lightsPart2[index] = (byte) (lightsPart2[index] == 0", "off2"],
+    ["                          ? 0 : lightsPart2[index] - 1); break;", "off2"],
+    ["        case \"toggle\":   lightsPart2[index] += 2; break;", "tog2"],
+    ["}});", ""],
+    ["for (byte light : lightsPart2) sumPart2 += light;", "sum2"],
+  ],
+  go: [
+    ["func applyLights(input string, f func(action string, v int) int) int {", ""],
+    ["\tgrid := make([]int, 1000*1000)", "init1 init2"],
+    ["\tfor _, c := range parseLights(input) {", "parse loop1 loop2"],
+    ["\t\tfor x := c.x1; x <= c.x2; x++ {", "loop1 loop2"],
+    ["\t\t\tfor y := c.y1; y <= c.y2; y++ {", "loop1 loop2"],
+    ["\t\t\t\ti := x*1000 + y", "loop1 loop2"],
+    ["\t\t\t\tgrid[i] = f(c.action, grid[i])", "loop1 loop2"],
+    ["\t}}}", ""],
+    ["\tfor _, v := range grid { sum += v }", "sum1 sum2"],
+    ["}", ""],
+    ["", ""],
+    ["// Day6Part1", "#"],
+    ["func(action string, v int) int {", ""],
+    ["\tswitch action {", ""],
+    ["\tcase \"turn on\":  return 1", "on1"],
+    ["\tcase \"turn off\": return 0", "off1"],
+    ["\t}", ""],
+    ["\treturn 1 - v // toggle", "tog1"],
+    ["}", ""],
+    ["// Day6Part2", "#"],
+    ["func(action string, v int) int {", ""],
+    ["\tswitch action {", ""],
+    ["\tcase \"turn on\":  return v + 1", "on2"],
+    ["\tcase \"turn off\": return max(0, v-1)", "off2"],
+    ["\t}", ""],
+    ["\treturn v + 2 // toggle", "tog2"],
+    ["}", ""],
+  ],
+  rust: [
+    ["fn run(input: &str, f: impl Fn(&Action, u32) -> u32) -> u32 {", ""],
+    ["    let mut grid = vec![0u32; 1000 * 1000];", "init1 init2"],
+    ["    for c in parse(input) {", "parse loop1 loop2"],
+    ["        for x in c.x1..=c.x2 {", "loop1 loop2"],
+    ["            for y in c.y1..=c.y2 {", "loop1 loop2"],
+    ["                let i = x * 1000 + y;", "loop1 loop2"],
+    ["                grid[i] = f(&c.action, grid[i]);", "loop1 loop2"],
+    ["    }}}", ""],
+    ["    grid.iter().sum()", "sum1 sum2"],
+    ["}", ""],
+    ["", ""],
+    ["// part1", "#"],
+    ["run(input, |a, v| match a {", ""],
+    ["    Action::On => 1,", "on1"],
+    ["    Action::Off => 0,", "off1"],
+    ["    Action::Toggle => 1 - v,", "tog1"],
+    ["})", ""],
+    ["// part2", "#"],
+    ["run(input, |a, v| match a {", ""],
+    ["    Action::On => v + 1,", "on2"],
+    ["    Action::Off => v.saturating_sub(1),", "off2"],
+    ["    Action::Toggle => v + 2,", "tog2"],
+    ["})", ""],
+  ],
+};
+const LANGS = Object.keys(CODE);
+let lang = "python";
+try { const v = localStorage.getItem("aoc15-d6-lang"); if (v && CODE[v]) lang = v; } catch (e) {}
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const viewer = InputViewer.create($("inview"), { stats: (t) => t.split("\n").length + " ta buyruq" });
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+// ---------- buyruqlarni o'qish va qadamlar ----------
+const RE = /(turn on|turn off|toggle) (\d+),(\d+) through (\d+),(\d+)/;
+const ACT = { "turn on": "on", "turn off": "off", "toggle": "tog" };
+function parse(lines) {
+  return lines.map((line) => {
+    const m = line.match(RE);
+    return { line, a: ACT[m[1]], x1: +m[2], y1: +m[3], x2: +m[4], y2: +m[5] };
+  });
+}
+const cacheDs = {};
+function prepare(name) {
+  if (cacheDs[name]) return cacheDs[name];
+  const cmds = parse(DATASETS[name].data), steps = [];
+  for (const p of [1, 2]) {
+    cmds.forEach((c, i) => steps.push({ p, i, c }));
+    steps.push({ p, k: "sum" });
+  }
+  // 2-qism issiqlik xaritasi shkalasi uchun yakuniy eng katta yorqinlik
+  const g = new Uint16Array(N * N); let max = 1;
+  for (const c of cmds) for (let x = c.x1; x <= c.x2; x++) for (let i = x * N + c.y1, e = x * N + c.y2; i <= e; i++) {
+    const v = c.a === "on" ? g[i] + 1 : c.a === "tog" ? g[i] + 2 : (g[i] ? g[i] - 1 : 0);
+    g[i] = v; if (v > max) max = v;
+  }
+  return (cacheDs[name] = { cmds, steps, max });
+}
+
+// ---------- ranglar ----------
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function rgb(c) {
+  c = c.replace("#", "");
+  if (c.length === 3) c = c.split("").map(x => x + x).join("");
+  const n = parseInt(c, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+let palKey = "", OFF, ON, LUT = [];
+// ImageData ni Uint32 sifatida yozamiz (little-endian: ABGR)
+const pack = (c) => ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+function buildPalette() {
+  const key = css("--grid-off") + css("--amber") + css("--cold") + (state ? state.max : 0);
+  if (key === palKey) return false;
+  palKey = key;
+  OFF = rgb(css("--grid-off")); ON = rgb(css("--amber"));
+  const cold = rgb(css("--cold")), max = state.max;
+  LUT = [];
+  for (let v = 0; v <= max; v++) {
+    const t = v / max;
+    LUT.push(v === 0 ? OFF : t < 0.5 ? mix(OFF, cold, 0.25 + t * 1.5) : mix(cold, ON, (t - 0.5) * 2));
+  }
+  OFF = pack(OFF); ON = pack(ON); LUT = LUT.map(pack);
+  return true;
+}
+
+// ---------- holat ----------
+const off1 = document.createElement("canvas"), off2 = document.createElement("canvas");
+off1.width = off1.height = off2.width = off2.height = N;
+const octx1 = off1.getContext("2d"), octx2 = off2.getContext("2d");
+const img1 = octx1.createImageData(N, N), img2 = octx2.createImageData(N, N);
+const u1 = new Uint32Array(img1.data.buffer), u2 = new Uint32Array(img2.data.buffer);
+
+let state;
+function load(name, finished) {
+  const ds = prepare(name);
+  state = {
+    name, ...ds, idx: 0, playing: false, acc: 0, dirty: true, pix: true,
+    g1: new Uint8Array(N * N), g2: new Uint16Array(N * N),
+    lit: 0, bright: 0, maxSeen: 0, delta: 0, flashT: 0, view: 0,
+  };
+  palKey = ""; buildPalette(); paintAll();
+  $("ds-example").setAttribute("aria-pressed", name === "example");
+  viewer.setText(DATASETS[name].data.join("\n"), name === "example" ? "Misol" : "Demo ma'lumot");
+  $("ds-input").setAttribute("aria-pressed", name === "input");
+  $("ins-total").textContent = ds.cmds.length;
+  setSpeedFromValue(speedToSlider(DATASETS[name].speed));
+  if (finished) finishAll();
+  syncButtons();
+}
+
+// piksel (x o'ngga, y pastga) = y * N + x; massiv indeksi = x * N + y
+function paintAll() {
+  const s = state;
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+    const i = x * N + y, o = y * N + x;
+    u1[o] = s.g1[i] ? ON : OFF;
+    u2[o] = LUT[s.g2[i]];
+  }
+  s.pix = true;
+}
+// "Oxiriga": piksellarsiz tez hisoblab, keyin bir marta chizamiz
+function finishAll() {
+  while (step(true, true));
+  paintAll();
+}
+
+function step(silent, noPix) {
+  const s = state;
+  if (s.idx >= s.steps.length) return false;
+  const st = s.steps[s.idx++];
+  if (st.c) {
+    const c = st.c; let delta = 0;
+    for (let x = c.x1; x <= c.x2; x++) {
+      for (let y = c.y1; y <= c.y2; y++) {
+        const i = x * N + y;
+        if (st.p === 1) {
+          const old = s.g1[i], v = c.a === "on" ? 1 : c.a === "off" ? 0 : old ^ 1;
+          if (v !== old) { s.g1[i] = v; delta += v - old; if (!noPix) u1[y * N + x] = v ? ON : OFF; }
+        } else {
+          const old = s.g2[i], v = c.a === "on" ? old + 1 : c.a === "tog" ? old + 2 : (old ? old - 1 : 0);
+          if (v !== old) { s.g2[i] = v; delta += v - old; if (!noPix) u2[y * N + x] = LUT[v]; if (v > s.maxSeen) s.maxSeen = v; }
+        }
+      }
+    }
+    if (st.p === 1) s.lit += delta; else s.bright += delta;
+    s.delta = delta;
+    s.flashT = silent ? 0 : performance.now();
+  }
+  s.pix = true; s.dirty = true;
+  return true;
+}
+const isDone = () => state.idx >= state.steps.length;
+const curStep = () => state.idx ? state.steps[state.idx - 1] : null;
+const curPart = () => { const c = curStep(); return c ? c.p : 1; };
+const partDone = (p) => p === 1 ? state.idx >= state.steps.length / 2 : isDone();
+
+// slider 0..100 → 1..300 buyruq/s (log shkala)
+const MAXS = 300;
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+let speed = 6;
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = speed + "/s"; }
+
+// ---------- DOM ----------
+const INSTR_ROWS = 7, NOW = 3;
+const rows = Array.from({ length: INSTR_ROWS }, () => { const d = document.createElement("div"); $("instr").appendChild(d); return d; });
+const viewPart = () => state.view || curPart();
+
+function render() {
+  const s = state, cur = curStep(), p = curPart(), half = s.steps.length / 2;
+  viewer.setCursor(cur && cur.c ? cur.i : null);
+  const ci = cur ? (cur.c ? cur.i : s.cmds.length - 1) : -1;
+  $("part-label").textContent = p + "-qism";
+  $("ins-no").textContent = cur ? (cur.c ? cur.i + 1 : s.cmds.length) : 0;
+  $("feed").className = "feed " + (p === 2 ? "part2 p2" : "part1");
+  $("prog").className = "progress" + (p === 2 ? " p2" : "");
+  $("bar").style.width = ((p === 1 ? s.idx : s.idx - half) / half * 100) + "%";
+  rows.forEach((r, k) => {
+    const j = ci + (k - NOW);
+    if (j < 0 || j >= s.cmds.length) { r.className = "empty"; r.textContent = "."; return; }
+    r.className = j === ci && cur && cur.c ? "now" : "";
+    r.textContent = s.cmds[j].line;
+  });
+
+  const c = cur && cur.c;
+  $("s-rect").textContent = c ? `${c.x1},${c.y1}` : "—";
+  $("s-rect2").textContent = c ? `→ ${c.x2},${c.y2}` : " ";
+  $("s-cells").textContent = c ? fmt((c.x2 - c.x1 + 1) * (c.y2 - c.y1 + 1)) : "—";
+  $("s-tot-l").textContent = p === 1 ? "yonayotganlar" : "umumiy yorqinlik";
+  $("s-tot").textContent = fmt(p === 1 ? s.lit : s.bright);
+  $("s-delta").innerHTML = c ? `<span class="${s.delta >= 0 ? "up" : "down"}">${s.delta >= 0 ? "+" : "−"}${fmt(Math.abs(s.delta))}</span>` : " ";
+  $("s-x-l").textContent = p === 1 ? "o'chiqlar" : "eng yorqin chiroq";
+  $("s-x").textContent = fmt(p === 1 ? N * N - s.lit : s.maxSeen);
+
+  const vp = viewPart();
+  $("view-1").setAttribute("aria-pressed", vp === 1);
+  $("view-2").setAttribute("aria-pressed", vp === 2);
+  $("grid-title").textContent = vp === 1 ? "1-qism: yoniq / o'chiq" : "2-qism: yorqinlik xaritasi";
+  $("legend").innerHTML = vp === 1
+    ? `<span style="--c: var(--grid-off)">o'chiq</span><span style="--c: var(--amber)">yoniq</span>`
+    : `<span>0</span><i class="ramp"></i><span>${s.max}</span>`;
+
+  for (const q of [1, 2]) {
+    const val = q === 1 ? s.lit : s.bright, started = q === 1 || p === 2;
+    $(`p${q}-big`).textContent = started ? fmt(val) : "—";
+    $(`p${q}-pill`).textContent = partDone(q) ? "yakuniy javob" : "jarayonda";
+  }
+  $("p1-sub").textContent = `${fmt(s.lit)} / ${fmt(N * N)} chiroq yonib turibdi`;
+  $("p2-sub").textContent = p === 2 ? `o'rtacha ${(s.bright / (N * N)).toFixed(2)}, eng yorqini ${s.maxSeen}` : "1-qism tugashi kutilmoqda";
+  renderAlgo(cur);
+}
+
+function activeKeys(cur) {
+  if (!cur) return ["init1"];
+  if (!cur.c) return ["sum" + cur.p];
+  return ["parse", "loop" + cur.p, cur.c.a + cur.p];
+}
+const VERB = { on: "yoqiladi", off: "o'chiriladi", tog: "teskarisiga o'zgaradi" };
+const VERB2 = { on: "+1", off: "−1 (0 dan pastga emas)", tog: "+2" };
+function renderAlgo(cur) {
+  const s = state, keys = activeKeys(cur), p = curPart();
+  $("code").innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some(x => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (p === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  $("mem-panel").className = "panel " + (p === 2 ? "part2" : "part1");
+  $("phase").textContent = p + "-qism";
+
+  let cap, html = "";
+  if (!cur) {
+    cap = "Million chiroqli massiv yaratildi, hammasi 0 (o'chiq). Buyruqlarni birma-bir bajaramiz.";
+    html = `<div class="var"><span>grid</span><span>[0] × ${fmt(N * N)}</span></div>`;
+  } else if (!cur.c) {
+    const v = p === 1 ? s.lit : s.bright;
+    cap = `Barcha buyruqlar bajarildi. Massivni yig'amiz: <b>${fmt(v)}</b>${p === 1 ? " ta chiroq yonib turibdi." : " umumiy yorqinlik."}`;
+    html = `<div class="var"><span>sum(grid)</span><span>${fmt(v)}</span></div>`;
+  } else {
+    const c = cur.c, cells = (c.x2 - c.x1 + 1) * (c.y2 - c.y1 + 1);
+    html += `<div class="var"><span>cmd</span><span>"${c.a === "on" ? "turn on" : c.a === "off" ? "turn off" : "toggle"}"</span></div>`;
+    html += `<div class="var"><span>x1, y1</span><span>${c.x1}, ${c.y1}</span></div>`;
+    html += `<div class="var"><span>x2, y2</span><span>${c.x2}, ${c.y2}</span></div>`;
+    html += `<div class="var"><span>katak</span><span>${c.x2 - c.x1 + 1} × ${c.y2 - c.y1 + 1} = ${fmt(cells)}</span></div>`;
+    html += `<div class="var"><span>index</span><span>x * 1000 + y</span><small>(${c.x1 * N + c.y1} … ${c.x2 * N + c.y2})</small></div>`;
+    html += `<div class="var"><span>${p === 1 ? "yoniq" : "yorqinlik"}</span><span>${fmt(p === 1 ? s.lit : s.bright)}</span><small>(${s.delta >= 0 ? "+" : "−"}${fmt(Math.abs(s.delta))})</small></div>`;
+    cap = p === 1
+      ? `${cur.i + 1}-buyruq: ${fmt(cells)} ta chiroq ${VERB[c.a]}. Yonib turganlar soni ${s.delta >= 0 ? "+" : "−"}${fmt(Math.abs(s.delta))} ga o'zgardi.`
+      : `${cur.i + 1}-buyruq: ${fmt(cells)} ta chiroq yorqinligi ${VERB2[c.a]}. Umumiy yorqinlik ${s.delta >= 0 ? "+" : "−"}${fmt(Math.abs(s.delta))} ga o'zgardi.`;
+    if (p === 1 && c.a === "tog") cap += " Toggle'da yoniqlari o'chadi, o'chiqlari yonadi, shuning uchun o'zgarish ikkalasining farqiga teng.";
+    if (p === 2 && c.a === "off" && Math.abs(s.delta) < cells) cap += ` ${fmt(cells - Math.abs(s.delta))} ta chiroq allaqachon 0 da edi, ular o'zgarmadi.`;
+  }
+  $("caption").innerHTML = cap;
+  $("mem").innerHTML = html;
+}
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("aoc15-d6-lang", l); } catch (e) {}
+  for (const k of LANGS) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  state.dirty = true;
+}
+function syncButtons() {
+  const s = state, done = isDone();
+  $("play").textContent = s.playing ? "Pauza" : done ? "Qaytadan o'ynatish" : s.idx ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+
+// ---------- canvas ----------
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 0, dpr = 1;
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  W = cv.clientWidth;
+  cv.width = cv.height = Math.round(W * dpr);
+  state.pix = true;
+}
+new ResizeObserver(resize).observe(cv);
+
+function draw(now) {
+  const s = state;
+  if (!W) return;
+  if (buildPalette()) paintAll();
+  const vp = viewPart();
+  if (s.pix) {
+    octx1.putImageData(img1, 0, 0); octx2.putImageData(img2, 0, 0);
+    s.pix = false;
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = W * dpr < N;
+  ctx.drawImage(vp === 1 ? off1 : off2, 0, 0, cv.width, cv.height);
+  // joriy buyruq to'rtburchagi
+  const cur = curStep();
+  if (cur && cur.c && cur.p === vp) {
+    const k = cv.width / N, c = cur.c;
+    const x = c.x1 * k, y = c.y1 * k, w = (c.x2 - c.x1 + 1) * k, h = (c.y2 - c.y1 + 1) * k;
+    const age = s.flashT && !reduced ? (now - s.flashT) / 500 : 1;
+    if (age < 1) {
+      ctx.globalAlpha = 0.45 * (1 - age);
+      ctx.fillStyle = c.a === "off" ? css("--ink") : "#ffffff";
+      ctx.fillRect(x, y, w, h);
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = 2 * dpr;
+    ctx.strokeStyle = css("--ink");
+    ctx.strokeRect(x + dpr, y + dpr, Math.max(2 * dpr, w - 2 * dpr), Math.max(2 * dpr, h - 2 * dpr));
+  }
+}
+
+let last = 0;
+function frame(now) {
+  const s = state, dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (s.playing) {
+    s.acc += dt / 1000 * speed;
+    let n = Math.floor(s.acc); s.acc -= n;
+    while (n-- > 0) if (!step(false)) break;
+    if (isDone()) { s.playing = false; syncButtons(); }
+  }
+  if (s.dirty) { render(); s.dirty = false; }
+  draw(now);
+  requestAnimationFrame(frame);
+}
+
+function togglePlay() {
+  const s = state;
+  if (!s.playing && isDone()) { load(s.name, false); state.playing = true; }
+  else s.playing = !s.playing;
+  state.view = 0; state.acc = 1;
+  syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { state.playing = false; state.view = 0; step(false); syncButtons(); };
+$("finish").onclick = () => { state.playing = false; state.view = 0; finishAll(); syncButtons(); };
+$("view-1").onclick = () => { state.view = 1; state.dirty = true; };
+$("view-2").onclick = () => { state.view = 2; state.dirty = true; };
+for (const k of LANGS) $("lang-" + k).onclick = () => setLang(k);
+$("ds-example").onclick = () => load("example", false);
+$("ds-input").onclick = () => load("input", false);
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+
+load("input", true);
+setLang(lang);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

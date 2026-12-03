@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""2015-yil yechimlarining to'rt tildagi tezligini o'lchaydi.
+
+Har bir (kun, til) juftligi uchun butun jarayonning ishlash vaqti (ishga tushish bilan birga)
+bir necha marta o'lchanadi va mediana olinadi. Tillar javoblari bir-biriga mos kelishi ham
+tekshiriladi. Puzzle input'lar 2015/java/src/inputs/ da bo'lishi kerak.
+
+Ishga tushirish:  python3 scripts/bench.py
+Natija:           BENCHMARKS.md va assets/benchmark.svg
+"""
+import math
+import os
+import platform
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+YEAR = ROOT / "2015"
+LANGS = ["Rust", "Go", "Java", "Python"]
+COLORS = {"Rust": "#dea584", "Go": "#00add8", "Java": "#ed8b00", "Python": "#4b8bbe"}
+RUNS = 3
+
+
+def tool(name: str) -> str:
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home and (Path(java_home) / "bin" / name).exists():
+        return str(Path(java_home) / "bin" / name)
+    return shutil.which(name) or sys.exit(f"{name} topilmadi")
+
+
+def build(tmp: Path) -> dict:
+    classes = tmp / "java"
+    sources = [str(p) for p in (YEAR / "java" / "src").rglob("*.java")]
+    subprocess.run([tool("javac"), "-d", str(classes), *sources], check=True)
+    subprocess.run([tool("go"), "build", "-o", str(tmp / "go-aoc"), "."], cwd=YEAR / "go", check=True)
+    subprocess.run([tool("cargo"), "build", "-q", "--release", "--target-dir", str(tmp / "rust")],
+                   cwd=YEAR / "rust", check=True)
+    rust_bin = next(p for p in (tmp / "rust" / "release").iterdir()
+                    if p.is_file() and os.access(p, os.X_OK) and not p.suffix)
+    # (buyruq, ishchi papka, kun stdin orqali beriladimi)
+    return {
+        "Rust": ([str(rust_bin)], YEAR / "rust", False),
+        "Go": ([str(tmp / "go-aoc")], YEAR / "go", False),
+        "Java": ([tool("java"), "-cp", str(classes), "Main"], YEAR / "java", True),
+        "Python": ([sys.executable, "main.py"], YEAR / "python", False),
+    }
+
+
+def measure(runner, day: int):
+    command, cwd, via_stdin = runner
+    times, output = [], ""
+    for _ in range(RUNS):
+        start = time.perf_counter()
+        done = subprocess.run(command if via_stdin else [*command, str(day)], cwd=cwd,
+                              input=f"{day}\n", capture_output=True, text=True, timeout=600)
+        times.append((time.perf_counter() - start) * 1000)
+        if done.returncode:
+            sys.exit(f"{command[0]} day {day}: {done.stderr[-500:]}")
+        output = done.stdout
+    answers = tuple(m.strip() for m in re.findall(r"(?:Part ?[12]|PART-[12])\s*:\s*(.+)", output))
+    return statistics.median(times), answers
+
+
+def chart(results: dict, days: list) -> str:
+    width, left, top, plot_h = 960, 70, 90, 320
+    plot_w = width - left - 20
+    peak = max(results[l][d] for l in LANGS for d in days)
+    low, high = 0, math.ceil(math.log10(peak))
+    y = lambda ms: top + plot_h - (math.log10(max(ms, 1)) - low) / (high - low) * plot_h
+    mono = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 460" width="{width}" height="460" font-family="{mono}">',
+           f'<rect width="{width}" height="460" rx="16" fill="#0b1026"/>',
+           '<text x="24" y="34" font-size="20" font-weight="700" fill="#fff">Advent of Code 2015: ishlash vaqti (ms, logarifmik shkala)</text>']
+    for i, lang in enumerate(LANGS):
+        out.append(f'<rect x="{24 + i * 110}" y="50" width="14" height="14" rx="3" fill="{COLORS[lang]}"/>'
+                   f'<text x="{44 + i * 110}" y="62" font-size="13" fill="#cbd5e1">{lang}</text>')
+    for power in range(low, high + 1):
+        gy = y(10 ** power)
+        out.append(f'<line x1="{left}" x2="{width - 20}" y1="{gy:.1f}" y2="{gy:.1f}" stroke="#ffffff22"/>'
+                   f'<text x="{left - 8}" y="{gy + 4:.1f}" text-anchor="end" font-size="12" fill="#94a3b8">{10 ** power:,}</text>')
+    group = plot_w / len(days)
+    bar = group * .8 / len(LANGS)
+    for i, day in enumerate(days):
+        x0 = left + i * group + group * .1
+        for j, lang in enumerate(LANGS):
+            ms = results[lang][day]
+            out.append(f'<rect x="{x0 + j * bar:.1f}" y="{y(ms):.1f}" width="{bar - 1:.1f}" height="{top + plot_h - y(ms):.1f}" '
+                       f'fill="{COLORS[lang]}"><title>{day}-kun {lang}: {ms:.0f} ms</title></rect>')
+        out.append(f'<text x="{x0 + group * .4:.1f}" y="{top + plot_h + 18}" text-anchor="middle" font-size="12" fill="#cbd5e1">{day}</text>')
+    out.append(f'<text x="{width / 2}" y="448" text-anchor="middle" font-size="12" fill="#94a3b8">kun</text></svg>')
+    return "\n".join(out)
+
+
+def main() -> None:
+    days = sorted(int(p.stem[3:]) for p in (YEAR / "python").glob("day*.py"))
+    missing = [d for d in days if not (YEAR / "java" / "src" / "inputs" / f"input{d}.txt").exists()]
+    if missing:
+        sys.exit(f"input yo'q: {missing}")
+    results = {lang: {} for lang in LANGS}
+    mismatches = []
+    with tempfile.TemporaryDirectory() as tmp:
+        runners = build(Path(tmp))
+        for day in days:
+            answers = {}
+            for lang in LANGS:
+                results[lang][day], answers[lang] = measure(runners[lang], day)
+                print(f"day {day:2} {lang:6} {results[lang][day]:9.1f} ms  {answers[lang]}", flush=True)
+            if len(set(answers.values())) != 1 or len(answers["Rust"]) != 2:
+                mismatches.append((day, answers))
+    (ROOT / "assets" / "benchmark.svg").write_text(chart(results, days))
+    totals = {lang: sum(results[lang].values()) for lang in LANGS}
+    fastest = min(totals.values())
+    md = ["# ⏱ Tezlik solishtiruvi (2015)", "", "[🏠 Bosh sahifa](README.md)", "",
+          '<img src="assets/benchmark.svg" alt="2015-yil kunlari bo\'yicha tillar tezligi" width="100%">', "",
+          "## Jami", "", "| Til | Jami vaqt | Eng tez tilga nisbatan |", "|---|--:|--:|"]
+    md += [f"| {l} | {totals[l]:,.0f} ms | {totals[l] / fastest:.1f}× |" for l in sorted(LANGS, key=totals.get)]
+    md += ["", "## Kunlar bo'yicha (ms)", "", "| Kun | " + " | ".join(LANGS) + " |", "|:-:|" + "--:|" * len(LANGS)]
+    for day in days:
+        best = min(results[l][day] for l in LANGS)
+        cells = [f"**{results[l][day]:,.0f}**" if results[l][day] == best else f"{results[l][day]:,.0f}" for l in LANGS]
+        md.append(f"| [{day}](2015) | " + " | ".join(cells) + " |")
+    md += ["", "## Qanday o'lchandi", "",
+           f"- Butun jarayon vaqti, ya'ni ishga tushish (masalan, JVM) ham kiradi. {RUNS} marta o'lchab, mediana olingan.",
+           "- Rust `--release`, Go `go build`, Java JDK 21, Python (CPython) interpretator.",
+           f"- Kompyuter: {platform.system()} {platform.machine()}.",
+           "- Yechimlar bir xil optimallashtirilmagan: bu tillarning o'zidan ko'ra shu repo'dagi kodlarni solishtiradi.",
+           "- Java'ning 4-kundagi katta vaqti asosan MD5 baytlarini har safar `String.format` bilan satrga aylantirishdan.",
+           "- Qayta o'lchash: `python3 scripts/bench.py`.", ""]
+    (ROOT / "BENCHMARKS.md").write_text("\n".join(md))
+    print("jami:", {l: round(v) for l, v in totals.items()})
+    print("javoblar mos emas:" if mismatches else "barcha tillarda javoblar mos", mismatches or "")
+
+
+if __name__ == "__main__":
+    main()

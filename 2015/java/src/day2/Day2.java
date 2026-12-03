@@ -35,7 +35,7 @@ public class Day2{
               sumSquare+=totalSquare;
 
            }
-           System.out.println("Task1 answer:"+sumSquare);
+           System.out.println("Part 1: "+sumSquare);
        } catch (Exception e) {
            throw new RuntimeException(e);
        }
@@ -55,7 +55,7 @@ public class Day2{
                 sumSquare+=totalSquare;
 
             }
-            System.out.println("Task2 answer:"+sumSquare);
+            System.out.println("Part 2: "+sumSquare);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

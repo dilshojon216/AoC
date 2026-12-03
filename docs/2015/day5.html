@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 5 · Doesn't He Have Intern-Elves For This?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sarlavha → boshqaruv → tekshirilayotgan satr + qoidalar → hisob daftari → kod/xotira → javoblar → xulosa */
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --bad: #b3261e;
+  --bad-soft: #f6d9d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --bad: #f2837a; --bad-soft: #3d1f1d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --bad: #f2837a; --bad-soft: #3d1f1d; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px; margin: 0;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 62ch; color: var(--muted); }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 6.5ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+.progress.p2 i { background: var(--cold); }
+
+/* tekshirilayotgan satr */
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stage-head b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; max-width: 720px; }
+.tile {
+  font: 600 clamp(15px, 3.6vw, 26px) var(--mono); text-align: center; padding: 8px 0 4px; border-radius: 4px;
+  background: var(--bg); border: 1px solid var(--line); position: relative; transition: background .15s, color .15s;
+}
+.tile small { display: block; font: 400 10px var(--mono); color: var(--muted); }
+.tile.hl { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+.tile.hl2 { background: var(--cold-soft); border-color: var(--cold); color: var(--cold); }
+.tile.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.tile.empty { visibility: hidden; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.rule { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: grid; gap: 2px; background: var(--bg); }
+.rule b { font-size: 14px; }
+.rule span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.rule.now { border-color: var(--c, var(--amber)); box-shadow: inset 3px 0 0 var(--c, var(--amber)); }
+.rule.ok span:last-child { color: var(--cold); font-weight: 600; }
+.rule.fail span:last-child { color: var(--bad); font-weight: 600; }
+.verdict { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .02em; line-height: 1; }
+.verdict.nice { color: var(--cold); }
+.verdict.naughty { color: var(--bad); }
+.verdict.wait { color: var(--muted); }
+
+/* hisob daftari */
+.ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.book { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.book h2 { margin: 0; font: 600 15px var(--body); }
+.tally { display: grid; grid-template-columns: 9ch minmax(0, 1fr) 6ch; gap: 10px; align-items: center; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tally .track { height: 12px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.tally .track i { display: block; height: 100%; width: 0; transition: width .2s; }
+.tally.nice .track i { background: var(--cold); }
+.tally.naughty .track i { background: var(--bad); }
+.tally span:last-child { text-align: right; }
+.recent { font-family: var(--mono); font-size: 13px; display: grid; gap: 2px; }
+.recent div { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); }
+.recent div b { font-weight: 600; }
+.recent div.nice b { color: var(--cold); }
+.recent div.naughty b { color: var(--bad); }
+.recent div:first-child { color: var(--ink); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 13px/1.65 var(--mono); overflow-x: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; }
+.caption code, footer code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 13ch; }
+.var > span + span { font-variant-numeric: tabular-nums; }
+.var .t { color: var(--cold); font-weight: 600; }
+.var .f { color: var(--bad); font-weight: 600; }
+.var .n { color: var(--muted); }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.big { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
+.product { font-family: var(--mono); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+
+@media (max-width: 560px) {
+  .tiles { gap: 2px; }
+  .tile { padding: 6px 0 3px; }
+  .tile small { font-size: 8px; }
+  .big { font-size: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .tile, .tally .track i, pre.code div { transition: none; } }
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 5</div>
+    <h1>Doesn't He Have <span>Intern-Elves</span> For This?</h1>
+    <p class="lede">Santa'ning ro'yxatida 1000 ta tasodifiy satr bor. Har birini bir nechta qoida bo'yicha tekshirib, «yaxshi» (nice) yoki «yomon» (naughty) deb ajratish kerak. 1-qismda qoidalar: kamida 3 ta unli, yonma-yon ikki bir xil harf va <code>ab</code>, <code>cd</code>, <code>pq</code>, <code>xy</code> bo'lmasligi. 2-qismda qoidalar boshqa: bir juft harf satrda ikki marta (ustma-ust tushmasdan) uchrashi va <code>x?x</code> ko'rinishidagi uchlik bo'lishi kerak. Javob: nechta satr yaxshi.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Misol (9 ta)</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="50"> <output id="speed-out">40/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Tekshirilayotgan satr">
+    <div class="stage-head">
+      <span><b id="part-label">1-qism</b> · satr <b id="line-no">0</b> / <b id="line-total">0</b></span>
+      <span>qadam <b id="step-no">0</b> / <b id="step-total">0</b></span>
+    </div>
+    <div class="progress" id="prog"><i id="bar"></i></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="rules" id="rules"></div>
+    <div class="verdict wait" id="verdict">—</div>
+  </section>
+
+  <section class="ledger" aria-label="Hisob daftari">
+    <div class="book part1">
+      <h2>1-qism: hisob</h2>
+      <div class="tally nice"><span>yaxshi</span><div class="track"><i id="t1n"></i></div><span id="c1n">0</span></div>
+      <div class="tally naughty"><span>yomon</span><div class="track"><i id="t1b"></i></div><span id="c1b">0</span></div>
+      <div class="recent" id="r1"></div>
+    </div>
+    <div class="book part2">
+      <h2>2-qism: hisob</h2>
+      <div class="tally nice"><span>yaxshi</span><div class="track"><i id="t2n"></i></div><span id="c2n">0</span></div>
+      <div class="tally naughty"><span>yomon</span><div class="track"><i id="t2b"></i></div><span id="c2b">0</span></div>
+      <div class="recent" id="r2"></div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">1-qism</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>unli · juft harf · taqiq</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big" id="p1-big">0</div>
+      <div class="product" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>juftlik ×2 · x?x</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big" id="p2-big">0</div>
+      <div class="product" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>Har bir qoida alohida funksiya.</b> «Yaxshi satr» shartini kichik predikatlarga bo'lish (unli, juft harf, taqiq) kodni o'qishni ham, sinashni ham osonlashtiradi. Yakuniy hisob esa oddiy <code>filter(...).count()</code>.</li>
+      <li><b>Backreference faqat ba'zi tillarda bor.</b> Java va Python'da 2-qism ikki qatorlik regex: <code>([a-z]{2}).*\1</code> va <code>([a-z]).\1</code>. Go'ning <code>regexp</code> paketi (RE2) va Rust'ning std kutubxonasi buni qo'llamaydi, shuning uchun port qilganda qoidalarni qo'lda, indekslar bilan yozdik.</li>
+      <li><b>«Ustma-ust emas» sharti.</b> <code>aaa</code> satrida <code>aa</code> ikki marta bor, lekin ular bitta <code>a</code> ni bo'lishadi. Shuning uchun ikkinchi juftlikni <code>i+2</code> pozitsiyadan qidiramiz. Regex'dagi <code>.*</code> ham xuddi shu ishni qiladi: birinchi juftlik iste'mol qilingandan keyin qidiradi.</li>
+      <li><b>Murakkablik.</b> 1-qism har satr uchun O(L). 2-qismdagi oddiy usul O(L²), lekin L = 16 bo'lgani uchun buning ahamiyati yo'q. Katta satrlar uchun juftlik birinchi uchragan joyini <code>HashMap</code> da saqlab, O(L) qilish mumkin.</li>
+      <li><b>Java'dagi ortiqcha ish.</b> Asl yechim har chaqiriqda <code>Pattern.compile</code> qiladi va 26 ta <code>"aa".."zz"</code> satrini <code>contains</code> bilan tekshiradi. Natija to'g'ri, lekin regex'ni bir marta kompilyatsiya qilish va qo'shni harflarni bitta sikl bilan solishtirish tezroq. Port qilingan versiyalarda shunday qildik.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Har bir satr uchun barcha qoidalar ko'rsatiladi (Python versiyasi kabi). Java'dagi <code>&amp;&amp;</code> esa birinchi bajarilmagan qoidada to'xtaydi, lekin javob bir xil chiqadi.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+
+<script>
+const EXAMPLE = ["ugknbfddgicrmopn", "aaa", "jchzalrnumimnmhp", "haegwjzuvuyypxyu", "dvszwmarrgswjxmb", "qjhvhtzxzqqjkmpb", "xxyxx", "uurcxstgmygtbstg", "ieodomkazucvgmuy"];
+const INPUT = ["jehpmbanylizjfak","avgahphhhjgucxdk","wnvesqshlnfryxcv","dilxhetsuchmihqs","ovtazqigblripnar","zktmkifmzbcnhmhd","fjcefiwokpamneeq","jaaelhqnhzqhugsv","nleacexgiabgontb","gdjngdmqatjcnzzf","gvnrvphlbcietikd","hypjyfggnfjzcrje","jrhdnavbddmnbfhl","gzjipdkbaxkmmbtd","gywviiedcccskgbf","zjfiscdmgecckepe","icvccjltecxmtrwc","nflhykzrrrakeana","lsjcisfchckuvxdp","plktuuamufyewrfw","ocjsfegxhmumfxim","uecmvwhnzmfepbtn","kigrdoakhgeiesvz","ipdjgzmbxivublzn","vykbwlrkvpkmietx","qhqxjftqfamnkswc","xkjaxeyzfnainrei","fqedsccocwlgwtgg","fclvorbexrlxgmht","wewnamnmgkfoxjof","mllyhlljbgpcaakh","qtkijfdhoydnosgw","ksdamnksgfeaerji","buaiiaygdheigoki","uhazfnwubrrlncit","yebanbknplfcbvgo","liecbbixeznjgigk","zsdkqxwrnxdmkgec","ernkixqadfkshplm","jciszlxlljtrfcvj","bmxbiidekqcmkial","whjholgxnnarqctz","sbodwuinqkurqrnu","jjisieaxsfmvabgo","zupmzheecljnqxwn","ygpwccclbeygxnbt","iilklvvdvfzbkcdo","vpdpctginrpzgkdm","vwbujdiwgcgrtiqg","iwiglpfjlwrakwkf","pkclhkwjkdgsjkmn","tbhvktqafeekbcle","hqfbgxwbkakfxjmk","tqsrjkraqcdiarqp","gdlklrqsjoebegzl","fnodejvtinexdatn","lmobykwmnjiyrzuz","wmhifmlnlvyjnlyo","htefdfupydagughd","khoppyxgmdpeanmk","cyvzeiehzwzimigk","fhmrcsigmigqtrdy","dugikbhaoxfewyuq","rlwzhleimtlkeims","achbrgnheowbcmbl","mvjercnegxlfeepj","igoesjyibnfkbuhg","qdgvesxlmmmptekk","rhinideihhgrhbxn","ocqnmldvyfhnfnpj","cmgsjipiajxzjrcz","nqjdjaflblcunoqa","fgjjgqlillmhyrsc","lecexidepljnckje","hzbfxilwundbeqlo","mfkxhahcramiaghh","qkudfkjnpaakstwk","cnlztvqtxytfvjyt","ijjmoholkugbdzex","eaksdcducjthkwmx","ujmqzdhbhhlmjlxl","lvofefrzptjjvnny","kdhxxnzajqfebabx","aaakzjihesqhdbio","fnafumdczaxbeajb","cgkbdldmhwqhbifl","ytvchkjdbijynlkp","aefsnwehucbifkej","gionkcfraglllulu","cbtzankmfdwabdqe","deqrroqflgedcahf","mchwbugkjvafrapl","hivsjkckccuaffip","afjbnglxpjifedlx","wgewaubcippkzjpa","rrojlnlolvjhgcbs","zjpjjhfgofefctji","norftjzeeadmuxjo","ogbdiemhqbgomlni","mimchkkdbonkdgnx","qffjdhelghfkmgwj","wumyfhhhiikvuxks","kwrcinhmtfaltvgh","mmyauthbkgjgmcei","fenrwidcfbseetwk","efdlsbcisdwelgao","ldzljegmnnkhswpi","guynlgbdakoodcag","nnllysbollbdkdef","cauhmnhtdiwurhmx","objwdfdlsanbpbnj","ukatoeyobqlojsfv","ywvtphacdizjbebp","sreagtmjkxwjdktu","wojqsbcjmbqycenb","lsiesbiatpncmbyn","lemdfnkdewmhxajy","jmlmboaduetgkdhd","hwttmnkeeetuditi","yfirvavdoyemgmhx","mmziggckhebybnjl","cplykqfhkgjkjapv","cnbmcnzcmgagzlyl","jzocbborafndaeij","iibnkbbojddakjva","xinfacafcrgaiimq","ricsegabefbxpzmb","irrsdemqjgqrddfk","jcnlnfjzdmbfpqls","nilzhtctzcgpmduh","qfbsykjgjohxaiea","cuvdxcluzpvjskae","efpwkhhfwaqgcbbf","htfnhvonjmmnosbx","ngnqxtexjwmmhrzw","hacwfyiandcgcbru","zabpufofmmcnolnx","nicfmkzscuihhtuf","enempwiahdosnkkj","bnxfaaelmrivrdmh","lkkawueyatkakzwb","vvugxnamtyfxcqtu","mpjzivmrnfhsvics","mmxmxfiiebzhhmab","nljdeednztcsftqv","fczajhabijtodhuy","ixfogedifehallev","noeiwkdnhlayeycz","dbmbovcewliyaeyr","fnlehgllbgsvkziy","itmhpywbqcymontb","esnvpgfvgjynjeqp","gqgbqjjfiemopfbj","fijgjwefjqwiaaoc","itnjfamvdjbfspgq","czmficnmeeeciwje","hnrckrjjlkejgcvu","qxdvkiyzayugdjrk","vgtmktwlisiumiad","fkcujgikmmnlnlyt","ezpelgbcgjeavpny","tplmdlllnmnbtbnp","fejlkogpfikmbraj","avebfnybmjgrfchb","edteimlfikpzsrcs","mxlhrksafokolegp","jgjenchqkpbgwejg","akhdilfipratnhau","ngknhfeemcdlpgih","gdikwpshemajcuhc","xnbevlxgznlejlah","jfxhkgaljkbzqcun","clzbdwydssammwfj","ircewkcjdmjialbw","wjenzlpeelhmbomh","lzthtfgblbhfrzcs","fjfkthgbuklkqtcg","qpwhaeveeqbnjkes","cuohnczqxcnkqgcx","rfldfdqurfaibecc","ifxbntinolkjxjpv","julgdkdcfeowsqlm","lbxolnkvmodaipyj","wydogbfvnqmifjmr","ojpaovsnlmgopvni","cfvjhkcehanhbctm","emaeljvwrkvbinau","jebjueiekcbckzfa","ausgomqdnsmcgsnp","kahiudoqzaezbljk","djffdzrcsqmqqzne","cfudlhbqmtxrqvpp","kgbthcovfhesskmu","ctvbnknnibnkilnf","cdoqabgwdnfqfzjj","hafjaedzspbekcfj","oajufdegreedqmhu","apawpfhgxucwglhd","fldknovxuobkeydg","dnudzgjyhkjjmwax","lypydjbddemscnol","wxlngikpbknorhig","ggdfnixbhifncqcb","qpxgljoknatekaid","xcxqbpclemkjriac","jwpelgbuwvxlnplt","nmliwnpbqleewefk","slmujhapcpmbiqfd","mbeuzqhndmuijgdj","mhnovikbgsjiedor","lhboaucehehyvjjz","vopncffkrwkdmpoo","ctxulzglndxgavdb","kkrlvcujyotthpdi","evblbfbgtgsdmadp","metjeejlahopnahm","tmkmygeoyldxclon","qprnnkbflldcxciw","faurojapdccfuzxh","vnthmthemficekab","jidcecgckhqwsiqd","hhkkeuiafffaahlp","xukccwcegmlsdbbj","lbthjjcnhmnggjet","xpdkovgkkkgbmkkd","pkblepymiedhkmng","yicaelymevmqmhmk","riwxaxmciglmhjdm","vkwyhektbdekbgir","lvnfcneucqmcoewa","lhwzoycymdehflwl","frlrnqoaixzgsdcm","qjpglhiscbhcaekc","ceppaiujnrtbirnm","bfmzjjgpgzkuehsa","csnbqrqcplidrhvo","cmiozwytcdhjlrbm","nkliiiausvllaseg","ceygggsgmcagaeml","jfihcfiojbhghwxi","hznhvzbdedcnmoma","gwgxwqpugvqknvhb","bvxhigmnahcvxvto","vlkhmkjmdudeqyig","ecggqcugcdyszhrc","fjemngbgifpxncan","ckgqecqmjtildmlm","kchffloltxgegcer","kohpamewgvzwdplj","nifapnubaoyhfdja","dvpzdoezskeeqqmf","dgicwqlmnhfhfnme","jfnulawpteaznsil","klbghlixbiqepfkq","gjqjihucxukwjvaa","bznnabadltnqdkuh","gctmfjgmbgnfeghk","flceunajkbcfmhge","zfafuaevqajyrnip","outjdhddkyunhuhs","exyglazuydjiplcw","jeufcwcyjablbqvc","oveofcmamjhhfvtl","rfjejjrssoyooesc","jjwhuwvdjhgsgebi","feddknioggsytycb","khfozlgoggkoiect","ctsrbdqflkwsimhn","hsjfzzhescixscdd","mblgpxufbmmolheh","gnwgunmahnmfgmcb","wheksbqjhcuymuiz","geffdbbepspgrhqi","gmijrnrvcfjlfpyf","iwelkkrekalnhxgp","bizvukifqxchlflf","rvjjqgdnjhdcefti","wzfekbmcmdjawaog","melmmtfgxciombje","mllqjgbcezqdfnvg","hlzrehifrlgrtmra","pddwzprmdumfiwam","vaiismrhgmbbllhp","bgfjxnxnsvsdwnnp","bioobgygvsvtrzjd","mtcgmdfnsdygfnek","gfpewlgfqdnfsiaw","qmmcketfgpmwienx","guetidgyruczvmby","iwkjalcfdtituany","bhhdnatjakopxfbw","ksaegrxfinfosxdj","mlmclkbmbcfwksnu","ffskaaghafjxxfsg","jdddbmrbijxeocrm","dcnclslpwwqjodzg","axmofejbikcfmzke","hkymxcjbjasiczao","xufhswudxauyeblk","owailmzidmfnnhul","mgjaelzzefaiouzw","lanenlmdwfkdduax","evhtnjlafgtkmfji","ldlejtsbbnklhqmr","fikehjnqtujohnje","qkbfljedeprfacoq","gjeekojhlimjefba","vpclogiabdxqmjad","edzkedszsvjlsflu","trkhfslynpnkbmgl","sblmzmkgsvlcffol","gpaxnkfcxtadimix","hbdagpkkgglcvqra","eldgltoxdrkmciva","dsmlccpdaamfcmqm","smjlcurllwkbvgje","ilriywngimstajqe","mbdvauhhthbfebiu","dwdaumtlekwufybl","hdgqtenmgiljclmj","inahjzwiilvoaadi","ishwwhklgbglclcc","ylcjgfrmmveisnjf","kqxyyfszpkunanen","mkcesonixkjalhly","ldmcxozckddihhbn","avjtheyykmclvgdy","fdetysfksjncbcgf","ogclfcikivlpbuta","mamfhldgydgrljdf","zopichsledhzfcao","kezjhbehndlvqjad","wmuxdxgoyctungat","eliaicfyfplwpkqc","bmbzdvclhfrhnidt","iomdkwbnnbmqknia","xfjnitgpuvawqrcr","ehexrdjuabrexglk","fsntdfdavisuvxri","ycnyawnyffnslnfs","khiuqspmljhgadbn","bpxhjxpnemgibwjm","feffybghcfxgtwmo","vkyaccndmvxjfgqj","bcgkemkngdemfhox","hupbmtspwjihkuhe","ixajpexzimbrblyg","jtiztgphgolblngl","hafbqgmqjennljgf","elsakudmpceajrgf","ljjjdedinkzpdcix","apaiadatdexdxebo","afnplkuclbjkrsjy","leggmckbqcfzucnh","aylxjehkmyregveb","dpgglqhmcnmtgidc","fdnnyugblgmyiwfl","lvsqbyfdtfyxpfla","njzwuvgfxghncgdb","ayhapkdayuwcokbj","hcsgjupvdufitgjm","cfrhmevklbjcmbjc","mhhkhiyzswevzake","airlfrffyfgfpxca","kgwwbbebkzlhecix","lbngojhmvptkxmbn","zmegcabagtzawgke","wzkkgaogbkatedms","wlldciwkilhhkunt","gsjwkkrnglxgfone","icrekpvehgstrbow","ucpaundnnlonhigb","nhgswlifehzmdnyf","bcfhxsmfyykbrzlg","xlgnoougmcmmbylp","ggmbawhicmteihjq","kreohkikigjablis","vujmvicmfkbkkchk","dejmyoaoqxglncsr","talfbwcubllfdhhm","beidvinfltgxfyli","jxgmflrelfwbdiby","cpdggleijjxvdoia","iwdazmrevgrntifa","gcwkbwvdfadghaob","hoylkvnnlpafbomf","vhwejikxwriqhhjs","sijcpnrsicplcqdw","frqfkjdbugnvfcgp","ibdjficazguuztos","dkhvikeevccmdfjt","edmhblcjldjdhihp","gacdkgebswipejfa","zdirfjcbjfiebcnn","hudxjthsgvxykgqk","jegfhcbeeymdcjht","iaocegaeacgpifxe","mayinadhfhtjkmbk","eitmbxtefhogclfb","aegjqfzzmwgaipcy","ebckxhligglmdpmz","xuhbxjgixaeyjizm","zhabydihgkfilbxd","sgpfudmqmmsucfub","gucbkchnnjfhdiab","jheilfbacaftzxri","rhenaywolmcbgwbx","ithdqgkmoflyimdt","wlefqsdokiivkfaa","tyjlcsbscndbfnim","zlvlwmfufjgzpodt","gekcdkwappfkhmca","kojkkczucmpkjbza","rgmdrokbnunbradh","jnlonmjjckbuqymy","bqdsinbnkckhhgis","oecobolflbnnkvqi","glhcqlemhygbiffy","mgwwjiogdmmidmyk","ldqrlwkjmiutmizi","ihbmgoyjivmnoarf","fdphvcwfsvdcacdk","zhjmepopxmcilepa","dfdbujqmvcnnhmtl","tbbnzcamayshqdoo","amgwnksvlegfnjgf","cnsihcevikwhymel","mszrdfgeznlhjgkg","csdhebmgwdsjbkhb","iaqfjpdjqglymndn","gnakkfhwbajntffk","kbquugmuqkmdehou","xuxpfkvdalljusbz","lxifjhkblalqkmzm","ggovndolvbgbokjo","inxwjcfchdtvfxgg","bnnvhmiakmkejxts","chvjnnjcdvlakbxf","alcnnhfzhexlpfzr","nemrantajtmhpxhi","khjbgqlfjgxjchip","rrlciezkiedlhzwd","ktielmhqnkkzjllb","vkgfsidnmdnfhdaa","bbzibvahigsmpkcj","tbdhnvknmdulkgfg","abbrnnvbuklnbbxe","npkubsmllycfdyna","jnynmwwdahlrjwfh","ajiaxifrjstnqiig","yaqbcqjlaagiebjg","enpaazakidmcxfeq","yytijoamignpbzdh","bsnulvfnmyapcsjl","zgzmxlfbiwlkkiba","etibkjatnmgffdha","rdvqhiolfoboatml","efhmbgkfndlyfubd","vvnlfkbcbevhujak","ebszloycungljfkx","npjgmicdkcvciiqe","dkiukzjcsvmibuea","kauwfbeeflaczjav","fbafyquemhvghibn","tvfsiddllafjhmyg","gzfudluwpyfjhxns","wsmedmfecaaigify","mmednxzreckkfcns","ayrmygfzraetzuyw","lhbgaikdibuefvti","fsevioccnkjeuvaz","iflxibnwakjarlyc","axucbcejskflpqer","lzgbfvfldftdcrge","bgngeqhxnksekoim","eafbukayhmlcfaej","jgpmrgllojlvebkk","ivebfiuwlhkqtbnj","bjdenpbnlniqfpjz","cghbadnfmfhakuev","ehxzzdnuwlmocbxf","mfeffzlcgxyxexlw","ebezjtdyhadttbaj","gntczanckbhngbpf","mhcisjeihnidrrmm","dmotwnnaccnhwdkv","htmiylwbrddrnbln","bdeaddlfyaaemdek","bkjbmaimhbdandaa","ikjmbikinircdabk","cgjryhuijqyytnhf","lktewhjjgkztjlal","llgbdneeeedwpahr","qslgjatqfysvwkof","thnsymltgbovshwy","ebajrmcgiojnofhz","audykbemfcifyigv","ligubnvpbtoxzdea","vxrbarbjkpmndajd","dhhemvgiuycaidlf","nbdzxdeygvhjdmiw","ahidnmllkyuqmfgl","clywjvbfgkitihlx","sgnwhveysfibidsf","sbghinbunuoxfhab","raeemgtelfpyfgdn","mnemnphnhcfhukfh","jefchblplxhnhdec","scnuokaypjocfjgw","fhvaplpchfvgykxe","macrwoxjjabceayw","skqcsauqvhdhkkcc","ajbnghatsjytnman","dfnihdktnvggitjn","xsdycevqwbptiuyr","ljpyjpfkrndbmpmb","kmfhblvdznmopehh","gaaetdmsjrctlocx","ugmsuvbelbgqiqhi","wehevjcoktlobikj","iszvjqfaoktgayle","ufnhfifwjuaifcns","ninjvysvuhjerbdh","ajfludlldixbuihj","mdhiinquerfdhkkr","ihakekpcqbznoyej","xmdkdluajicxeejv","ebhaaogpxeqfxbes","nmbobealztagmzrw","qwlkacioqfimitsi","rhxdhdntrsxihltz","clbggwbgmfumlcdg","mieflolciiikyief","hafdiioljgqftynu","gfwaldapjbrmmqrx","bjoamsfsjzljysoq","scyyenirfbyrtwgd","gtwyciwbgikjmmnl","qfgyvuzqckfhbrtd","wjdekazoqhxajplb","jgyleiuccknakagf","llcjjbzbcyhkiyfv","ipfdxdhisydnqbtl","rxdebedijfeeptva","mknkddlvvhldnizb","fdfajkyyahuedadk","ihebdbkgxpembfki","dcnrojcemxcmojww","sstqkkzmjcbgzhmc","ufldkedcgvtimsil","hjikolfwjevadsct","qoeioevcifininen","ckmgoscxdctxzgeu","datjveegmhhafdfl","qlantbvpxnaqkmkm","xigmerfbmlqkrjez","ivkrchbgjlpkqpdh","cqigczmipsfkcfpa","kkvmdxkusqumauki","fakfjaylvdicjwhl","xdnkajeoufzpwdcd","pgslmlrmsfrqeaii","gefhsjutmtadclya","zvejcrcastrmzryc","mkkqeykskxkljxha","rehcmgnndziaiyng","ckhyqtbmrgoethal","pbznlmfaculdmymv","njmeldfomyhecjdp","mfkwtjajzbsvekti","pkoaxbuejdnvddcn","juiiaeyejufjvich","ghemzfcnlijnzokj","zijfnxdwtfgpbomu","pbjxskoldpnprfnl","uwbqgijqyjdpvljk","fqqsgrmhaleibewx","opbpkkihlkjqsphe","lhdvfexrjqfqvaky","jwjqvavdcwqfjywb","ijbbfajbrclukmfk","sxbjbfzqmdkcenfc","crnnfpdhggcuqkki","egxrwojymmomgkvy","fxvqbsxdlclasilk","jmivgfivllehgblv","dfpmrngkhjlndbgf","ykalsetwndqkmndk","ijgqsievmkcwuxmx","mzmtzfjamhvgwaab","cerdffizlcxmslyt","kifyffvefliafbyd","rkkiexmwnlxkavcm","uihhogyiaghokjve","ekcfptemkbuccdtt","yttdfbiddilqfsdy","efmpaemjvbdayxaf","kufeofmkkelcklae","piycehnsycervhds","nvbamfgitegvbrrl","hxwnaajrnsicsbri","wtwglrdzbzvqlafa","nmpdageharocgypt","hfjuencjghdhxttg","cylcjbuhnyxjajkp","wdbgxdcrnklekwal","ndgwetntfkfdlcnj","xeqeoluhwzzfatme","rkaxqcyabbcnikic","lqfpevikljjgktdi","sticjlasnoemhlib","sghweikmhcaqxyij","tkslwqdkjtyiibkc","zittntwamphyllag","izhhwfcdockgedtc","ktfzkczisfdedpgn","dsfhavgthlejxear","tlaymeignmjtmnhq","wxacgmdccccbjdna","dlajpljpagiiehbe","ukenunohaagkhsgx","jrimfizamycqtsfn","vnhlxuwkbuwelcio","tyngfddzgognpusr","ufnhggtggfbnffkk","wcgopsihmmukhjjo","lsfnbylappolnkji","epjgnnwykqccsbor","nuiadbluqjclkbhq","lgmcofvnwhnbgseb","bnspnhgjineeiagc","ledbqwgpnnmfmmmq","thmjhjtucihxzpvf","lafmknbwtdymziur","lhgtkkgciluhimdi","brnredcdahkdhcor","owoekjbcwvqgmjnh","mgdxbgjjikhhoxsl","fedkbfimgpshgqdh","cgafiigbodnkdvsz","ifhchehuhlmdelxn","maqjbhjcbjbbxihx","wsymncqlgbupakby","yfemobpkdyamahfi","mlflgmfoekxnojaj","zfoepgnblcrkfbdb","lrrgqxmbmbbandfx","fdseaeohblkbmnzw","gbihtirgqyigtlab","xfebdkpyyfjalkep","npeajhfiariwhrbf","pgalcaojlhoanide","kufhbkfdnszgphgh","kjtpmzvvizcagjpt","hdkrygkphezjclhh","yxgjepelnmypetlb","ejamiifmjohpedcm","clgcvlqibgicggdr","qhbyrergyrjfqkhg","kmfhnkykcnrjfwwz","afxdxkifpabemhul","mcbvwvqevunlsbns","ixtubfcomhcfdllv","ympegcwmdminsgbn","blaqkdlbjalofsqj","kjixmtrldffunmiz","fhcizcaazbpgkcuf","chldlghleenffmju","fbqommlcwfqvjrtz","wudhlhgcnculytfh","ogghmcmkmhiqikdc","sxadgyjxugfqcqjo","nntrvoqjbylcwuvn","pnxdznfsiniomftt","mwiqedzsxafbbkyf","gtltgqbfkcceusel","ucxdelncdqcgevcu","hlfznztzojpcgqew","jlddfwjhoszfqdjf","ymkemjrfiqgxtfrx","odfkujbteqqqnghp","edmlutfdresqbgbm","gugssyrkgwkdrptf","usbgtdmiddllqjpy","vehmkjeglkhjqcln","flyvolajgiliphna","nbddxtikeokarnpp","zacaiknqgerrshrr","gasvnsxzdyodotgn","vdzcfjpsjjhvkngg","fojlmsfgrhdkhdai","omaidkykqgpcmfxm","eikblmofjopsdaeh","hcfgnfjcmbqnyewy","dxqlkjainnrswljl","ccxfukumvcdigiae","mtgaaycgflkfxeqa","bylkbkweekmlzmna","vbjkhplqtelbcspm","fudrfgaqkdkvdjao","temgadheftitcfii","ujhymgstjjdkcbie","ipnxvgkobriccjvg","khyzgaingzgslklx","bdcdaneullnrgolb","mkfdeudxourotkeo","reaavpyxfeydhqum","rdfioykamlndgini","acqcfvhvfajmaacp","bwbfcbbxhswdxlgl","ftmwikisnwbcmazv","gndmpgewhxckccpe","iyuhzkaldlxkxxla","lkhtfmafgnqamrwa","clhyqshcezmjibum","jeoyemstickgaucl","cniebdqbchqrdybj","mbbhahmgsghvhmdw","hkadmlwrhftoybfn","fnrgkaekcavpchdy","agnkojltpzckfcaa","catnucjlyndhqcmd","whlbllmedhncwqje","bnyjjfumvuzqobhw","mcdzalidwpwwjjxb","vcyilkxgmlqenzzu","kiddlmwieqlggope","lcbnbwiwmrlzhldf","eyrcvgzccybnjoqg","xmdklumpfdbmttuf","aoznhkllkvcpkain","koifmhapwuwjliis","ldapxiokgesengjo","jdyateobfbcbxarc","ccdisfmqvyjclvgh","phjdbjggmifgbnxj","vtftwmyhjhjukjhu","ybyoentgffcgfgoe","hmgumwepsgcaavmd","cqlecegjnvbdkvfb","fnkiexjbabgkjddf","faatgbodyebmhgyt","uhadxxgqhuobnjng","fgpajvpbdldiqlch","thfcalbfdchwtbcp","cuqfcepgxunmnqbi","hjadakjkkkndleok","cgcitlykalwwpxwa","yhlwtmntfuselklk","pfyohkcgkkascpci","kbnjmvfsawlwytdn","wjyezpdbfdlyfdve","tucakvwvircjbenq","cenjdnbydqtymemj","rlzdnciuddobrrmb","bvhobbwujamjhjng","llnpnasfnluehrdb","thpxachaoufeegsw","rucgfhvjjnkzpwtn","oydnmgnzsgzncquj","fgpnxpnxayeywhkh","xacstlupfbpfvfod","iyffogqnmcikahwi","ujrcjslhsdhmsoki","yeqlaumntjpaegxi","umfeajzliaibqdtq","dockrdeqssqgabiy","gpjlbndhbgxkwagd","elvvpxaachxtkgdu","lvsdpclkfkbohmbl","goydkbcpjgnjmrwa","cwypsbhcccqipuss","higrglbehahhgtca","ewedukicinaphkeq","gxgijklgikqgcgeg","psfkfyldozlbjfbn","txlmiigjvubmkfzo","ckzblmfvvgaalufl","wqdqiokzlfathirg","cegdkpdmkjminzqx","zdqginnddjypdine","katpymgwhdrascew","ibdpawnypzunclmy","aykaoasmldruocsl","xvjtqxikaczgjcue","lwmmasygkgnmjxdg","evvhdlhaqnkabnbj","cnchaedcjephgglq","ghmbavegzeyhojji","ikqvkazodngmteep","ajbtkhgjalkljsbm","igefgcabctiljqig","pigxcpikrwtybmmm","kecwphnicfffsnqi","rflelehgbhkjlaix","kkepujssfdidhnup","zijlceufbmdlnvtp","sswagztaqtddiaii","iqcrffggewklqrwh","afeumncqkmgdrdzm","vpbjdcnhtgdwogjg","yegatntragfrzole","arxhlngrzqnnlras","fjekcjvqhwygrnjd","dnjnkuadgtcwlhug","nhavcakdimyrgpni","fgdhhidlqjlkiwlr","iyrvchrnsbkdkwfg","felxesomgibarxjb","tqmzujtmevgjtklt","hxfeabfujbapnndz","lfvgfcnmzxmrimon","kauthhccjbzqgffm","cjzbseobmkahfezd","ayfpsccixnjhtglf","cvkgacjbyasafcnr","hlwrfbgmhtnttbhf","ldhxenhnjxbfbdrh","lfnmazibjimeikrd","tebuqcbomkadaoco","qekbrnbhpaazftdk","kkabfnbkrzgikako","tsjicmblackjqrdi","mjliabpjrnvypkmw","cicicuniuedfdeag","rbbgfshgoakwhfto","zoigdkmncdqxiulb","zklavpchlruhvnoa","mphugiloffujedaj","hltbholibjglsyyw","nbiezxbcmmklmkcv","blhrepdwkortgfca","motwshthoiecwvfs","stgaugzrfafctgwo","ccwfnaznypbbdzqm","iqauayfxdjthjzla","kteyyyneqgmmcbiy","zgydtsplqwxwhucv","gwfiajmweumnltjg","jxuzzfgsynsbjfbg","ejzbehlybdenyvsa","gnolnvhisiramwsy","ffictorwigjghfhu","jwbkisagngcgcjhw","cmkqcjkkaddlfidi","nyzmorvqeqpxkhee","fjgydcczdhjfemnt","evengywroslbhxpk","fsixmqeaigggexmb","zkdimgmrctlrhslj","enbaiuygueykbpnp","ollrfgyfcgnwtljl","bibdolylfzrahkun","udnseznmjfbhmrkh","aimbjjsdgqnudach","iigmjfpgagekysqh","mkohuorjfjewoipe","rfhcswuiylfexmjr","axvmhcbwbmahtgpd","lkkcfxcibgctzzfi","civeeriejoksjsnn","fmrdoctdfelgwxoa","tqtfrockwxnzglil","eqcecijlwwqxqcdl","kmbzvwwcggeohenk","bozjvvtwjezkkavo","elxaehyskfxajgkg","ijrcnltgbhqjgmyn","irhbulleavnmmkmn","ceqijanlurkhaiff","ltnvggzfaeunhupn","emhumngidkdladks","madbfipstkuhjrgx","bkekhhzfqimjgagk","fcfzgjlhndbheicz","dkbymkcggthlbhmd","xuigbadblcaabbdc","jnqicjfzkthtwaat","lhihdjkexbfhclka","iiljumtuygcdmshj","pgieanatgnbdgkdm","ezjhailxabojzarl","rvwhdjpwpyrfnidx","dwgetdlhxmpwanqu","mzdphugpbbjgwplc","mipzxohrgpqiffjj","govlgmpegiwatdrk","asdfhozwhcxbzlxd","hycameeyluhaoyva","dybkgauadcwlixjh","kmtuefqlndbejttg","nkcfbxbxdbncuvhh","ndhbwylteczcjbge","kfblfoxjzzpdifou","rafcbblioylwcvfc","xgmlzturphovdpdn","ktbxmqfznbjahksj","afkeoxxtngrjauhk","ffphljfjnuycljch","qtykoagjkaoqzlmi","nasdsdtmfcujdbij","ujjhawjvduhkkwbl","pknuggfumehcaajt","iijmthgdfennrsxd","blmijuujdevljbxl","kccfetoniolcujox","iqihfvxqsyygandg","pykalmxdmmdnelyg","ggpjlfzdghxxfoek","emcfmmovsyrkbdor","migilrdccynvntnd","kzpaaeeqlwcngzmz","vcmenviufhnbkdue","ctmlkmtjjaqrxtzx","hxerjpgmkcbqgklh","hqoehfjhfsfnhoes","lhancfxmngxmizek","jdvgishlanymuipf","wdmbcygosuohbnxy","kwukhmtfafjkjewb","esifkhniqdokdbhg","cgfldjfnbotgpdxd","olitdpmllaaglnpa","eilgbjdjebljakla","jogtbdnzetcgatgn","tbckcmffkdgxnbga","nqhglsnqfcmzmapf","qneeakccanllbybz","jbdmkiphcrmthdmf","jdstfufskohgbvvx","cgjdhjekeccehjkx","rhiwaaomjfncnjls","ydjakmbfbrunynch","zzhccndlevlribrh","tqiwetgqaaeotiqi","mmjqkqrnzdubmbuj","vumahloutdmklidj","vmjongemrikfnlik","zfmfhqmhdcefrcmq","wqehbzfapjcadugz","avqembbjhxetoebc","jvfmwcyecbncpseq","sejcufgaxmtiedgj","tgxfycnhedgfkgha","yfbcdvulfenjezze","vnhlckkmtcdezafh","lwtmjefnodgitfmn","wxzthkblfdzqcijm","thwdtwwklirapzbu","mcibafnbluliwtmi","jffnobdvmokhqonl","ftikkbdlkudyexmr","qnlslnjsvgeshlvo","rijcgpwsgmcasrtf","lkmrsdgbuqxdmtrg","zjiguhnfehpbyteo","euzzyaytgrnrqhmq","ofzbdehwjmxazcdb","mklixbeafulmewxc","uebosmzzibhdvaup","efqlmgtgkbjgvvtf","xodnkknldbqfclnk","jbofeemynfahikqp","rekcmcxhhaddrxbu","letabkakxfbwtecg","bcicvibrirrejegc","nbjfedikgborimcs","fqckhqipmliekilj","dbibkipyednjeeme","azhhhdkfvmgimmhs","hucyccwnqrfnexhy","faydqdhhvfmykuar","cwdpdndnbkalfmyl","usjmenbmlybcdvrd","cffhyqvpkmwaludj","eoikmkgrkdbqggcg","lezeeigjghabagbq","zjjxeujaikhbabow","djpajhkdfjtmqgjs","kahgfweykhllpffc","nvmbjsilxeguoteq","wtfqlijchfhsmlhz","udcubxhuuztabtgo","bfshmbvukidqedzv","umujqbhlcjfiyrpw","umwjdjuzekqcldmg","hipydkqacroplkgm","gqbzifjqkaznbwgo","fnicrijlhbffrjsk","lstxgxcotddntepk","jmauoiqtvjourwoy","jncywlbghmcdkmac","eeagbdfrveqiihdj","arcztrbmdfmreaxc","xwbczlempdcccmsd","dvsckonuwhpafejm","fgdcnnqdoyltmelh","lolzdmfgsjyngagj","mrggrejalqbyltlm","qacjmmblnbwkbckf"];
+const DATASETS = {
+  example: { data: EXAMPLE, speed: 3 },
+  input: { data: INPUT, speed: 40 },
+};
+
+// [qator matni, shu qatorga tegishli qadam kalitlari]
+const CODE = {
+  python: [
+    ["VOWELS = set(\"aeiou\")", ""],
+    ["FORBIDDEN = (\"ab\", \"cd\", \"pq\", \"xy\")", ""],
+    ["PAIR_TWICE = re.compile(r\"([a-z]{2}).*\\1\")", "pair"],
+    ["REPEAT_GAP = re.compile(r\"([a-z]).\\1\")", "repeat"],
+    ["", ""],
+    ["def is_nice_part1(s: str) -> bool:", ""],
+    ["    vowels = sum(1 for ch in s if ch in VOWELS)", "vowels"],
+    ["    has_double = any(a == b for a, b in zip(s, s[1:]))", "double"],
+    ["    has_forbidden = any(f in s for f in FORBIDDEN)", "forbidden"],
+    ["    return vowels >= 3 and has_double and not has_forbidden", "verdict1"],
+    ["", ""],
+    ["def is_nice_part2(s: str) -> bool:", ""],
+    ["    return bool(PAIR_TWICE.search(s)) and bool(REPEAT_GAP.search(s))", "pair repeat verdict2"],
+    ["", ""],
+    ["def part1(text):", ""],
+    ["    return sum(is_nice_part1(line) for line in text.splitlines())", "count1"],
+    ["def part2(text):", ""],
+    ["    return sum(is_nice_part2(line) for line in text.splitlines())", "count2"],
+  ],
+  java: [
+    ["long sumPart1 = dataGr.stream().filter(Day5::isNiceStringPart1).count();", "count1"],
+    ["long sumPart2 = dataGr.stream().filter(Day5::isNiceStringPart2).count();", "count2"],
+    ["", ""],
+    ["static boolean isNiceStringPart1(String str) {", ""],
+    ["    return isContainThreeVowels(str) &&", "vowels verdict1"],
+    ["            isContainDoubleLetter(str) &&", "double verdict1"],
+    ["            !isContainRestrictedLetters(str);", "forbidden verdict1"],
+    ["}", ""],
+    ["static boolean isNiceStringPart2(String str) {", ""],
+    ["    return isContainPair(str) && isContainRepeatLetter(str);", "verdict2"],
+    ["}", ""],
+    ["// isContainThreeVowels", "#"],
+    ["str.chars().filter(c -> vowels.contains(String.valueOf((char) c))).count() >= 3", "vowels"],
+    ["// isContainDoubleLetter: \"aa\" .. \"zz\" dan biri bormi", "#"],
+    ["doubleLetters.stream().anyMatch(str::contains)", "double"],
+    ["// isContainRestrictedLetters", "#"],
+    ["restrictedLetters.stream().anyMatch(str::contains)", "forbidden"],
+    ["// isContainPair", "#"],
+    ["Pattern.compile(\"([a-z][a-z]).*\\\\1\").matcher(str).find()", "pair"],
+    ["// isContainRepeatLetter", "#"],
+    ["Pattern.compile(\"([a-z]).\\\\1\").matcher(str).find()", "repeat"],
+  ],
+  go: [
+    ["func isNicePart1(s string) bool {", ""],
+    ["\tvowels := 0", ""],
+    ["\thasDouble := false", ""],
+    ["\tfor i := 0; i < len(s); i++ {", "vowels double"],
+    ["\t\tif strings.IndexByte(\"aeiou\", s[i]) >= 0 { vowels++ }", "vowels"],
+    ["\t\tif i > 0 && s[i] == s[i-1] { hasDouble = true }", "double"],
+    ["\t}", ""],
+    ["\tfor _, bad := range []string{\"ab\", \"cd\", \"pq\", \"xy\"} {", "forbidden"],
+    ["\t\tif strings.Contains(s, bad) { return false }", "forbidden"],
+    ["\t}", ""],
+    ["\treturn vowels >= 3 && hasDouble", "verdict1"],
+    ["}", ""],
+    ["", ""],
+    ["func isNicePart2(s string) bool {", ""],
+    ["\tfor i := 0; i+1 < len(s) && !pairTwice; i++ {", "pair"],
+    ["\t\tif strings.Contains(s[i+2:], s[i:i+2]) { pairTwice = true }", "pair"],
+    ["\t}", ""],
+    ["\tfor i := 2; i < len(s); i++ {", "repeat"],
+    ["\t\tif s[i] == s[i-2] { repeatGap = true; break } // x?x", "repeat"],
+    ["\t}", ""],
+    ["\treturn pairTwice && repeatGap", "verdict2"],
+    ["}", ""],
+    ["", ""],
+    ["func countNice(input string, nice func(string) bool) string {", ""],
+    ["\tfor _, line := range strings.Split(input, \"\\n\") {", "count1 count2"],
+    ["\t\tif nice(line) { count++ }", "count1 count2"],
+  ],
+  rust: [
+    ["fn is_nice_part1(s: &str) -> bool {", ""],
+    ["    let b = s.as_bytes();", ""],
+    ["    let vowels = b.iter().filter(|c| b\"aeiou\".contains(c)).count();", "vowels"],
+    ["    let has_double = b.windows(2).any(|w| w[0] == w[1]);", "double"],
+    ["    let has_forbidden = [\"ab\", \"cd\", \"pq\", \"xy\"]", "forbidden"],
+    ["        .iter().any(|f| s.contains(f));", "forbidden"],
+    ["    vowels >= 3 && has_double && !has_forbidden", "verdict1"],
+    ["}", ""],
+    ["", ""],
+    ["fn is_nice_part2(s: &str) -> bool {", ""],
+    ["    let b = s.as_bytes();", ""],
+    ["    let pair_twice = (0..b.len().saturating_sub(1))", "pair"],
+    ["        .any(|i| b[i + 2..].windows(2).any(|w| w == &b[i..i + 2]));", "pair"],
+    ["    let repeat_gap = b.windows(3).any(|w| w[0] == w[2]);", "repeat"],
+    ["    pair_twice && repeat_gap", "verdict2"],
+    ["}", ""],
+    ["", ""],
+    ["pub fn part1(input: &str) -> String {", ""],
+    ["    input.lines().filter(|l| is_nice_part1(l)).count().to_string()", "count1"],
+    ["}", ""],
+    ["pub fn part2(input: &str) -> String {", ""],
+    ["    input.lines().filter(|l| is_nice_part2(l)).count().to_string()", "count2"],
+    ["}", ""],
+  ],
+};
+const LANGS = Object.keys(CODE);
+let lang = "python";
+try { const v = localStorage.getItem("aoc15-d5-lang"); if (v && CODE[v]) lang = v; } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const viewer = InputViewer.create($("inview"), { stats: (t) => t.split("\n").length + " ta satr" });
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// ---------- qadamlarni oldindan hisoblash ----------
+const RULES = {
+  1: [
+    { k: "vowels", name: "Kamida 3 ta unli" },
+    { k: "double", name: "Yonma-yon ikki bir xil harf" },
+    { k: "forbidden", name: "ab, cd, pq, xy yo'q" },
+  ],
+  2: [
+    { k: "pair", name: "Juftlik ikki marta (ustma-ust emas)" },
+    { k: "repeat", name: "x?x ko'rinishi" },
+  ],
+};
+function checkRule(k, s) {
+  if (k === "vowels") {
+    const hl = []; for (let i = 0; i < s.length; i++) if ("aeiou".includes(s[i])) hl.push(i);
+    return { ok: hl.length >= 3, hl, info: hl.length + " ta unli" };
+  }
+  if (k === "double") {
+    for (let i = 1; i < s.length; i++) if (s[i] === s[i - 1]) return { ok: true, hl: [i - 1, i], info: `"${s[i]}${s[i]}" ${i - 1}-o'rinda` };
+    return { ok: false, hl: [], info: "topilmadi" };
+  }
+  if (k === "forbidden") {
+    for (let i = 1; i < s.length; i++) { const p = s[i - 1] + s[i]; if (["ab", "cd", "pq", "xy"].includes(p)) return { ok: false, hl: [i - 1, i], info: `"${p}" ${i - 1}-o'rinda`, bad: true }; }
+    return { ok: true, hl: [], info: "taqiqlangan juftlik yo'q" };
+  }
+  if (k === "pair") {
+    for (let i = 0; i + 1 < s.length; i++) {
+      const j = s.indexOf(s.slice(i, i + 2), i + 2);
+      if (j >= 0) return { ok: true, hl: [i, i + 1, j, j + 1], info: `"${s.slice(i, i + 2)}": ${i} va ${j}` };
+    }
+    return { ok: false, hl: [], info: "takrorlanuvchi juftlik yo'q" };
+  }
+  for (let i = 2; i < s.length; i++) if (s[i] === s[i - 2]) return { ok: true, hl: [i - 2, i - 1, i], info: `"${s.slice(i - 2, i + 1)}" ${i - 2}-o'rinda` };
+  return { ok: false, hl: [], info: "x?x yo'q" };
+}
+const cache = {};
+function buildSteps(name) {
+  if (cache[name]) return cache[name];
+  const data = DATASETS[name].data, steps = [];
+  for (const p of [1, 2]) {
+    data.forEach((s, li) => {
+      const first = steps.length, res = [];
+      for (const r of RULES[p]) { const c = checkRule(r.k, s); res.push(c); steps.push({ p, li, k: r.k, first, ...c }); }
+      steps.push({ p, li, k: "verdict", first, ok: res.every(c => c.ok), hl: [] });
+    });
+  }
+  return (cache[name] = steps);
+}
+
+// ---------- holat ----------
+let state;
+function load(name, finished) {
+  const steps = buildSteps(name);
+  state = {
+    name, data: DATASETS[name].data, steps, idx: 0, playing: false, acc: 0, dirty: true,
+    tally: { 1: { nice: 0, bad: 0 }, 2: { nice: 0, bad: 0 } }, recent: { 1: [], 2: [] },
+  };
+  $("ds-example").setAttribute("aria-pressed", name === "example");
+  viewer.setText(DATASETS[name].data.join("\n"), name === "example" ? "Misol" : "Demo ma'lumot");
+  $("ds-input").setAttribute("aria-pressed", name === "input");
+  $("line-total").textContent = state.data.length;
+  $("step-total").textContent = steps.length;
+  setSpeedFromValue(speedToSlider(DATASETS[name].speed));
+  if (finished) while (step());
+  syncButtons();
+}
+
+function step() {
+  const s = state;
+  if (s.idx >= s.steps.length) return false;
+  const st = s.steps[s.idx++];
+  if (st.k === "verdict") {
+    const t = s.tally[st.p];
+    if (st.ok) t.nice++; else t.bad++;
+    s.recent[st.p].unshift({ str: s.data[st.li], ok: st.ok });
+    if (s.recent[st.p].length > 8) s.recent[st.p].pop();
+  }
+  s.dirty = true;
+  return true;
+}
+const isDone = () => state.idx >= state.steps.length;
+const partDone = (p) => p === 1 ? state.idx >= state.steps.length / 2 : isDone();
+
+// slider 0..100 → 1..2000 qadam/s (log shkala)
+const MAXS = 2000;
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+let speed = 40;
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = speed + "/s"; }
+
+// ---------- DOM ----------
+const tiles = Array.from({ length: 16 }, () => { const d = document.createElement("div"); d.className = "tile"; $("tiles").appendChild(d); return d; });
+
+function render() {
+  const s = state, cur = s.idx ? s.steps[s.idx - 1] : null;
+  viewer.setCursor(cur && !isDone() ? cur.li : null);
+  const p = cur ? cur.p : 1;
+  // joriy satr va shu satr bo'yicha bajarilgan qoida qadamlari
+  const li = cur ? cur.li : 0, str = s.data[li];
+  const done = cur ? s.steps.slice(cur.first, s.idx) : [];
+  $("part-label").textContent = p + "-qism";
+  $("line-no").textContent = cur ? li + 1 : 0;
+  $("step-no").textContent = s.idx;
+  $("prog").className = "progress" + (p === 2 ? " p2" : "");
+  const half = s.steps.length / 2;
+  $("bar").style.width = ((p === 1 ? s.idx : s.idx - half) / half * 100) + "%";
+
+  const hl = new Set(cur ? cur.hl : []);
+  tiles.forEach((t, i) => {
+    if (i >= str.length) { t.className = "tile empty"; t.innerHTML = ""; return; }
+    let cls = "tile";
+    if (hl.has(i)) cls += cur.bad ? " bad" : p === 2 ? " hl2" : " hl";
+    t.className = cls;
+    t.innerHTML = `${str[i]}<small>${i}</small>`;
+  });
+
+  $("rules").innerHTML = RULES[p].map((r, i) => {
+    const d = done[i];
+    const now = cur && cur.k === r.k;
+    const cls = "rule" + (now ? " now" : "") + (d ? (d.ok ? " ok" : " fail") : "");
+    const res = d ? (d.ok ? "✓ bajarildi" : "✗ bajarilmadi") : "kutilmoqda";
+    return `<div class="${cls}" style="--c: var(${p === 2 ? "--cold" : "--amber"})"><b>${r.name}</b><span>${d ? esc(d.info) : "…"}</span><span>${res}</span></div>`;
+  }).join("");
+  const v = $("verdict");
+  if (cur && cur.k === "verdict") { v.className = "verdict " + (cur.ok ? "nice" : "naughty"); v.textContent = cur.ok ? "Yaxshi (nice)" : "Yomon (naughty)"; }
+  else { v.className = "verdict wait"; v.textContent = cur ? "tekshirilmoqda…" : "—"; }
+
+  const n = s.data.length;
+  for (const q of [1, 2]) {
+    const t = s.tally[q];
+    $(`t${q}n`).style.width = (t.nice / n * 100) + "%";
+    $(`t${q}b`).style.width = (t.bad / n * 100) + "%";
+    $(`c${q}n`).textContent = t.nice; $(`c${q}b`).textContent = t.bad;
+    $(`r${q}`).innerHTML = s.recent[q].map(r => `<div class="${r.ok ? "nice" : "naughty"}"><span>${r.str}</span><b>${r.ok ? "yaxshi" : "yomon"}</b></div>`).join("") || `<div><span>hali satr tekshirilmadi</span></div>`;
+    $(`p${q}-big`).textContent = t.nice;
+    $(`p${q}-pill`).textContent = partDone(q) ? "yakuniy javob" : "jarayonda";
+    $(`p${q}-sub`).innerHTML = `${t.nice + t.bad} / ${n} satr tekshirildi · yomon: ${t.bad}`;
+  }
+  renderAlgo(cur);
+}
+
+function activeKeys(cur) {
+  if (!cur) return ["count1"];
+  if (cur.k === "verdict") return ["verdict" + cur.p, "count" + cur.p];
+  return [cur.k];
+}
+// qiymat va u qoida uchun yaxshimi (rang uchun)
+const B = (x, good = x) => x === undefined ? `<span class="n">—</span>` : `<span class="${good ? "t" : "f"}">${x ? "True" : "False"}</span>`;
+function renderAlgo(cur) {
+  const s = state, keys = activeKeys(cur), p = cur ? cur.p : 1;
+  $("code").innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some(x => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (p === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  $("mem-panel").className = "panel " + (p === 2 ? "part2" : "part1");
+  $("phase").textContent = p + "-qism";
+
+  let cap, html = "";
+  if (!cur) {
+    cap = "Hali hech narsa tekshirilmadi. Satrlarni bittalab olib, har biriga qoidalarni qo'llaymiz.";
+    html = `<div class="var"><span>count</span><span>0</span></div>`;
+  } else {
+    const str = s.data[cur.li], done = s.steps.slice(cur.first, s.idx);
+    const get = (k) => done.find(d => d.k === k);
+    html += `<div class="var"><span>s</span><span>"${str}"</span></div>`;
+    if (p === 1) {
+      const v = get("vowels"), d = get("double"), f = get("forbidden");
+      html += `<div class="var"><span>vowels</span><span>${v ? v.hl.length : "—"}</span></div>`;
+      html += `<div class="var"><span>has_double</span>${d ? B(d.ok) : B(undefined)}</div>`;
+      html += `<div class="var"><span>has_forbidden</span>${f ? B(!f.ok, f.ok) : B(undefined)}</div>`;
+    } else {
+      const a = get("pair"), b = get("repeat");
+      html += `<div class="var"><span>pair_twice</span>${a ? B(a.ok) : B(undefined)}</div>`;
+      html += `<div class="var"><span>repeat_gap</span>${b ? B(b.ok) : B(undefined)}</div>`;
+    }
+    html += `<div class="var"><span>nice</span>${cur.k === "verdict" ? B(cur.ok) : B(undefined)}</div>`;
+    html += `<div class="var"><span>count (${p}-qism)</span><span>${s.tally[p].nice}</span></div>`;
+
+    if (cur.k === "vowels") cap = `Unlilarni sanaymiz: <b>${cur.hl.length}</b> ta (${cur.hl.map(i => str[i]).join(", ") || "yo'q"}). Kamida 3 ta kerak, shuning uchun ${cur.ok ? "qoida bajarildi" : "qoida <b>bajarilmadi</b>"}.`;
+    else if (cur.k === "double") cap = cur.ok ? `Yonma-yon turgan ikki bir xil harf topildi: <code>${str[cur.hl[0]]}${str[cur.hl[1]]}</code> (${cur.hl[0]}-o'rinda).` : "Hech bir qo'shni harflar jufti bir xil emas, qoida <b>bajarilmadi</b>.";
+    else if (cur.k === "forbidden") cap = cur.ok ? "<code>ab</code>, <code>cd</code>, <code>pq</code>, <code>xy</code> dan birortasi ham yo'q, yaxshi." : `Taqiqlangan juftlik bor: <code>${str[cur.hl[0]]}${str[cur.hl[1]]}</code>. Bu satr darhol yomon.`;
+    else if (cur.k === "pair") cap = cur.ok ? `<code>${str.slice(cur.hl[0], cur.hl[0] + 2)}</code> juftligi ${cur.hl[0]}- va ${cur.hl[2]}-o'rinlarda bor. Ikkinchisi birinchisidan kamida 2 ta keyin boshlangani uchun ular ustma-ust emas.` : "Hech bir juftlik ikki marta (ustma-ust tushmasdan) uchramadi.";
+    else if (cur.k === "repeat") cap = cur.ok ? `<code>${str.slice(cur.hl[0], cur.hl[0] + 3)}</code>: chetki harflar bir xil, o'rtadagisi har qanday bo'lishi mumkin.` : "<code>x?x</code> ko'rinishidagi uchlik yo'q.";
+    else cap = cur.ok ? `Barcha qoidalar bajarildi: satr <b>yaxshi</b>. Hisob ${s.tally[p].nice} ga oshdi.` : `Kamida bitta qoida bajarilmadi: satr <b>yomon</b>.`;
+    if (isDone()) cap += ` Hammasi tekshirildi: 1-qismda <b>${s.tally[1].nice}</b>, 2-qismda <b>${s.tally[2].nice}</b> ta yaxshi satr.`;
+  }
+  $("caption").innerHTML = cap;
+  $("mem").innerHTML = html;
+}
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("aoc15-d5-lang", l); } catch (e) {}
+  for (const k of LANGS) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  state.dirty = true;
+}
+function syncButtons() {
+  const s = state, done = isDone();
+  $("play").textContent = s.playing ? "Pauza" : done ? "Qaytadan o'ynatish" : s.idx ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+
+let last = 0;
+function frame(now) {
+  const s = state, dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (s.playing) {
+    s.acc += dt / 1000 * speed;
+    let n = Math.floor(s.acc); s.acc -= n;
+    while (n-- > 0) if (!step()) break;
+    if (isDone()) { s.playing = false; syncButtons(); }
+  }
+  if (s.dirty) { render(); s.dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+function togglePlay() {
+  const s = state;
+  if (!s.playing && isDone()) { load(s.name, false); state.playing = true; }
+  else s.playing = !s.playing;
+  state.acc = 1;
+  syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { state.playing = false; step(); syncButtons(); };
+$("finish").onclick = () => { state.playing = false; while (step()); syncButtons(); };
+for (const k of LANGS) $("lang-" + k).onclick = () => setLang(k);
+$("ds-example").onclick = () => load("example", false);
+$("ds-input").onclick = () => load("input", false);
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+
+load("input", true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

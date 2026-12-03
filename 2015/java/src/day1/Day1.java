@@ -36,7 +36,7 @@ public class Day1{
                   countBracket-=1;
               }
           }
-          System.out.println("Task1 answer:"+countBracket);
+          System.out.println("Part 1: "+countBracket);
       } catch (Exception e) {
           throw new RuntimeException(e);
       }
@@ -58,7 +58,7 @@ public class Day1{
                }
                countFloor++;
            }
-           System.out.println("Task-2 answer:"+countFloor);
+           System.out.println("Part 2: "+countFloor);
        } catch (Exception e) {
            throw new RuntimeException(e);
        }

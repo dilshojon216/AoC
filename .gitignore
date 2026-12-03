@@ -1,0 +1,15 @@
+# macOS va IDE
+.DS_Store
+.idea/
+*.iml
+
+# build natijalari
+out/
+target/
+__pycache__/
+
+# shaxsiy fayllar: puzzle input'lar, lokal sahifalar, AoC cookie
+**/inputs/
+**/visualizations/
+session.cookie
+.aoc_tiles/

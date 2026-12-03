@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 · Day 3 · Foggy Forest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+/* Layout: sarlavha → boshqaruv → input → o'rmon xaritasi + hisoblagichlar → kod/xotira → javoblar → xulosa */
+.stage.p1 { --c: var(--amber); --soft: var(--amber-soft); }
+.stage.p2 { --c: var(--cold); --soft: var(--cold-soft); }
+.forest { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .forest { grid-template-columns: minmax(0, 1fr); } }
+.map { width: 100%; height: auto; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.side { display: grid; gap: 14px; min-width: 0; }
+.sect-label { font: 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.hist { display: grid; gap: 3px; font: 12px var(--mono); }
+.hist h4 { margin: 0 0 2px; font: 600 13px var(--body); }
+.hist .row { display: grid; grid-template-columns: 8ch minmax(0, 1fr) 5ch; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.hist .row i { display: block; height: 10px; border-radius: 2px; background: var(--c); min-width: 0; }
+.hist .row b { text-align: right; font-weight: 600; }
+.sub b { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2026 · Day 3</div>
+    <h1>Foggy <span>Forest</span></h1>
+    <p class="lede">Elflar o'rmon tabiiymi yoki sun'iy ekilganmi, shuni bilmoqchi. Xaritada <b>#</b> daraxt, <b>.</b> bo'sh yer. <b>1-qism:</b> to'rtta daraxt tomonlari to'rga parallel kvadratning burchaklarida turgan holatlar nechta? <b>2-qism:</b> kvadrat istalgan burchakka burilgan bo'lishi ham mumkin. Hammasini sanaymiz.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Misol (7×7)</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="40"> <output id="speed-out">300/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage p1" id="stage" aria-label="O'rmon xaritasi">
+    <div class="stage-head">
+      <h2 id="stage-title">O'rmon xaritasi</h2>
+      <div class="stats">
+        <span>qism: <b id="st-part">1</b></span>
+        <span>nomzod: <b id="st-i">0</b> / <b id="st-n">0</b></span>
+        <span>topilgan: <b id="st-total">0</b></span>
+      </div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="forest">
+      <div style="display:grid;gap:8px;min-width:0">
+        <canvas class="map" id="map" role="img" aria-label="Daraxtlar xaritasi, joriy nomzod kvadrat va topilgan kvadratlar"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--good)"></i>daraxt / joriy nomzod topildi</span>
+          <span><i style="background:var(--bad)"></i>yetishmagan burchak</span>
+          <span><i style="background:var(--amber)"></i>1-qismda topilganlar</span>
+          <span><i style="background:var(--cold)"></i>2-qismda topilgan qiya kvadratlar</span>
+        </div>
+      </div>
+      <div class="side">
+        <div>
+          <div class="sect-label" style="margin-bottom:6px">Topilgan kvadratlar</div>
+          <div class="kv mem" id="counters"></div>
+        </div>
+        <div class="hist part1" id="hist1"></div>
+        <div class="hist part2" id="hist2"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">boshlash</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>to'rga parallel kvadratlar</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>istalgan burilishdagi kvadratlar</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>To'rt burchakni qidirmang, ikkitasini tanlang.</b> 1 121 daraxtdan to'rttasini tanlash ≈ 65 milliard variant. Kvadrat esa bitta tomoni bilan to'liq aniqlanadi, shuning uchun juftlik tanlab, qolgan ikki burchakni <b>hisoblab</b> tekshirish yetadi. 1-qismda bir qatordagi juftliklar atigi 5 290 ta, ulardan 3 775 tasida pastki qator xarita ichida. 2-qismda tartiblangan juftliklar 1 121 × 1 120 = 1 255 520 ta.</li>
+      <li><b>90 gradusga burish: <code>(dr, dc) → (dc, −dr)</code>.</b> Tomon vektori <code>p → q</code> bo'lsa, qolgan burchaklar <code>q + (dc, −dr)</code> va <code>p + (dc, −dr)</code>. Faqat butun sonlar: ildiz, burchak yoki kasr kerak emas, shuning uchun yaxlitlash xatosi ham yo'q. 1 255 520 juftlikdan faqat 43 210 tasida (3,4%) uchinchi burchak daraxt bo'lib chiqadi, to'rtinchisini ham topganlari 3 236 ta.</li>
+      <li><b>4 marta sanash tuzog'i.</b> Har bir kvadratning to'rtta tomoni bir xil yo'nalishda aylanadi va har biri alohida <code>(p, q)</code> juftlik sifatida uchraydi. Demak xom hisob 3 236, javob esa 3 236 / 4 = <b>809</b>. 1-qismda bunday muammo yo'q: har kvadratning faqat bitta <i>yuqori</i> tomoni bor (<code>a &lt; b</code>).</li>
+      <li><b>Qidirish tez bo'lsin: to'r yoki <code>set</code>.</b> «Shu katakda daraxt bormi?» savoli millionlab marta beriladi. 2-qismda Python va Rust daraxtlar to'plamidan (<code>set</code> / <code>HashSet</code>) qidiradi, Java esa qatordan <code>charAt</code> bilan o'qiydi, hammasi O(1). Chegaradan chiqish: to'plamda yo'q koordinata o'z-o'zidan «daraxt emas», Java'da esa <code>hasTree</code> avval chegarani tekshiradi. 1-qismda Java va Rust <code>below</code> xaritadan chiqishi bilan <code>break</code> qiladi.</li>
+      <li><b>Bu o'rmonda «sun'iy ekish» izi bor.</b> Demo xarita 120×120, daraxt zichligi 7,8%. Daraxtlar tasodifiy sochilgan bo'lsa, to'rga parallel kvadratlar taxminan 568 820 × p⁴ ≈ <b>21</b> ta bo'lardi, bu yerda <b>95</b>. Hamma burilishlar bo'yicha kutilma 17 278 800 × p⁴ ≈ 635, haqiqatda 809. Demo xaritaga kvadratlar ataylab «ekilgan», farq shundan.</li>
+      <li><b>Qiya kvadratlar ham ko'p.</b> 809 tadan 95 tasi to'rga parallel (1-qism bilan aynan mos bo'lishi yaxshi tekshiruv), 714 tasi qiya. Misollar bilan ham mos: 7×7 xaritada 5 ta parallel va 1 ta «romb», jami 6.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam (bitta nomzod juftlik). 1-qismda pastki qatori xaritadan chiqadigan juftliklar qadam sifatida ko'rsatilmaydi. 2-qismda juftliklar Java'dagi kabi qatorma-qator tartibda olinadi (Python va Rust to'plamni boshqa tartibda aylanadi, javob bir xil). Xaritada har bir kvadrat bir marta chiziladi.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const EXAMPLE = "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#";
+const INPUT = ".........#...#.....##.....#........#....................#..............##..................#.#......#......#...##.......\n....##..............#....#....##..................#........#.#.....................#.................................#..\n.................#....#.................##.......................................#...........................#..........\n.............#.............#................#.............................#.............................#..#............\n..............#..#.....#..........#................#...............................#.....#..............................\n..#................#......#..........#.......................#...........#........#..#...#..............................\n......#...#......#....#.................................#...........................................................#...\n..............#..#.....#.....#........................#..##...............#................#....#...#......#............\n...........................#.................#......................................##.........#.....#.....##...........\n..................................#.....................#...............#.##..........................................#.\n.......................#........#.#......#............#..#..............#...............................................\n.................................................#.....................#.......#....................#....#.....#........\n............#......#.....##...........#................................#...#...................#.#..#...##.............#\n#...............................#.............#...#.......................................#....#..........#......#......\n.....#....#..##.............#............#.................#............................#..........#........#.....#.....\n........#.........#..#..........................#............#..#..................#..........#.......................#.\n......#.......................#..........................#.............#....#.#.......#.........#.......................\n...#.................................................................................#........................##...#.#..\n..........#..........#.......#...#.....#..#.......#...#....................................#.#...#.............#...#....\n.............#..#......#..#........#......#......#..........##......#.......................#........#.#................\n..............#........#........##.......#........#.#...................#................#...............#...........##.\n.#...........#.#....#.#.....#.....#......#.....#.........#....#..........#..#................................#.#........\n.............#..#..............###....#......#......#................#...........#...........#.......#..................\n..................................#..#.................##..............##.....#.............#....#......#...............\n......................#.......#...#.#......................##....#...............................................#..#...\n...............##..............................#........................#.........................#.#........#.....##.#.\n.......#.................#.....................#.###............##.................#...........#........................\n.......#.#..........................................#.#..............................................#...........#..#...\n..............#........#........##.....#............##.....#.................#................#................#...#..#.\n...#............#.......................#..#..............#......#......................#...............................\n...................................#.........#........#..#............................#..............#..................\n........................#.##..............#......#.#.........#.....................#.....#.#.....#.....#........#.......\n...............#................#.................................#...........###..............#..#................#...#\n....#....................................#...............#...#.................................#........................\n.........#.............................#.......##.......#....##......#...........#.....#......#.........................\n....................#....................#.#........................#...#.............#............#....................\n.............................#...#.#..#....#....#.....#...#......#................#..............##...#............#....\n.#..................#.........#...#...........#.....................##.#.##.#................#..........................\n.....................#..............#.....#..#...........................................#..............................\n.........#..........#..................................#........#............#...#...............#......................\n.#......................#..............##...##............#................................#...................#..#.....\n..................#.....................#......................................#.............#...#........#.....##.#....\n...............#............................##...............#......#.....#..........#.................#....#.#........#\n........................#....#............#.#.........#.................#............#...#..#..........#.......#..#.....\n................................................#...#......#.........#............................#.....................\n................#.....#..#.........................#........#.............................#...........#.................\n.#...................................#...............#.....#..............#..#........................#.....##..........\n...........#.#.#............................#....#.....................#..#..#.....#.....#..#..................#........\n......................#..#......#............#....#................#....#.................................#......#...#..\n.....#............................#.....#.#....##.......................................................................\n...............#..............................##...#........................................#..#...........#............\n..............................#.................#........................#..........#......#.......#..............#...#.\n....#......................#....#........#...........#...............................#.........#...........#..........#.\n#..#..........................................................................#........#.............##......#..........\n..............#..............#...#..#....#....................................#..............................#..........\n........................#..........................................#..........#..#...#.....###...##...............#.#...\n...........#.#.......#.#..#...##...........#..#....#.#..................#......#.................#...#...#.#............\n....................#...............#......#...................#.........#......#...............#..#....................\n.....#...........#.##...............................#.....#...................#.....#...#..#................#...#.......\n.......#.........#.............#...........#..................#............#.#...#.....#.#........#............#........\n............#..........#..#...#........#...##..#....................#..................#.#.......#......................\n......................#.#..............#..#.....#..#..#.................###..............#....#...................##....\n.............#..#...............#................................#............#......#........#...#.....................\n..................#.........#.......#......#..#......#.......#.#...............................###..#.......#...........\n.#.......#............#...#............#.#...........#........#........###..#...#......................##.....#.#.....#.\n..............#.................#...#.........#...#..........................................#.............#....#.......\n..............#............##...#.........#.......#.......##............................................................\n....#........#................#.......#..#.......................#..............#...........#.....#...#..............#..\n...#....#...#......#................#.....#.......#...............#..#.#..##.##.............##.............#............\n.........................##...#.................#........................#....#.#.....#..#.................#.#..........\n...#....#..........................#...................#...#...........................#..........................#.....\n........#....#...................#.#.................#.................................##................#...........#..\n................#.....................................#...............#.................................#...............\n..#............................................#..#......................#.........................................#.#..\n......................#.#.#.............#..#............#............#.#.......#................................#.......\n..#.#.............................................................#................#....#....#..#....#..#.###..#......#.\n........#......#...#..#...#..#....#..#.........##.##............#........#........................#...#..........#.#....\n...#........#..........#................#..#.......................#...................................#................\n#...........#.............#...#......#......#..................................#...........#....................#.....#.\n......................#.....#.....#.....#......#.....#...#.......#.................#.....#.......#..#...#.....#.........\n......#...........#..#...#...........................#........#......................#..........................#......#\n.......#......#......#............................................................#.........................#...#.......\n.............................................................#................##...............#...#....###....#........\n..#.#......................#.##......#.............................#..............#.....................................\n.......#.....#................##......#...#.#.##....#.#....#....#..............................#......#.#...............\n............................#.........#..............#........#.#...#................#..........#...#.................#.\n...........#...............#.........#......#..........#..#..........#........#..#.#....................................\n......................................#.............................#......#....................#.......................\n...#.......#.#....#..................#.....#......................#..................#................#.................\n..........#.....#...#.##.#.#........#.#............#................#.......#...........................................\n............................#...#..........#....................#...##.................#.#...#..........................\n...................#...#...#............#..........##..............#....................................................\n......#...........#.................#...#......#.......................#.....#..........#......#.....#......##..........\n...............................#..#....................................................##..........##..#..#..........#..\n....................................#............#...............#...........................................#..........\n..#...............#.............#...............#................#..........#.......................................#...\n.......................................#.......#...............#....#.#.........................#...#..#................\n.....#.....#.............................#....................#..#.....#...........#...#................#...............\n.............................#...#..#.......................................#........#.....#............................\n.#...........#........................................#..#............#...........................#......##.............\n...#......##...........#..#......................................#........#.#..........#.....#....##...........#......##\n..........#...........#............#.....................##....................#.##...............#....#.......#.....#..\n#...................................#...........#...................#.....................................#......#.....#\n......................................#.........#..............#....................................#.....#...........#.\n.........#...................................#......#......#.#.......#............................................#.....\n...................#..........................................................#......................#....#.....#.......\n.........#....................#.......................#......#.....#......................#.............................\n...#.#....#.........#.........#..#....#...............................................#.......................#.........\n.....#.....................#...........#........#....................#...#.........#...##........#....#.....#...........\n...........#...#.......#....#...#...............#.....#..............#.......##...............#.......................#.\n....#.....#.................#.#.....................................#........#.................#....................#..#\n..........................................#.......#.........................#..........#.........................#..#...\n.#..........................#..............#..#...................#..............##....#...........#...#................\n......................................................#.................................................#..#...#........\n..............#.#......#....................#....................................#......................................\n...............#.##..............................................#......................................................\n....#..#........#............##.#..................#....................................................#..#............\n....................#........#.#........................#...#...#........#.......#.................##...........#.......\n.............#...........................#.......#.......#...........................................#..................\n..........#..#.........................#................#.#......................#..#.......#.#...............##........";
+const DATASETS = {
+  example: { text: EXAMPLE, title: "Misol", speed: 3, speed2: 40 },
+  input: { text: INPUT, title: "Demo ma'lumot", speed: 300, speed2: 100000 },
+};
+const MAXS = 1000000, LS_KEY = "aoc26-d3-lang";
+const CODE = {
+  python: [
+    ["def count_squares(grid: list[str]) -> int:", ""],
+    ["    # Yuqori tomonni tanlaymiz, keyin pastni tekshiramiz", "#"],
+    ["    count = 0", "init"],
+    ["    for r, row in enumerate(grid):", "pair"],
+    ["        trees = [c for c, ch in enumerate(row) if ch == \"#\"]", "pair"],
+    ["        for a, b in combinations(trees, 2):", "pair"],
+    ["            below = r + b - a", "side"],
+    ["            if below < len(grid) and grid[below][a] == \"#\" and grid[below][b] == \"#\":", "check"],
+    ["                count += 1", "hit"],
+    ["    return count", "ret"],
+    ["", ""],
+    ["def count_rotated_squares(grid: list[str]) -> int:", ""],
+    ["    # p -> q tomon, qolgan burchaklar 90 gradusga burish bilan", "#"],
+    ["    trees = {(r, c) for r, row in enumerate(grid) for c, ch in enumerate(row) if ch == \"#\"}", "init2"],
+    ["    found = 0", "init2"],
+    ["    for pr, pc in trees:", "pair2"],
+    ["        for qr, qc in trees:", "pair2"],
+    ["            dr, dc = qr - pr, qc - pc", "side2"],
+    ["            if (dr or dc) and (qr + dc, qc - dr) in trees and (pr + dc, pc - dr) in trees:", "check2"],
+    ["                found += 1", "hit2"],
+    ["    # Har bir kvadrat 4 ta tomoni orqali 4 marta sanaladi", "#"],
+    ["    return found // 4", "ret2"],
+  ],
+  java: [
+    ["static long countSquares(ArrayList<String> map) {", ""],
+    ["    long count = 0;", "init"],
+    ["    for (int r = 0; r < map.size(); r++) {", "pair"],
+    ["        int width = map.get(r).length();", "pair"],
+    ["        for (int a = 0; a < width; a++) {", "pair"],
+    ["            if (!tree(map, r, a)) continue;", "pair"],
+    ["            for (int b = a + 1; b < width; b++) {", "pair"],
+    ["                int below = r + (b - a);", "side"],
+    ["                if (below >= map.size()) break;", "side"],
+    ["                if (tree(map, r, b) && tree(map, below, a) && tree(map, below, b)) count++;", "check hit"],
+    ["            }", ""],
+    ["        }", ""],
+    ["    }", ""],
+    ["    return count;", "ret"],
+    ["}", ""],
+    ["", ""],
+    ["static long countRotatedSquares(ArrayList<String> map) {", ""],
+    ["    ArrayList<int[]> trees = new ArrayList<>();", "init2"],
+    ["    for (int r = 0; r < map.size(); r++)", "init2"],
+    ["        for (int c = 0; c < map.get(r).length(); c++)", "init2"],
+    ["            if (tree(map, r, c)) trees.add(new int[]{r, c});", "init2"],
+    ["    long found = 0;", "init2"],
+    ["    for (int[] p : trees) {", "pair2"],
+    ["        for (int[] q : trees) {", "pair2"],
+    ["            if (p == q) continue;", "pair2"],
+    ["            int dr = q[0] - p[0], dc = q[1] - p[1];", "side2"],
+    ["            // (dr, dc) ni 90 gradus burish -> (dc, -dr)", "#"],
+    ["            if (hasTree(map, q[0] + dc, q[1] - dr) && hasTree(map, p[0] + dc, p[1] - dr)) found++;", "check2 hit2"],
+    ["        }", ""],
+    ["    }", ""],
+    ["    return found / 4;", "ret2"],
+    ["}", ""],
+  ],
+  rust: [
+    ["fn count_squares(data: &[&str]) -> i64 {", ""],
+    ["    let grid: Vec<Vec<bool>> = data.iter() /* … */ .collect();", "init"],
+    ["    let mut count = 0;", "init"],
+    ["    for (r, row) in grid.iter().enumerate() {", "pair"],
+    ["        let trees: Vec<usize> = (0..row.len()).filter(|&c| row[c]).collect();", "pair"],
+    ["        for (i, &a) in trees.iter().enumerate() {", "pair"],
+    ["            for &b in &trees[i + 1..] {", "pair"],
+    ["                match grid.get(r + (b - a)) {", "side"],
+    ["                    Some(below) if below[a] && below[b] => count += 1,", "check hit"],
+    ["                    Some(_) => {}", "check"],
+    ["                    None => break, // b kattalashsa, yanada pastga chiqib ketadi", ""],
+    ["                }", ""],
+    ["            }", ""],
+    ["        }", ""],
+    ["    }", ""],
+    ["    count", "ret"],
+    ["}", ""],
+    ["", ""],
+    ["fn count_rotated_squares(data: &[&str]) -> i64 {", ""],
+    ["    let trees: HashSet<(i32, i32)> = data.iter() /* … */ .collect();", "init2"],
+    ["    let mut found = 0;", "init2"],
+    ["    for &(pr, pc) in &trees {", "pair2"],
+    ["        for &(qr, qc) in &trees {", "pair2"],
+    ["            let (dr, dc) = (qr - pr, qc - pc);", "side2"],
+    ["            if (dr, dc) != (0, 0)", "check2"],
+    ["                && trees.contains(&(qr + dc, qc - dr))", "check2"],
+    ["                && trees.contains(&(pr + dc, pc - dr))", "check2"],
+    ["            {", ""],
+    ["                found += 1;", "hit2"],
+    ["            }", ""],
+    ["        }", ""],
+    ["    }", ""],
+    ["    // Har bir kvadrat 4 ta tomoni orqali 4 marta sanaladi", "#"],
+    ["    found / 4", "ret2"],
+    ["}", ""],
+  ],
+};
+// ---------- umumiy pleyer ----------
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+let speed = 300;
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s"; }
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  renderCode();
+}
+let codeSig = "";
+function renderCode() {
+  const keys = activeKeys(), sig = lang + keys.join(",");
+  if (sig === codeSig) return;
+  codeSig = sig;
+  const pre = $("code");
+  pre.innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some(x => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (k.includes("2") ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  const el = pre.querySelector(".on");
+  if (el) {
+    const top = el.offsetTop - pre.offsetTop, h = pre.clientHeight;
+    if (top < pre.scrollTop || top > pre.scrollTop + h - 30) pre.scrollTop = Math.max(0, top - h / 3);
+  }
+}
+let playing = false, acc = 0, last = 0, dirty = true;
+function syncButtons() {
+  const done = isDone();
+  $("play").textContent = playing ? "Pauza" : done ? "Qaytadan o'ynatish" : started() ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    acc += dt / 1000 * speed;
+    let n = Math.floor(acc); acc -= n;
+    if (n > 0) {
+      while (n-- > 0) {
+        const before = S.part;
+        if (!step()) break;
+        if (S.part !== before) { acc = 0; break; } // 2-qism boshlanishida bir kadr to'xtaymiz
+      }
+      dirty = true;
+      if (isDone()) { playing = false; syncButtons(); }
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && isDone()) { reset(); playing = true; }
+  else playing = !playing;
+  acc = 1; dirty = true; syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; finish(); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+const viewer = InputViewer.create($("inview"), { stats: (t) => fmt([...t].filter(c => c === "#").length) + " ta daraxt" });
+
+// ---------- masala ----------
+function parse(text) {
+  const rows = text.trim().split("\n"), H = rows.length, W = rows[0].length;
+  const idx = new Int32Array(H * W).fill(-1), tr = [], tc = [], byRow = rows.map(() => []);
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (rows[r][c] === "#") { idx[r * W + c] = tr.length; tr.push(r); tc.push(c); byRow[r].push(c); }
+  return { H, W, idx, tr, tc, byRow, N: tr.length };
+}
+const at = (m, r, c) => (r >= 0 && r < m.H && c >= 0 && c < m.W) ? m.idx[r * m.W + c] : -1;
+// 1-qism nomzodlari: (r, a, b), pastki qator xarita ichida
+function candidates1(m) {
+  const out = [];
+  m.byRow.forEach((t, r) => {
+    for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
+      if (r + t[j] - t[i] >= m.H) break;
+      out.push([r, t[i], t[j]]);
+    }
+  });
+  return out;
+}
+const BIN = (len, W) => Math.min(5, Math.floor((len - 1e-9) / (W > 20 ? 20 : 1.5)));
+function binLabels(W) { return W > 20 ? ["1–20", "21–40", "41–60", "61–80", "81–100", ">100"] : ["≤1,5", "≤3", "≤4,5", "≤6", "≤7,5", ">7,5"]; }
+
+// ---------- holat ----------
+// bosqichlar: start → init1 → p1 × n1 → done1 → join → p2 × n2 → done2
+let S;
+function load(name, finished) {
+  const ds = DATASETS[name], m = parse(ds.text), c1 = candidates1(m);
+  S = { name, ds, m, c1, n1: c1.length, n2: m.N * (m.N - 1), part: 1, phase: "start", i: 0, pi: 0, qi: -1,
+        count: 0, found: 0, uniq: 0, axis2: 0, cur: null, hist1: [0, 0, 0, 0, 0, 0], hist2: [0, 0, 0, 0, 0, 0], ans: [null, null], pend: [], lastSq: null };
+  for (const k of Object.keys(DATASETS)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  $("stage-title").textContent = ds.title + " · " + m.H + "×" + m.W + ", " + fmt(m.N) + " daraxt";
+  viewer.setText(ds.text, name === "input" ? "Demo ma'lumot" : "Misol");
+  setSpeedFromValue(speedToSlider(ds.speed));
+  buildMap();
+  if (finished) finish();
+  dirty = true; syncButtons();
+}
+function reset() { load(S.name, false); }
+const isDone = () => S.phase === "done2";
+const started = () => S.phase !== "start";
+
+function step() {
+  const s = S, m = s.m;
+  switch (s.phase) {
+    case "start": s.phase = "init1"; return true;
+    case "init1": case "p1": {
+      const k = s.c1[s.i]; s.i++;
+      const r = k[0], a = k[1], b = k[2], d = b - a, below = r + d;
+      const ok = at(m, below, a) >= 0 && at(m, below, b) >= 0;
+      s.cur = { pr: r, pc: a, qr: r, qc: b, ar: below, ac: b, br: below, bc: a, ok };
+      if (ok) { s.count++; s.hist1[BIN(d, m.W)]++; s.pend.push([1, s.cur]); s.lastSq = s.cur; }
+      s.phase = "p1";
+      if (s.i === s.n1) { s.ans[0] = s.count; s.phase = "done1"; }
+      return true;
+    }
+    case "done1":
+      s.part = 2; s.phase = "join"; s.i = 0; s.cur = null; s.lastSq = null; setSpeedFromValue(speedToSlider(s.ds.speed2)); return true;
+    case "join": case "p2": {
+      s.qi++;
+      if (s.qi === s.pi) s.qi++;
+      if (s.qi >= m.N) { s.pi++; s.qi = s.pi === 0 ? 1 : 0; }
+      s.i++;
+      const p = s.pi, q = s.qi, pr = m.tr[p], pc = m.tc[p], qr = m.tr[q], qc = m.tc[q], dr = qr - pr, dc = qc - pc;
+      const a = at(m, qr + dc, qc - dr), b = a >= 0 || s.i === s.n2 ? at(m, pr + dc, pc - dr) : -2;
+      const ok = a >= 0 && b >= 0;
+      s.last2 = [p, q, ok];
+      if (ok) {
+        s.found++;
+        // har kvadratni bir marta chizamiz: p to'rt burchak ichida eng birinchisi bo'lganda
+        if (p < q && p < a && p < b) {
+          const sq = { pr, pc, qr, qc, ar: qr + dc, ac: qc - dr, br: pr + dc, bc: pc - dr, ok: true };
+          s.uniq++; if (!dr || !dc) s.axis2++;
+          s.hist2[BIN(Math.hypot(dr, dc), m.W)]++; s.pend.push([2, sq]); s.lastSq = sq;
+        }
+      }
+      s.phase = "p2";
+      if (s.i === s.n2) { s.ans[1] = Math.floor(s.found / 4); s.phase = "done2"; }
+      return true;
+    }
+  }
+  return false;
+}
+function finish() { while (step()); }
+// 2-qismning joriy nomzodi faqat chizishda tiklanadi (tez sikl uchun obyekt yaratmaymiz)
+function current() {
+  if (S.part === 1) return S.cur;
+  if (!S.last2 || S.phase === "join") return null;
+  const m = S.m, [p, q, ok] = S.last2, pr = m.tr[p], pc = m.tc[p], qr = m.tr[q], qc = m.tc[q], dr = qr - pr, dc = qc - pc;
+  return { pr, pc, qr, qc, ar: qr + dc, ac: qc - dr, br: pr + dc, bc: pc - dr, ok };
+}
+function activeKeys() {
+  const c = current();
+  switch (S.phase) {
+    case "start": case "init1": return ["init"];
+    case "p1": return c.ok ? ["pair", "side", "check", "hit"] : ["pair", "side", "check"];
+    case "done1": return ["ret"];
+    case "join": return ["init2"];
+    case "p2": return c.ok ? ["pair2", "side2", "check2", "hit2"] : ["pair2", "side2", "check2"];
+    default: return ["ret2"];
+  }
+}
+
+// ---------- chizish ----------
+let CELL = 6, PAD = 6, layer, lctx, base;
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888";
+const X = (c) => PAD + c * CELL + CELL / 2, Y = (r) => PAD + r * CELL + CELL / 2;
+function buildMap() {
+  const m = S.m;
+  CELL = m.W > 20 ? 6 : 72; PAD = m.W > 20 ? 6 : 18;
+  const cv = $("map"); cv.width = m.W * CELL + PAD * 2; cv.height = m.H * CELL + PAD * 2;
+  layer = document.createElement("canvas"); layer.width = cv.width; layer.height = cv.height; lctx = layer.getContext("2d");
+  S.drawn = [];
+  drawBase();
+}
+function drawBase() {
+  const m = S.m; base = document.createElement("canvas"); base.width = layer.width; base.height = layer.height;
+  const g = base.getContext("2d"), small = m.W > 20;
+  for (let r = 0; r < m.H; r++) for (let c = 0; c < m.W; c++) {
+    const t = m.idx[r * m.W + c] >= 0;
+    if (!t && small) continue;
+    g.fillStyle = t ? css("--good") : css("--line");
+    g.beginPath(); g.arc(X(c), Y(r), t ? (small ? 2.4 : 15) : 4, 0, 7); g.fill();
+  }
+}
+function path(g, s) { g.beginPath(); g.moveTo(X(s.pc), Y(s.pr)); g.lineTo(X(s.qc), Y(s.qr)); g.lineTo(X(s.ac), Y(s.ar)); g.lineTo(X(s.bc), Y(s.br)); g.closePath(); }
+function paintFound(part, s) {
+  const small = S.m.W > 20, axis = s.pr === s.qr || s.pc === s.qc;
+  if (part === 2 && axis) return; // parallel kvadratlar 1-qismdan chizilgan
+  lctx.strokeStyle = css(part === 1 ? "--amber" : "--cold");
+  lctx.globalAlpha = small ? (part === 1 ? 0.3 : 0.09) : 0.8;
+  lctx.lineWidth = small ? 1 : 3;
+  path(lctx, s); lctx.stroke(); lctx.globalAlpha = 1;
+}
+function renderMap() {
+  const s = S;
+  for (const [p, sq] of s.pend) { paintFound(p, sq); s.drawn.push([p, sq]); }
+  s.pend.length = 0;
+  const cv = $("map"), g = cv.getContext("2d"), small = s.m.W > 20;
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.drawImage(layer, 0, 0); g.drawImage(base, 0, 0);
+  const done = s.phase === "done1" || s.phase === "done2";
+  const c = done ? null : current();
+  if (!done && s.lastSq && s.lastSq !== c) { g.strokeStyle = css("--ink"); g.globalAlpha = .55; g.lineWidth = small ? 1.5 : 3; path(g, s.lastSq); g.stroke(); g.globalAlpha = 1; }
+  if (!c) return;
+  g.strokeStyle = css(c.ok ? "--good" : "--muted"); g.lineWidth = c.ok ? (small ? 3 : 6) : (small ? 1.2 : 2.5);
+  g.setLineDash(c.ok ? [] : [small ? 5 : 10, small ? 4 : 8]); path(g, c); g.stroke(); g.setLineDash([]);
+  // tanlangan tomon p → q
+  g.strokeStyle = css(s.part === 1 ? "--amber" : "--cold"); g.lineWidth = small ? 3 : 7;
+  g.beginPath(); g.moveTo(X(c.pc), Y(c.pr)); g.lineTo(X(c.qc), Y(c.qr)); g.stroke();
+  const R = small ? 6 : 22;
+  [[c.pr, c.pc, "p"], [c.qr, c.qc, "q"], [c.ar, c.ac, ""], [c.br, c.bc, ""]].forEach(([r, col, lab]) => {
+    const t = at(s.m, r, col) >= 0;
+    g.strokeStyle = css(lab ? (s.part === 1 ? "--amber" : "--cold") : t ? "--good" : "--bad");
+    g.lineWidth = small ? 2 : 5; g.beginPath(); g.arc(X(col), Y(r), R, 0, 7); g.stroke();
+    if (!lab && !t) { const k = R * .55; g.beginPath(); g.moveTo(X(col) - k, Y(r) - k); g.lineTo(X(col) + k, Y(r) + k); g.moveTo(X(col) + k, Y(r) - k); g.lineTo(X(col) - k, Y(r) + k); g.stroke(); }
+    if (lab) { g.fillStyle = css("--ink"); g.font = `600 ${small ? 13 : 22}px IBM Plex Mono, monospace`; g.fillText(lab, X(col) + R, Y(r) - R + (r === 0 ? R * 2 : 0)); }
+  });
+}
+function recolor() { if (!S) return; drawBase(); lctx.clearRect(0, 0, layer.width, layer.height); for (const [p, sq] of S.drawn) paintFound(p, sq); dirty = true; }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recolor);
+new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+function renderHists() {
+  const labels = binLabels(S.m.W);
+  for (const q of [1, 2]) {
+    const h = q === 1 ? S.hist1 : S.hist2, mx = Math.max(1, ...h);
+    let html = `<h4>${q}-qism: tomon uzunligi (katak)</h4>`;
+    for (let k = 0; k < 6; k++) html += `<div class="row"><span>${labels[k]}</span><span><i style="width:${h[k] / mx * 100}%"></i></span><b>${fmt(h[k])}</b></div>`;
+    $("hist" + q).innerHTML = html;
+  }
+}
+const pt = (r, c) => `(${r}, ${c})`;
+function renderMem() {
+  const s = S, p = s.part, c = current();
+  $("mem-panel").className = "panel " + (p === 2 ? "part2" : "part1");
+  $("phase").textContent = s.phase === "done2" ? "tugadi" : p + "-qism";
+  const mark = (r, col) => `${pt(r, col)} ${at(s.m, r, col) >= 0 ? "✓ daraxt" : "✗"}`;
+  let cap = "";
+  if (s.phase === "start") cap = `Xaritada <b>${fmt(s.m.N)}</b> ta daraxt. 1-qism: har bir qatordagi daraxtlar juftligi kvadratning yuqori tomoni bo'la oladi.`;
+  else if (s.phase === "init1") cap = `<code>count = 0</code>. Juftliklar qatorma-qator ko'riladi.`;
+  else if (s.phase === "p1") cap = `Yuqori tomon: ${c.pr}-qator, ustunlar ${c.pc} va ${c.qc}, <code>d = ${c.qc - c.pc}</code>. ${c.ar}-qatorda: ${mark(c.br, c.bc)}, ${mark(c.ar, c.ac)}. ` + (c.ok ? `<b>Kvadrat!</b> count = ${s.count}.` : `Kvadrat yo'q.`);
+  else if (s.phase === "done1") cap = `Barcha juftliklar ko'rildi: <b>1-qism javobi ${fmt(s.ans[0])}</b>.`;
+  else if (s.phase === "join") cap = `2-qism: endi kvadrat qiya bo'lishi mumkin. Har qanday tartiblangan juftlik <code>p → q</code> tomon bo'ladi, qolgan burchaklar vektorni 90° burishdan topiladi. <code>found = 0</code>.`;
+  else if (s.phase === "p2") cap = `<code>p = ${pt(c.pr, c.pc)}</code>, <code>q = ${pt(c.qr, c.qc)}</code>, <code>(dr, dc) = (${c.qr - c.pr}, ${c.qc - c.pc})</code>. Kerakli burchaklar: ${mark(c.ar, c.ac)}, ${mark(c.br, c.bc)}. ` + (c.ok ? `<b>Kvadrat tomoni!</b> found = ${fmt(s.found)}.` : `Mos emas.`);
+  else cap = `Hamma juftliklar ko'rildi: <code>found = ${fmt(s.found)}</code>, har kvadrat 4 marta sanalgan: ${fmt(s.found)} / 4 = <b>${fmt(s.ans[1])}</b>.`;
+  if (playing && speed > 100) cap += ` <br><small>Tezlik katta: bir kadrda ko'p qadam bajariladi, ekranda faqat oxirgisi.</small>`;
+  $("caption").innerHTML = cap;
+  let html = "";
+  if (p === 1) {
+    html += `<div class="var"><span>r</span><span>${c ? c.pr : "—"}</span></div>`;
+    html += `<div class="var"><span>a, b</span><span>${c ? c.pc + ", " + c.qc : "—"}</span></div>`;
+    html += `<div class="var"><span>below</span><span>${c ? c.ar : "—"}</span></div>`;
+    html += `<div class="var"><span>count</span><span>${fmt(s.count)} <small>${fmt(s.i)} / ${fmt(s.n1)} nomzod</small></span></div>`;
+  } else {
+    html += `<div class="var"><span>p</span><span>${c ? pt(c.pr, c.pc) : "—"}</span></div>`;
+    html += `<div class="var"><span>q</span><span>${c ? pt(c.qr, c.qc) : "—"}</span></div>`;
+    html += `<div class="var"><span>dr, dc</span><span>${c ? (c.qr - c.pr) + ", " + (c.qc - c.pc) : "—"}</span></div>`;
+    html += `<div class="var"><span>found</span><span>${fmt(s.found)} <small>found // 4 = ${fmt(Math.floor(s.found / 4))} · ${fmt(s.i)} / ${fmt(s.n2)} juftlik</small></span></div>`;
+  }
+  html += `<div class="kv">${s.ans.map((v, i) => `<span class="${v === null ? "dim" : i ? "cold" : "hot"}">part${i + 1} = ${v === null ? "?" : fmt(v)}</span>`).join("")}</div>`;
+  $("mem").innerHTML = html;
+}
+function render() {
+  const s = S, p = s.part, n = p === 1 ? s.n1 : s.n2;
+  $("stage").className = "stage " + (p === 2 ? "p2" : "p1");
+  $("st-part").textContent = p; $("st-i").textContent = fmt(s.i); $("st-n").textContent = fmt(n);
+  $("st-total").textContent = fmt(p === 1 ? s.count : s.uniq);
+  $("bar").style.width = (n ? s.i / n * 100 : 0) + "%";
+  renderMap();
+  renderHists();
+  $("counters").innerHTML = `<span class="${s.count ? "hot" : "dim"}">parallel (1-qism) ${fmt(s.count)}</span>` +
+    `<span class="${s.uniq ? "cold" : "dim"}">2-qism: parallel ${fmt(s.axis2)}</span>` +
+    `<span class="${s.uniq ? "cold" : "dim"}">2-qism: qiya ${fmt(s.uniq - s.axis2)}</span>` +
+    `<span class="${s.uniq ? "cold" : "dim"}">chizilgan jami ${fmt(s.uniq)}</span>`;
+  const c = current();
+  if (c && (s.phase === "p1" || s.phase === "p2")) viewer.setCursor(c.pr, c.pc); else viewer.setCursor(null);
+  for (const q of [1, 2]) {
+    const v = s.ans[q - 1];
+    $("p" + q + "-val").textContent = v === null ? "—" : fmt(v);
+    $("p" + q + "-val").className = "big" + (v === null ? " wait" : "");
+    $("p" + q + "-pill").textContent = v === null ? "jarayonda" : "yakuniy javob";
+    let sub = "";
+    if (v !== null) sub = q === 1 ? `${fmt(s.n1)} nomzod juftlik tekshirildi` : `found = <b>${fmt(s.found)}</b> / 4 · parallel ${fmt(s.axis2)} + qiya <b>${fmt(v - s.axis2)}</b>`;
+    $("p" + q + "-sub").innerHTML = sub;
+  }
+  renderCode();
+  renderMem();
+}
+
+for (const k of Object.keys(DATASETS)) $("ds-" + k).onclick = () => load(k, false);
+load("input", true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

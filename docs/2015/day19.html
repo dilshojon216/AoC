@@ -1,0 +1,2057 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 19 · Medicine for Rudolph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+/* Layout: sarlavha → boshqaruv → sahna (1-qism molekula / 2-qism CYK) → kod/xotira → javoblar → xulosa */
+.chips-mol { display: flex; flex-wrap: wrap; gap: 2px; max-height: 190px; overflow: auto; background: var(--bg); border-radius: 6px; padding: 8px; font: 11px var(--mono); }
+.chips-mol span { border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; background: var(--panel); }
+.chips-mol span.hit { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; }
+.chips-mol span.ins { background: var(--cold-soft); border-color: var(--cold); font-weight: 600; }
+.chips-mol span.spn { background: var(--cold-soft); border-color: var(--cold); }
+.rulebar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font: 14px var(--mono); }
+.rulebar b { font-size: 16px; }
+.badge { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; border-radius: 99px; padding: 3px 10px; background: var(--good-soft); color: var(--good); }
+.badge.dup { background: var(--bad-soft); color: var(--bad); }
+.window { font: 13px var(--mono); overflow-wrap: anywhere; background: var(--bg); border-radius: 6px; padding: 8px 10px; }
+.window mark { background: var(--cold-soft); color: var(--ink); outline: 1px solid var(--cold); border-radius: 2px; }
+.window mark.old { background: var(--amber-soft); outline-color: var(--amber); }
+.window small { color: var(--muted); font-family: var(--body); margin-right: 8px; }
+.cykwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 780px) { .cykwrap { grid-template-columns: minmax(0, 1fr); } }
+#cyk { width: 100%; max-width: 560px; aspect-ratio: 1; image-rendering: pixelated; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; display: block; }
+.tri { overflow-x: auto; }
+.tri table { border-collapse: collapse; font: 11px var(--mono); }
+.tri td, .tri th { border: 1px solid var(--line); padding: 4px 5px; text-align: center; min-width: 52px; vertical-align: top; }
+.tri th { color: var(--muted); font-weight: 600; background: var(--bg); }
+.tri th.r { min-width: 34px; }
+.tri td.full { background: var(--cold-soft); }
+.tri td.cur { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--amber-soft); }
+.tri td span { display: block; white-space: nowrap; }
+.tri td.top { font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.info { display: grid; gap: 10px; min-width: 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 19</div>
+    <h1>Medicine for <span>Rudolph</span></h1>
+    <p class="lede">Mashina molekulada har qadamda bitta almashtirish qiladi (<code>H =&gt; HO</code> kabi). <b>1-qism:</b> dori molekulasidan bitta almashtirish bilan nechta <b>har xil</b> molekula hosil qilish mumkin? <b>2-qism:</b> bitta elektron <code>e</code> dan shu molekulani yasash uchun eng kamida nechta qadam kerak?</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-hoh" type="button" aria-pressed="false">Misol: HOH</button>
+      <button id="ds-hohoho" type="button" aria-pressed="false">Misol: HOHOHO</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="skip" type="button">2-qismga o'tish</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="30"> <output id="speed-out">10/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Sahna">
+    <div class="stage-head">
+      <h2 id="stage-title">1-qism</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+
+    <div id="view1" style="display:grid;gap:12px">
+      <div class="rulebar"><span>qoida: <b id="rule">—</b></span><span id="at"></span><span class="badge" id="badge" hidden></span></div>
+      <div class="chips-mol" id="mol" aria-label="Dori molekulasi atomlari"></div>
+      <div class="window" id="before"></div>
+      <div class="window" id="after"></div>
+      <div class="stats"><span>almashtirishlar: <b id="n-made">0</b></span><span>to'plamdagi har xillari: <b id="n-set">0</b></span><span>takrorlar: <b id="n-dup">0</b></span></div>
+    </div>
+
+    <div id="view2" style="display:grid;gap:12px">
+      <div class="rulebar" id="cellbar"></div>
+      <div class="chips-mol" id="mol2" aria-label="Joriy bo'lak"></div>
+      <div class="cykwrap">
+        <div class="info">
+          <canvas id="cyk" role="img" aria-label="CYK uchburchak jadvali"></canvas>
+          <div class="tri" id="tri"></div>
+          <div class="legend">
+            <span><i style="background:var(--line)"></i>hisoblangan, bo'sh</span>
+            <span><i style="background:var(--cold)"></i>haqiqiy atom yasaladi</span>
+            <span><i style="background:var(--good)"></i>oraliq belgi (zanjir bo'g'ini)</span>
+            <span><i style="background:var(--amber)"></i>joriy katak</span>
+          </div>
+        </div>
+        <div class="info">
+          <div class="window" id="cellinfo"></div>
+          <div class="window" id="splitinfo"></div>
+          <div class="stats"><span>bo'sh bo'lmagan kataklar: <b id="n-full">0</b></span><span>bo'linishlar: <b id="n-split">0</b></span><span>ikkala tomoni to'la: <b id="n-both">0</b></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">boshlash</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>har xil molekulalar</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>e dan eng kam qadam</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>1-qismda to'plam (set) takrorlarni o'zi yo'qotadi.</b> Demo ma'lumotda 512 ta almashtirish qilinadi, lekin natijaning faqat 504 tasi har xil: 8 tasi takror. Masalan <code>KoTa</code> bo'lagida <code>Ko =&gt; KoMi</code> va <code>Ta =&gt; MiTa</code> ikkalasi ham <code>KoMiTa</code> beradi. Bitta molekula eng ko'pi bilan 2 xil yo'l bilan hosil bo'ladi.</li>
+      <li><b>Uchrashlarni bittalab surib qidirish kerak.</b> Keyingi qidiruv <code>i + len(from)</code> dan emas, <code>i + 1</code> dan boshlanadi, shunda ustma-ust tushadigan uchrashlar ham yo'qolmaydi. Va qoida atrofdagi belgilarga qaramaydi: <code>H2O</code> da faqat <code>H</code> almashadi.</li>
+      <li><b>2-qismda ochko'z (greedy) qisqartirish kafolat bermaydi.</b> Molekulani qoidalarni teskari qo'llab <code>e</code> gacha qisqartirish oson ko'rinadi, lekin noto'g'ri tanlov yarim yo'lda tiqilib qolishga olib keladi. Ortga qaytadigan qidiruv (DFS) esa holatlar soni portlab ketgani uchun katta molekulada juda sekin bo'lishi mumkin.</li>
+      <li><b>Qoidalar = grammatika, demak CYK.</b> Har bir qoidaning chap tomoni bitta belgi, ya'ni bu kontekstsiz grammatika. CYK har bir bo'lak uchun «uni qaysi belgidan, necha qadamda yasash mumkin» deb eslab qoladi va minimumni kafolatlaydi. Uzun o'ng tomonlar zanjirga bo'linadi: narx 1 faqat birinchi bo'g'inda.</li>
+      <li><b>O(n³) qo'rqinchli ko'rinadi, lekin jadval deyarli bo'sh.</b> 230 atom uchun 2 027 795 ta bo'linish bor, ulardan atigi 1 631 tasida ikkala tomon ham bo'sh emas. Uzunligi 2 va undan katta 26 335 katakning 404 tasi to'ladi, demo ma'lumotda bir katakda eng ko'pi bilan 4 ta belgi bor.</li>
+      <li><b>Formulalar faqat maxsus tuzilishda ishlaydi.</b> Ba'zi inputlarda «ochuvchi, ajratuvchi va yopuvchi» atomlar soniga asoslangan qisqa formula mavjud. Ammo u inputning maxsus tuzilishiga tayanadi va shartdagi HOH misolida ishlamaydi. CYK ikkala holatda ham to'g'ri.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. 1-qismda bitta qadam = bitta almashtirish, 2-qismda = CYK jadvalining bitta katagi (qisqa bo'laklardan uzunlariga). Jadvalda ustun = boshlanish joyi <code>i</code>, pastdan yuqoriga = bo'lak uzunligi <code>n</code>.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const EX_RULES = "e => H\ne => O\nH => HO\nH => OH\nO => HH\n\n";
+// sintetik demo ma'lumot
+const INPUT_TEXT = "Ko => KoMi\nKo => KoNu\nKo => MiKo\nKo => NuLpMiRp\nKo => TaLpNuSpMiRp\nMi => KoMi\nMi => MiVo\nMi => NuMi\nMi => VoLpNuRp\nNu => NuRu\nNu => RuLpTaRp\nNu => TaNu\nQa => KoLpRuRp\nQa => QaKo\nQa => QaLpKoSpRuRp\nQa => QaZu\nQa => RuQa\nRu => MiRu\nRu => QaLpZuSpMiRp\nRu => RuZu\nRu => ZuLpMiRp\nTa => MiTa\nTa => TaVo\nTa => VoLpMiRp\nVo => MiLpQaSpTaRp\nVo => QaLpTaRp\nVo => TaVo\nVo => VoQa\nZu => QaZu\nZu => RuLpQaRp\nZu => ZuRu\ne => QaKo\ne => RuTa\ne => VoNu\n\nTaLpRuLpMiTaVoLpNuRpTaRpSpTaVoLpTaNuRuRpRpRuLpTaRpVoLpRuLpTaRpRpTaKoNuRuRuLpKoLpZuKoMiRuZuLpVoLpNuRpRpRuQaZuRuRpLpZuLpRuLpTaRpRuMiMiLpQaSpTaRpRpZuLpMiRpRuLpQaRpQaQaKoTaLpNuMiRuRuQaLpZuSpMiVoRpSpKoMiRpZuMiRuZuLpNuTaVoLpNuRpRpQaLpZuKoMiRuSpRuLpTaRpRuKoMiMiRpSpKoNuMiRpRpLpMiLpQaLpRuLpTaRpRuZuLpMiRpRuMiKoNuSpZuLpVoLpNuRpRpRpSpTaRpLpRuLpTaTaVoRpMiTaVoMiLpQaSpTaRpVoRpRuQaLpNuMiVoLpKoNuVoQaLpNuRpTaVoLpNuRpLpQaSpTaRpNuTaVoLpTaNuRpRpMiLpRuQaSpVoLpMiRpRpRpRpRuLpTaRp";
+const DATASETS = {
+  hoh:    { text: EX_RULES + "HOH",    speed: 2,  title: "Misol: HOH" },
+  hohoho: { text: EX_RULES + "HOHOHO", speed: 3,  title: "Misol: HOHOHO" },
+  input:  { text: INPUT_TEXT,          speed: 40, title: "Demo ma'lumot" },
+};
+const MAXS = 100000, LS_KEY = "aoc15-d19-lang";
+const PART1_KEYS = ["rule", "find", "add", "ret1"];
+const CODE = {
+"python": [
+[
+"def replace_once(rules, molecule: str) -> set:",
+""
+],
+[
+"    # Bitta almashtirish bilan hosil bo'ladigan barcha HAR XIL molekulalar",
+"#"
+],
+[
+"    result = set()",
+"rule"
+],
+[
+"    for src, dst in rules:",
+"rule"
+],
+[
+"        # src ning har bir uchrashi (ustma-ust tushsa ham) alohida variant",
+"#"
+],
+[
+"        i = molecule.find(src)",
+"find"
+],
+[
+"        while i >= 0:",
+"find"
+],
+[
+"            result.add(molecule[:i] + dst + molecule[i + len(src):])",
+"add"
+],
+[
+"            i = molecule.find(src, i + 1)",
+"find"
+],
+[
+"    return result",
+"ret1"
+],
+[
+"",
+""
+],
+[
+"",
+""
+],
+[
+"def part1(text: str):",
+""
+],
+[
+"    rules, molecule = parse(text)",
+"ret1"
+],
+[
+"    return len(replace_once(rules, molecule))",
+"ret1"
+],
+[
+"",
+""
+],
+[
+"def build_grammar(rules):",
+""
+],
+[
+"    \"\"\"Qoidalarni ikkilik ko'rinishga keltiramiz: A -> B C (narx), unit: A -> B (narx 1).\"\"\"",
+"#"
+],
+[
+"    binary, unit = defaultdict(list), defaultdict(list)",
+"gram"
+],
+[
+"    for src, dst in rules:",
+"gram"
+],
+[
+"        parts = atoms(dst)",
+"gram"
+],
+[
+"        if len(parts) == 1:",
+"gram"
+],
+[
+"            unit[parts[0]].append(src)",
+"gram"
+],
+[
+"            continue",
+"gram"
+],
+[
+"        head, cost = src, 1",
+"gram"
+],
+[
+"        # Uzun o'ng tomon zanjirga bo'linadi; narx faqat birinchi bo'g'inda",
+"#"
+],
+[
+"        while len(parts) > 2:",
+"gram"
+],
+[
+"            rest = \"+\".join(parts[1:])",
+"gram"
+],
+[
+"            binary[(parts[0], rest)].append((head, cost))",
+"gram"
+],
+[
+"            head, cost, parts = rest, 0, parts[1:]",
+"gram"
+],
+[
+"        binary[(parts[0], parts[1])].append((head, cost))",
+"gram"
+],
+[
+"    return binary, unit",
+"gram"
+],
+[
+"",
+""
+],
+[
+"def close_units(cell: dict, unit) -> None:",
+""
+],
+[
+"    todo = list(cell)",
+"unit"
+],
+[
+"    while todo:",
+"unit"
+],
+[
+"        b = todo.pop()",
+"unit"
+],
+[
+"        for a in unit.get(b, ()):",
+"unit"
+],
+[
+"            if relax(cell, a, cell[b] + 1):",
+"unit"
+],
+[
+"                todo.append(a)",
+"unit"
+],
+[
+"",
+""
+],
+[
+"",
+""
+],
+[
+"def min_steps(rules, molecule: str) -> int:",
+""
+],
+[
+"    # CYK: cell[i][n] = i dan boshlangan n ta atomni qaysi belgidan, necha qadamda yasash mumkin",
+"#"
+],
+[
+"    binary, unit = build_grammar(rules)",
+"gram"
+],
+[
+"    tokens = atoms(molecule)",
+"init"
+],
+[
+"    size = len(tokens)",
+"init"
+],
+[
+"    table = [[{} for _ in range(size + 1)] for _ in range(size)]",
+"init"
+],
+[
+"    for n in range(1, size + 1):",
+"cell"
+],
+[
+"        for i in range(size - n + 1):",
+"cell"
+],
+[
+"            cell = table[i][n]",
+"cell"
+],
+[
+"            if n == 1:",
+"leaf"
+],
+[
+"                cell[tokens[i]] = 0",
+"leaf"
+],
+[
+"            for k in range(1, n):",
+"split"
+],
+[
+"                left, right = table[i][k], table[i + k][n - k]",
+"split"
+],
+[
+"                if not left or not right:",
+"split"
+],
+[
+"                    continue",
+"split"
+],
+[
+"                for b, cb in left.items():",
+"pair"
+],
+[
+"                    for c, cc in right.items():",
+"pair"
+],
+[
+"                        for a, w in binary.get((b, c), ()):",
+"pair"
+],
+[
+"                            relax(cell, a, cb + cc + w)",
+"pair"
+],
+[
+"            close_units(cell, unit)",
+"unit"
+],
+[
+"    return table[0][size].get(\"e\", -1)",
+"ret2"
+],
+[
+"",
+""
+],
+[
+"def part2(text: str):",
+""
+],
+[
+"    return min_steps(*parse(text))",
+"ret2"
+]
+],
+"java": [
+[
+"    // Bitta almashtirish bilan hosil bo'ladigan barcha HAR XIL molekulalar",
+"#"
+],
+[
+"    static Set<String> replaceOnce(List<Rule> rules, String molecule) {",
+""
+],
+[
+"        Set<String> result = new HashSet<>();",
+"rule"
+],
+[
+"        for (Rule r : rules) {",
+"rule"
+],
+[
+"            // from ning har bir uchrashi (ustma-ust tushsa ham) alohida variant",
+"#"
+],
+[
+"            for (int i = molecule.indexOf(r.from()); i >= 0; i = molecule.indexOf(r.from(), i + 1)) {",
+"find"
+],
+[
+"                result.add(molecule.substring(0, i) + r.to() + molecule.substring(i + r.from().length()));",
+"add"
+],
+[
+"            }",
+""
+],
+[
+"        }",
+""
+],
+[
+"        return result;",
+"ret1"
+],
+[
+"    }",
+""
+],
+[
+"",
+""
+],
+[
+"    static int part1(String data) {",
+""
+],
+[
+"        return replaceOnce(parseRules(data), parseMolecule(data)).size();",
+"ret1"
+],
+[
+"    }",
+""
+],
+[
+"",
+""
+],
+[
+"    // CYK: table[i][n] = i dan boshlangan n ta atomni qaysi belgidan, necha qadamda yasash mumkin",
+"#"
+],
+[
+"    static int part2(String data) {",
+""
+],
+[
+"        Map<Pair, List<Head>> binary = new HashMap<>(); // A -> B C",
+"gram"
+],
+[
+"        Map<String, List<String>> unit = new HashMap<>(); // A -> B (1 qadam)",
+"gram"
+],
+[
+"        for (Rule r : parseRules(data)) {",
+"gram"
+],
+[
+"            List<String> parts = atoms(r.to());",
+"gram"
+],
+[
+"            if (parts.size() == 1) {",
+"gram"
+],
+[
+"                unit.computeIfAbsent(parts.get(0), k -> new ArrayList<>()).add(r.from());",
+"gram"
+],
+[
+"                continue;",
+"gram"
+],
+[
+"            }",
+""
+],
+[
+"            String head = r.from();",
+"gram"
+],
+[
+"            int cost = 1;",
+"gram"
+],
+[
+"            // Uzun o'ng tomon zanjirga bo'linadi; narx faqat birinchi bo'g'inda",
+"#"
+],
+[
+"            while (parts.size() > 2) {",
+"gram"
+],
+[
+"                String rest = String.join(\"+\", parts.subList(1, parts.size()));",
+"gram"
+],
+[
+"                binary.computeIfAbsent(new Pair(parts.get(0), rest), k -> new ArrayList<>()).add(new Head(head, cost));",
+"gram"
+],
+[
+"                head = rest;",
+"gram"
+],
+[
+"                cost = 0;",
+"gram"
+],
+[
+"                parts = parts.subList(1, parts.size());",
+"gram"
+],
+[
+"            }",
+""
+],
+[
+"            binary.computeIfAbsent(new Pair(parts.get(0), parts.get(1)), k -> new ArrayList<>()).add(new Head(head, cost));",
+"gram"
+],
+[
+"        }",
+""
+],
+[
+"",
+""
+],
+[
+"        List<String> tokens = atoms(parseMolecule(data));",
+"init"
+],
+[
+"        int size = tokens.size();",
+"init"
+],
+[
+"        List<List<Map<String, Integer>>> table = new ArrayList<>();",
+"init"
+],
+[
+"        for (int i = 0; i < size; i++) {",
+"init"
+],
+[
+"            List<Map<String, Integer>> row = new ArrayList<>();",
+"init"
+],
+[
+"            for (int n = 0; n <= size; n++) row.add(new HashMap<>());",
+"init"
+],
+[
+"            table.add(row);",
+"init"
+],
+[
+"        }",
+""
+],
+[
+"        for (int n = 1; n <= size; n++) {",
+"cell"
+],
+[
+"            for (int i = 0; i + n <= size; i++) {",
+"cell"
+],
+[
+"                Map<String, Integer> cell = table.get(i).get(n);",
+"cell"
+],
+[
+"                if (n == 1) cell.put(tokens.get(i), 0);",
+"leaf"
+],
+[
+"                for (int k = 1; k < n; k++) {",
+"split"
+],
+[
+"                    Map<String, Integer> left = table.get(i).get(k), right = table.get(i + k).get(n - k);",
+"split"
+],
+[
+"                    if (left.isEmpty() || right.isEmpty()) continue;",
+"split"
+],
+[
+"                    for (var b : left.entrySet())",
+"pair"
+],
+[
+"                        for (var c : right.entrySet())",
+"pair"
+],
+[
+"                            for (Head h : binary.getOrDefault(new Pair(b.getKey(), c.getKey()), List.of()))",
+"pair"
+],
+[
+"                                relax(cell, h.symbol(), b.getValue() + c.getValue() + h.cost());",
+"pair"
+],
+[
+"                }",
+""
+],
+[
+"                ArrayDeque<String> todo = new ArrayDeque<>(cell.keySet());",
+"unit"
+],
+[
+"                while (!todo.isEmpty()) {",
+"unit"
+],
+[
+"                    String b = todo.pop();",
+"unit"
+],
+[
+"                    for (String a : unit.getOrDefault(b, List.of()))",
+"unit"
+],
+[
+"                        if (relax(cell, a, cell.get(b) + 1)) todo.push(a);",
+"unit"
+],
+[
+"                }",
+""
+],
+[
+"            }",
+""
+],
+[
+"        }",
+""
+],
+[
+"        return table.get(0).get(size).getOrDefault(\"e\", -1);",
+"ret2"
+],
+[
+"    }",
+""
+],
+[
+"}",
+""
+]
+],
+"go": [
+[
+"// Bitta almashtirish bilan hosil bo'ladigan barcha HAR XIL molekulalar",
+"#"
+],
+[
+"func day19ReplaceOnce(rules []day19Rule, molecule string) map[string]bool {",
+""
+],
+[
+"\tresult := map[string]bool{}",
+"rule"
+],
+[
+"\tfor _, r := range rules {",
+"rule"
+],
+[
+"\t\t// from ning har bir uchrashi (ustma-ust tushsa ham) alohida variant",
+"#"
+],
+[
+"\t\tfor i := 0; i+len(r.from) <= len(molecule); i++ {",
+"find"
+],
+[
+"\t\t\tif strings.HasPrefix(molecule[i:], r.from) {",
+"find"
+],
+[
+"\t\t\t\tresult[molecule[:i]+r.to+molecule[i+len(r.from):]] = true",
+"add"
+],
+[
+"\t\t\t}",
+""
+],
+[
+"\t\t}",
+""
+],
+[
+"\t}",
+""
+],
+[
+"\treturn result",
+"ret1"
+],
+[
+"}",
+""
+],
+[
+"",
+""
+],
+[
+"func Day19Part1(input string) string {",
+""
+],
+[
+"\trules, molecule := day19Parse(input)",
+"ret1"
+],
+[
+"\treturn strconv.Itoa(len(day19ReplaceOnce(rules, molecule)))",
+"gram"
+],
+[
+"}",
+""
+],
+[
+"",
+""
+],
+[
+"// CYK: table[i][n] = i dan boshlangan n ta atomni qaysi belgidan, necha qadamda yasash mumkin",
+"#"
+],
+[
+"func day19MinSteps(rules []day19Rule, molecule string) int {",
+"gram"
+],
+[
+"\tbinary := map[[2]string][]day19Head{} // A -> B C",
+"gram"
+],
+[
+"\tunit := map[string][]string{}         // A -> B (1 qadam)",
+"gram"
+],
+[
+"\tfor _, r := range rules {",
+"gram"
+],
+[
+"\t\tparts := day19Atom.FindAllString(r.to, -1)",
+"gram"
+],
+[
+"\t\tif len(parts) == 1 {",
+"gram"
+],
+[
+"\t\t\tunit[parts[0]] = append(unit[parts[0]], r.from)",
+"gram"
+],
+[
+"\t\t\tcontinue",
+"gram"
+],
+[
+"\t\t}",
+""
+],
+[
+"\t\thead, cost := r.from, 1",
+"gram"
+],
+[
+"\t\t// Uzun o'ng tomon zanjirga bo'linadi; narx faqat birinchi bo'g'inda",
+"#"
+],
+[
+"\t\tfor len(parts) > 2 {",
+"gram"
+],
+[
+"\t\t\trest := strings.Join(parts[1:], \"+\")",
+"gram"
+],
+[
+"\t\t\tkey := [2]string{parts[0], rest}",
+"gram"
+],
+[
+"\t\t\tbinary[key] = append(binary[key], day19Head{head, cost})",
+"gram"
+],
+[
+"\t\t\thead, cost, parts = rest, 0, parts[1:]",
+"gram"
+],
+[
+"\t\t}",
+""
+],
+[
+"\t\tkey := [2]string{parts[0], parts[1]}",
+"gram"
+],
+[
+"\t\tbinary[key] = append(binary[key], day19Head{head, cost})",
+"gram"
+],
+[
+"\t}",
+""
+],
+[
+"",
+""
+],
+[
+"\ttokens := day19Atom.FindAllString(molecule, -1)",
+"gram"
+],
+[
+"\tsize := len(tokens)",
+"gram"
+],
+[
+"\ttable := make([][]map[string]int, size)",
+"gram"
+],
+[
+"\tfor i := range table {",
+"gram"
+],
+[
+"\t\ttable[i] = make([]map[string]int, size+1)",
+"gram"
+],
+[
+"\t}",
+""
+],
+[
+"\tfor n := 1; n <= size; n++ {",
+"gram"
+],
+[
+"\t\tfor i := 0; i+n <= size; i++ {",
+"gram"
+],
+[
+"\t\t\tcell := map[string]int{}",
+"gram"
+],
+[
+"\t\t\tif n == 1 {",
+"gram"
+],
+[
+"\t\t\t\tcell[tokens[i]] = 0",
+"gram"
+],
+[
+"\t\t\t}",
+""
+],
+[
+"\t\t\tfor k := 1; k < n; k++ {",
+"gram"
+],
+[
+"\t\t\t\tleft, right := table[i][k], table[i+k][n-k]",
+"gram"
+],
+[
+"\t\t\t\tif len(left) == 0 || len(right) == 0 {",
+"gram"
+],
+[
+"\t\t\t\t\tcontinue",
+"gram"
+],
+[
+"\t\t\t\t}",
+""
+],
+[
+"\t\t\t\tfor b, cb := range left {",
+"gram"
+],
+[
+"\t\t\t\t\tfor c, cc := range right {",
+"gram"
+],
+[
+"\t\t\t\t\t\tfor _, h := range binary[[2]string{b, c}] {",
+"gram"
+],
+[
+"\t\t\t\t\t\t\tday19Relax(cell, h.symbol, cb+cc+h.cost)",
+"gram"
+],
+[
+"\t\t\t\t\t\t}",
+""
+],
+[
+"\t\t\t\t\t}",
+""
+],
+[
+"\t\t\t\t}",
+""
+],
+[
+"\t\t\t}",
+""
+],
+[
+"\t\t\tvar todo []string",
+"gram"
+],
+[
+"\t\t\tfor s := range cell {",
+"gram"
+],
+[
+"\t\t\t\ttodo = append(todo, s)",
+"gram"
+],
+[
+"\t\t\t}",
+""
+],
+[
+"\t\t\tfor len(todo) > 0 {",
+"gram"
+],
+[
+"\t\t\t\tb := todo[len(todo)-1]",
+"gram"
+],
+[
+"\t\t\t\ttodo = todo[:len(todo)-1]",
+"gram"
+],
+[
+"\t\t\t\tfor _, a := range unit[b] {",
+"gram"
+],
+[
+"\t\t\t\t\tif day19Relax(cell, a, cell[b]+1) {",
+"gram"
+],
+[
+"\t\t\t\t\t\ttodo = append(todo, a)",
+"gram"
+],
+[
+"\t\t\t\t\t}",
+""
+],
+[
+"\t\t\t\t}",
+""
+],
+[
+"\t\t\t}",
+""
+],
+[
+"\t\t\ttable[i][n] = cell",
+"gram"
+],
+[
+"\t\t}",
+""
+],
+[
+"\t}",
+""
+],
+[
+"\tif steps, ok := table[0][size][\"e\"]; ok {",
+"gram"
+],
+[
+"\t\treturn steps",
+"gram"
+],
+[
+"\t}",
+""
+],
+[
+"\treturn -1",
+"gram"
+],
+[
+"}",
+""
+],
+[
+"",
+""
+],
+[
+"func Day19Part2(input string) string {",
+"gram"
+],
+[
+"\trules, molecule := day19Parse(input)",
+"gram"
+],
+[
+"\treturn strconv.Itoa(day19MinSteps(rules, molecule))",
+"ret2"
+],
+[
+"}",
+""
+]
+],
+"rust": [
+[
+"// Bitta almashtirish bilan hosil bo'ladigan barcha HAR XIL molekulalar",
+"#"
+],
+[
+"fn replace_once(rules: &[(&str, &str)], molecule: &str) -> HashSet<String> {",
+""
+],
+[
+"    let mut result = HashSet::new();",
+"rule"
+],
+[
+"    for &(from, to) in rules {",
+"rule"
+],
+[
+"        // from ning har bir uchrashi (ustma-ust tushsa ham) alohida variant",
+"#"
+],
+[
+"        for (i, _) in molecule.char_indices() {",
+"find"
+],
+[
+"            if molecule[i..].starts_with(from) {",
+"find"
+],
+[
+"                result.insert(format!(",
+"add"
+],
+[
+"                    \"{}{}{}\",",
+"add"
+],
+[
+"                    &molecule[..i],",
+"add"
+],
+[
+"                    to,",
+"add"
+],
+[
+"                    &molecule[i + from.len()..]",
+"add"
+],
+[
+"                ));",
+"add"
+],
+[
+"            }",
+""
+],
+[
+"        }",
+""
+],
+[
+"    }",
+""
+],
+[
+"    result",
+"ret1"
+],
+[
+"}",
+""
+],
+[
+"",
+""
+],
+[
+"pub fn part1(input: &str) -> String {",
+""
+],
+[
+"    let (rules, molecule) = parse(input);",
+"ret1"
+],
+[
+"    replace_once(&rules, molecule).len().to_string()",
+"ret1"
+],
+[
+"}",
+""
+],
+[
+"",
+""
+],
+[
+"// CYK: table[i][n] = i dan boshlangan n ta atomni qaysi belgidan, necha qadamda yasash mumkin",
+"#"
+],
+[
+"fn min_steps(rules: &[(&str, &str)], molecule: &str) -> Option<u32> {",
+""
+],
+[
+"    let mut binary: HashMap<(String, String), Vec<(String, u32)>> = HashMap::new(); // A -> B C",
+"gram"
+],
+[
+"    let mut unit: HashMap<String, Vec<String>> = HashMap::new(); // A -> B (1 qadam)",
+"gram"
+],
+[
+"    for &(from, to) in rules {",
+"gram"
+],
+[
+"        let mut parts = atoms(to);",
+"gram"
+],
+[
+"        if parts.len() == 1 {",
+"gram"
+],
+[
+"            unit.entry(parts.remove(0))",
+"gram"
+],
+[
+"                .or_default()",
+"gram"
+],
+[
+"                .push(from.to_string());",
+"gram"
+],
+[
+"            continue;",
+"gram"
+],
+[
+"        }",
+""
+],
+[
+"        let (mut head, mut cost) = (from.to_string(), 1);",
+"gram"
+],
+[
+"        // Uzun o'ng tomon zanjirga bo'linadi; narx faqat birinchi bo'g'inda",
+"#"
+],
+[
+"        while parts.len() > 2 {",
+"gram"
+],
+[
+"            let first = parts.remove(0);",
+"gram"
+],
+[
+"            let rest = parts.join(\"+\");",
+"gram"
+],
+[
+"            binary",
+"gram"
+],
+[
+"                .entry((first, rest.clone()))",
+"gram"
+],
+[
+"                .or_default()",
+"gram"
+],
+[
+"                .push((head, cost));",
+"gram"
+],
+[
+"            (head, cost) = (rest, 0);",
+"gram"
+],
+[
+"        }",
+""
+],
+[
+"        binary",
+"gram"
+],
+[
+"            .entry((parts[0].clone(), parts[1].clone()))",
+"gram"
+],
+[
+"            .or_default()",
+"gram"
+],
+[
+"            .push((head, cost));",
+"gram"
+],
+[
+"    }",
+""
+],
+[
+"",
+""
+],
+[
+"    let tokens = atoms(molecule);",
+"init"
+],
+[
+"    let size = tokens.len();",
+"init"
+],
+[
+"    let mut table: Vec<Vec<HashMap<String, u32>>> = vec![vec![HashMap::new(); size + 1]; size];",
+"init"
+],
+[
+"    for n in 1..=size {",
+"cell"
+],
+[
+"        for i in 0..=size - n {",
+"cell"
+],
+[
+"            let mut cell = HashMap::new();",
+"cell"
+],
+[
+"            if n == 1 {",
+"leaf"
+],
+[
+"                cell.insert(tokens[i].clone(), 0);",
+"leaf"
+],
+[
+"            }",
+""
+],
+[
+"            for k in 1..n {",
+"split"
+],
+[
+"                let (left, right) = (&table[i][k], &table[i + k][n - k]);",
+"split"
+],
+[
+"                if left.is_empty() || right.is_empty() {",
+"split"
+],
+[
+"                    continue;",
+"split"
+],
+[
+"                }",
+""
+],
+[
+"                for (b, cb) in left {",
+"pair"
+],
+[
+"                    for (c, cc) in right {",
+"pair"
+],
+[
+"                        if let Some(heads) = binary.get(&(b.clone(), c.clone())) {",
+"pair"
+],
+[
+"                            for (a, w) in heads {",
+"pair"
+],
+[
+"                                relax(&mut cell, a, cb + cc + w);",
+"pair"
+],
+[
+"                            }",
+""
+],
+[
+"                        }",
+""
+],
+[
+"                    }",
+""
+],
+[
+"                }",
+""
+],
+[
+"            }",
+""
+],
+[
+"            let mut todo: Vec<String> = cell.keys().cloned().collect();",
+"unit"
+],
+[
+"            while let Some(b) = todo.pop() {",
+"unit"
+],
+[
+"                for a in unit.get(&b).into_iter().flatten() {",
+"unit"
+],
+[
+"                    let cost = cell[&b] + 1;",
+"unit"
+],
+[
+"                    if relax(&mut cell, a, cost) {",
+"unit"
+],
+[
+"                        todo.push(a.clone());",
+"unit"
+],
+[
+"                    }",
+""
+],
+[
+"                }",
+""
+],
+[
+"            }",
+""
+],
+[
+"            table[i][n] = cell;",
+"cell"
+],
+[
+"        }",
+""
+],
+[
+"    }",
+""
+],
+[
+"    table.first()?.get(size)?.get(\"e\").copied()",
+"ret2"
+],
+[
+"}",
+""
+],
+[
+"",
+""
+],
+[
+"pub fn part2(input: &str) -> String {",
+""
+],
+[
+"    let (rules, molecule) = parse(input);",
+"gram"
+],
+[
+"    min_steps(&rules, molecule).map_or(\"-1\".to_string(), |s| s.to_string())",
+"ret2"
+],
+[
+"}",
+""
+]
+]
+};
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+let speed = 10;
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s"; }
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  renderCode();
+}
+function renderCode() {
+  const keys = activeKeys(), pre = $("code");
+  pre.innerHTML = CODE[lang].map(([t, k]) => {
+    const hit = k && k !== "#" ? k.split(" ").filter(x => keys.includes(x)) : [];
+    const cls = k === "#" ? "cm" : hit.length ? (hit.some(x => PART1_KEYS.includes(x)) ? "on" : "on on2") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  const el = pre.querySelector(".on");
+  if (el) {
+    const top = el.offsetTop - pre.offsetTop, h = pre.clientHeight;
+    if (top < pre.scrollTop || top > pre.scrollTop + h - 30) pre.scrollTop = Math.max(0, top - h / 3);
+  }
+}
+let playing = false, acc = 0, last = 0, dirty = true;
+function syncButtons() {
+  const done = isDone();
+  $("play").textContent = playing ? "Pauza" : done ? "Qaytadan o'ynatish" : started() ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+  $("skip").disabled = S.phase !== "start" && S.phase !== "p1";
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    acc += dt / 1000 * speed;
+    let n = Math.floor(acc); acc -= n;
+    if (n > 0) {
+      const t0 = performance.now(), before = S.phase;
+      while (n-- > 0) {
+        if (!step()) break;
+        if (S.phase === "p1done" || performance.now() - t0 > 40) { acc = 0; break; }
+      }
+      dirty = true;
+      if (isDone() || (S.phase === "p1done" && before !== "p1done")) { if (isDone()) playing = false; else acc = -speed * 0.8; syncButtons(); }
+      else if (before !== S.phase) syncButtons();
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && isDone()) { reset(); playing = true; }
+  else playing = !playing;
+  acc = 1; dirty = true; syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; finish(); dirty = true; syncButtons(); };
+$("skip").onclick = () => { while (S.phase === "start" || S.phase === "p1") step(); if (S.phase === "p1done") step(); acc = 0; dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+const viewer = InputViewer.create($("inview"), { stats: (t) => t.split("\n").filter(l => l.includes("=>")).length + " ta qoida" });
+
+// ---------- o'qish va algoritm (kod bilan bir xil) ----------
+function parse(text) {
+  const lines = text.trim().split("\n"), rules = [];
+  lines.forEach((l, li) => { const p = l.trim().split(" => "); if (p.length === 2) rules.push({ from: p[0], to: p[1], line: li }); });
+  return { rules, molecule: lines[lines.length - 1].trim(), molLine: lines.length - 1 };
+}
+const atoms = (m) => m.match(/[A-Z][a-z]?|e/g) || [];
+function buildGrammar(rules) {
+  const binary = new Map(), unit = new Map();
+  const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  for (const r of rules) {
+    let parts = atoms(r.to);
+    if (parts.length === 1) { push(unit, parts[0], r.from); continue; }
+    let head = r.from, cost = 1;
+    while (parts.length > 2) {
+      const rest = parts.slice(1).join("+");
+      push(binary, parts[0] + " " + rest, [head, cost]);
+      head = rest; cost = 0; parts = parts.slice(1);
+    }
+    push(binary, parts[0] + " " + parts[1], [head, cost]);
+  }
+  return { binary, unit };
+}
+function relax(cell, sym, cost, from) {
+  const old = cell.get(sym);
+  if (old !== undefined && old.cost <= cost) return false;
+  cell.set(sym, { cost, from });
+  return true;
+}
+
+// ---------- holat ----------
+// bosqichlar: start → p1 × (almashtirishlar) → p1done → p2init → cell × n(n+1)/2 → done
+let S;
+function load(name, finished) {
+  const ds = DATASETS[name], P = parse(ds.text);
+  // 1-qism: almashtirishlar ketma-ketligi (qoida tartibi, keyin joylashuv)
+  const events = [];
+  P.rules.forEach((r, ri) => { for (let i = P.molecule.indexOf(r.from); i >= 0; i = P.molecule.indexOf(r.from, i + 1)) events.push([ri, i]); });
+  const tok = atoms(P.molecule), charAtom = [];
+  tok.forEach((a, k) => { for (let j = 0; j < a.length; j++) charAtom.push(k); });
+  S = { name, P, events, tok, charAtom, e: -1, set: new Set(), dup: 0, isDup: false, phase: "start",
+        n: 0, i: 0, table: null, g: null, cellNo: 0, cells: tok.length * (tok.length + 1) / 2, full: 0, splits: 0, both: 0,
+        cur: null, lastFull: null, ans: [null, null] };
+  for (const k of Object.keys(DATASETS)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  viewer.setText(ds.text, name === "input" ? "Demo ma'lumot" : "Misol");
+  setSpeedFromValue(speedToSlider(ds.speed));
+  const cv = $("cyk"); cv.width = cv.height = Math.max(tok.length, 1);
+  const small = tok.length <= 12;
+  cv.hidden = small; $("tri").hidden = !small;
+  $("mol").innerHTML = tok.map(a => `<span>${a}</span>`).join("");
+  $("mol2").innerHTML = $("mol").innerHTML;
+  molHit = []; spanHit = [0, 0];
+  if (finished) finish();
+  dirty = true; syncButtons();
+}
+function reset() { load(S.name, false); }
+const isDone = () => S.phase === "done";
+const started = () => S.phase !== "start";
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let colors = null;
+function paint(i, n, cell) {
+  if (!colors) colors = { empty: css("--line"), atom: css("--cold"), mid: css("--good") };
+  const ctx = $("cyk").getContext("2d");
+  let c = colors.empty;
+  if (cell.size) c = [...cell.keys()].some(s => !s.includes("+")) ? colors.atom : colors.mid;
+  ctx.fillStyle = c; ctx.fillRect(i, S.tok.length - n, 1, 1);
+}
+function computeCell(i, n) {
+  const cell = new Map(), tab = S.table, b = S.g.binary;
+  if (n === 1) cell.set(S.tok[i], { cost: 0, from: null });
+  let splits = 0, both = 0, hit = null;
+  for (let k = 1; k < n; k++) {
+    splits++;
+    const L = tab[i][k], R = tab[i + k][n - k];
+    if (!L.size || !R.size) continue;
+    both++;
+    for (const [x, cx] of L) for (const [y, cy] of R) {
+      const hs = b.get(x + " " + y);
+      if (hs) for (const [a, w] of hs) if (relax(cell, a, cx.cost + cy.cost + w, [k, x, y])) hit = { k, x, y, a, cx: cx.cost, cy: cy.cost, w };
+    }
+  }
+  const units = [];
+  const todo = [...cell.keys()];
+  while (todo.length) {
+    const s = todo.pop();
+    for (const a of S.g.unit.get(s) || []) if (relax(cell, a, cell.get(s).cost + 1, ["unit", s])) { todo.push(a); units.push(`${a} => ${s}`); }
+  }
+  tab[i][n] = cell;
+  S.splits += splits; S.both += both;
+  if (cell.size) S.full++;
+  S.cur = { i, n, cell, splits, both, hit, units };
+  if (cell.size && n > 1) S.lastFull = S.cur;
+  paint(i, n, cell);
+}
+function step() {
+  switch (S.phase) {
+    case "start": case "p1": {
+      if (S.e + 1 < S.events.length) {
+        S.e++; S.phase = "p1";
+        const [ri, at] = S.events[S.e], r = S.P.rules[ri];
+        const m = S.P.molecule.slice(0, at) + r.to + S.P.molecule.slice(at + r.from.length);
+        S.isDup = S.set.has(m); if (S.isDup) S.dup++; else S.set.add(m);
+        return true;
+      }
+      S.phase = "p1done"; S.ans[0] = S.set.size; return true;
+    }
+    case "p1done": {
+      S.g = buildGrammar(S.P.rules);
+      const N = S.tok.length;
+      S.table = Array.from({ length: N }, () => new Array(N + 1).fill(null));
+      const cv = $("cyk"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); colors = null;
+      S.n = 1; S.i = -1; S.phase = "p2init"; return true;
+    }
+    case "p2init": case "cell": {
+      const N = S.tok.length;
+      if (S.i + 1 <= N - S.n) S.i++;
+      else if (S.n < N) { S.n++; S.i = 0; }
+      else { S.phase = "done"; const t = S.table[0][N].get("e"); S.ans[1] = t ? t.cost : -1; return true; }
+      S.phase = "cell"; S.cellNo++; computeCell(S.i, S.n); return true;
+    }
+  }
+  return false;
+}
+function finish() { while (step()); }
+
+function activeKeys() {
+  switch (S.phase) {
+    case "start": case "p1": return ["rule", "find", "add"];
+    case "p1done": return ["ret1"];
+    case "p2init": return ["gram", "init"];
+    case "cell": {
+      const c = S.cur, k = ["cell"];
+      if (c.n === 1) k.push("leaf"); else { k.push("split"); if (c.both) k.push("pair"); }
+      k.push("unit"); return k;
+    }
+    default: return ["ret2"];
+  }
+}
+
+// ---------- chizish ----------
+let molHit = [], spanHit = [0, 0];
+function win(before, mid, after, cls) {
+  const l = before.length > 26 ? "…" + before.slice(-26) : before, r = after.length > 26 ? after.slice(0, 26) + "…" : after;
+  return `${esc(l)}<mark class="${cls}">${esc(mid)}</mark>${esc(r)}`;
+}
+const symName = (s) => s.includes("+") ? "«" + s.replace(/\+/g, "") + "» bo'g'ini" : s;
+const symShort = (s) => s.includes("+") ? "«" + s.replace(/\+/g, "") + "»" : s;
+function renderP1() {
+  const s = S;
+  const ev = s.phase === "p1" ? s.events[s.e] : null, chips = $("mol").children;
+  molHit.forEach(k => chips[k] && chips[k].classList.remove("hit")); molHit = [];
+  if (ev) {
+    const [ri, at] = ev, r = s.P.rules[ri], m = s.P.molecule;
+    const a = s.charAtom[at], b = s.charAtom[at + r.from.length - 1];
+    for (let k = a; k <= b; k++) { chips[k].classList.add("hit"); molHit.push(k); }
+    const box = $("mol"), el = chips[a];
+    const top = el.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - 24) box.scrollTop = Math.max(0, top - 60);
+    $("rule").textContent = r.from + " => " + r.to;
+    $("at").textContent = `belgi ${at + 1}, atom ${a + 1}`;
+    $("badge").hidden = false; $("badge").textContent = s.isDup ? "takror: to'plam o'zgarmadi" : "yangi molekula"; $("badge").className = "badge" + (s.isDup ? " dup" : "");
+    $("before").innerHTML = "<small>oldin</small>" + win(m.slice(0, at), r.from, m.slice(at + r.from.length), "old");
+    $("after").innerHTML = "<small>keyin</small>" + win(m.slice(0, at), r.to, m.slice(at + r.from.length), "");
+  } else {
+    $("rule").textContent = "—"; $("at").textContent = ""; $("badge").hidden = true;
+    $("before").innerHTML = "<small>molekula</small>" + esc(s.P.molecule.slice(0, 60)) + (s.P.molecule.length > 60 ? "…" : "");
+    $("after").innerHTML = "<small>keyin</small>—";
+  }
+}
+function cellList(cell) {
+  if (!cell.size) return "bo'sh: bu bo'lakni hech bir belgidan yasab bo'lmaydi";
+  return [...cell].map(([sym, v]) => `<mark>${esc(symName(sym))}</mark> ${v.cost} qadam`).join(" · ");
+}
+function renderP2() {
+  const s = S, c = s.cur, N = s.tok.length, chips = $("mol2").children;
+  for (let k = spanHit[0]; k < spanHit[1]; k++) chips[k] && chips[k].classList.remove("spn");
+  spanHit = [0, 0];
+  const done = s.phase === "done";
+  const shown = done ? { i: 0, n: N, cell: s.table[0][N] } : s.phase === "cell" ? c : null;
+  if (shown) {
+    for (let k = shown.i; k < shown.i + shown.n; k++) chips[k].classList.add("spn");
+    spanHit = [shown.i, shown.i + shown.n];
+    const box = $("mol2"), el = chips[shown.i], top = el.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - 24) box.scrollTop = Math.max(0, top - 60);
+    const span = s.tok.slice(shown.i, shown.i + shown.n).join("");
+    $("cellbar").innerHTML = `<span>table[<b>${shown.i}</b>][<b>${shown.n}</b>]</span><span>bo'lak: ${esc(span.length > 48 ? span.slice(0, 46) + "…" : span)}</span>`;
+    $("cellinfo").innerHTML = "<small>katakda</small>" + cellList(shown.cell);
+  } else {
+    $("cellbar").innerHTML = `<span>grammatika: ${s.g.binary.size} xil juftlik, ${[...s.g.unit.values()].reduce((a, v) => a + v.length, 0)} ta bitta atomli qoida</span>`;
+    $("cellinfo").innerHTML = "<small>katakda</small>—";
+  }
+  const f = s.lastFull;
+  if (f && f.hit) {
+    const h = f.hit, left = s.tok.slice(f.i, f.i + h.k).join(""), right = s.tok.slice(f.i + h.k, f.i + f.n).join("");
+    const cut = (t) => t.length > 22 ? t.slice(0, 20) + "…" : t;
+    $("splitinfo").innerHTML = `<small>oxirgi topilgan bo'linish</small>table[${f.i}][${f.n}], k = ${h.k}: <mark class="old">${esc(symShort(h.x))}</mark> (${esc(cut(left))}, ${h.cx}) + <mark class="old">${esc(symShort(h.y))}</mark> (${esc(cut(right))}, ${h.cy}) → <mark>${esc(symShort(h.a))}</mark> = ${h.cx} + ${h.cy} + ${h.w}`;
+  } else if (f && f.units.length) $("splitinfo").innerHTML = "<small>oxirgi topilgan</small>" + esc(f.units.join(", "));
+  else $("splitinfo").innerHTML = "<small>oxirgi topilgan bo'linish</small>—";
+  $("n-full").textContent = fmt(s.full); $("n-split").textContent = fmt(s.splits); $("n-both").textContent = fmt(s.both);
+  if (N <= 12) {
+    let h = "<table>";
+    for (let n = N; n >= 1; n--) {
+      h += `<tr><th class="r">n=${n}</th>`;
+      for (let i = 0; i <= N - n; i++) {
+        const cell = s.table[i][n], isCur = s.phase === "cell" && c.i === i && c.n === n;
+        const cls = [cell && cell.size ? "full" : "", isCur ? "cur" : "", done && n === N ? "top" : ""].join(" ");
+        h += `<td class="${cls}">${!cell ? "" : cell.size ? [...cell].map(([sym, v]) => `<span>${esc(symShort(sym))}:${v.cost}</span>`).join("") : "∅"}</td>`;
+      }
+      h += "</tr>";
+    }
+    h += "<tr><th></th>" + s.tok.map((a, i) => `<th>${i}: ${a}</th>`).join("") + "</tr></table>";
+    $("tri").innerHTML = h;
+  } else {
+    // joriy katak belgisi: avvalgisini qayta bo'yab, yangisini to'q sariq qilamiz
+    if (s.mark) paint(s.mark.i, s.mark.n, s.table[s.mark.i][s.mark.n]);
+    s.mark = null;
+    if (s.phase === "cell") { const ctx = $("cyk").getContext("2d"); ctx.fillStyle = css("--amber"); ctx.fillRect(c.i, N - c.n, 1, 1); s.mark = { i: c.i, n: c.n }; }
+  }
+}
+function render() {
+  const s = S, p2 = ["p2init", "cell", "done"].includes(s.phase);
+  $("view1").style.display = p2 ? "none" : "grid";
+  $("view2").style.display = p2 ? "grid" : "none";
+  $("stage-title").textContent = DATASETS[s.name].title + (p2 ? " · 2-qism: CYK jadvali" : " · 1-qism: bitta almashtirish");
+  if (!p2) {
+    renderP1();
+    $("stats").innerHTML = `<span>almashtirish: <b>${fmt(s.e + 1)}</b> / <b>${fmt(s.events.length)}</b></span><span>atomlar: <b>${s.tok.length}</b></span>`;
+    $("bar").style.width = (s.events.length ? (s.e + 1) / s.events.length * 100 : 0) + "%";
+  } else {
+    renderP2();
+    $("stats").innerHTML = `<span>katak: <b>${fmt(s.cellNo)}</b> / <b>${fmt(s.cells)}</b></span><span>uzunlik n: <b>${s.cellNo ? s.n : 0}</b> / <b>${s.tok.length}</b></span>`;
+    $("bar").style.width = (s.cellNo / s.cells * 100) + "%";
+  }
+  $("n-made").textContent = fmt(s.e + 1); $("n-set").textContent = fmt(s.set.size); $("n-dup").textContent = fmt(s.dup);
+  const ev = s.phase === "p1" ? s.events[s.e] : null;
+  viewer.setCursor(ev ? s.P.rules[ev[0]].line : (s.phase === "p2init" || s.phase === "cell" ? s.P.molLine : null));
+
+  const subs = [`${fmt(s.events.length)} ta almashtirish, ${fmt(s.dup)} tasi takror`, `${s.tok.length} atomli molekula, table[0][${s.tok.length}]["e"]`];
+  s.ans.forEach((v, k) => {
+    const p = k + 1;
+    $("p" + p + "-val").textContent = v === null ? "—" : fmt(v);
+    $("p" + p + "-val").className = "big" + (v === null ? " wait" : "");
+    $("p" + p + "-pill").textContent = v === null ? "jarayonda" : "yakuniy javob";
+    $("p" + p + "-sub").textContent = v === null ? "" : subs[k];
+  });
+  renderCode(); renderMem();
+}
+function renderMem() {
+  const s = S, p2 = ["p2init", "cell", "done"].includes(s.phase);
+  $("mem-panel").className = "panel " + (p2 ? "part2" : "part1");
+  $("phase").textContent = { start: "boshlash", p1: "1-qism", p1done: "1-qism tayyor", p2init: "grammatika", cell: "CYK", done: "tugadi" }[s.phase];
+  let cap = "";
+  if (s.phase === "start") cap = `${s.P.rules.length} ta qoida va ${s.tok.length} atomli molekula. Har bir qoidaning har bir uchrashida bitta almashtirish qilib, natijani to'plamga solamiz.`;
+  else if (s.phase === "p1") {
+    const [ri, at] = s.events[s.e], r = s.P.rules[ri];
+    cap = `<code>${esc(r.from)} =&gt; ${esc(r.to)}</code> ${at + 1}-belgida. ${s.isDup ? "Bu molekula <b>allaqachon bor</b>: to'plam hajmi o'zgarmaydi." : "<b>Yangi</b> molekula to'plamga qo'shildi."}`;
+  } else if (s.phase === "p1done") cap = `Barcha almashtirishlar tugadi. To'plamda <b>${s.set.size}</b> ta har xil molekula. Endi 2-qism.`;
+  else if (s.phase === "p2init") cap = `Qoidalar ikkilik ko'rinishga keltirildi: <code>A -&gt; B C</code>. Uzun o'ng tomon zanjirga bo'linadi, 1 qadam narxi faqat birinchi bo'g'inda. Jadval qisqa bo'laklardan boshlab to'ldiriladi.`;
+  else if (s.phase === "cell") {
+    const c = s.cur;
+    cap = c.n === 1
+      ? `Uzunligi 1: bo'lak <code>${s.tok[c.i]}</code> atomining o'zi, narxi 0.${c.units.length ? ` Keyin bitta atomli qoidalar: ${c.units.map(esc).join(", ")}.` : ""}`
+      : `<code>n=${c.n}</code>: ${c.splits} ta bo'linish tekshirildi, ${c.both} tasida ikkala tomon to'la. ${c.cell.size ? "Katak <b>to'ldi</b>." : "Katak bo'sh qoldi."}`;
+  } else cap = `<code>table[0][${s.tok.length}]["e"]</code> = <b>${s.ans[1]}</b>: butun molekulani <code>e</code> dan eng kamida shuncha qadamda yasash mumkin.`;
+  if (playing && speed > 60) cap += ` <br><small>Tezlik katta: bir kadrda bir necha qadam o'tadi.</small>`;
+  $("caption").innerHTML = cap;
+  let html = "";
+  if (!p2) {
+    const ev = s.phase === "p1" ? s.events[s.e] : null;
+    html += `<div class="var"><span>from, to</span><span>${ev ? esc(s.P.rules[ev[0]].from + ", " + s.P.rules[ev[0]].to) : "—"}</span></div>`;
+    html += `<div class="var"><span>i</span><span>${ev ? ev[1] : "—"}</span></div>`;
+    html += `<div class="var"><span>result</span><span>${fmt(s.set.size)} <small>ta satr to'plamda</small></span></div>`;
+  } else {
+    const c = s.phase === "cell" ? s.cur : s.phase === "done" ? { n: s.tok.length, i: 0, cell: s.table[0][s.tok.length] } : null;
+    html += `<div class="var"><span>n, i</span><span>${c ? c.n + ", " + c.i : "—"}</span></div>`;
+    html += `<div class="var"><span>cell</span><span class="kv">${c && c.cell.size ? [...c.cell].map(([k, v]) => `<span class="cold">${esc(symShort(k))}: ${v.cost}</span>`).join("") : '<span class="dim">{}</span>'}</span></div>`;
+    html += `<div class="var"><span>size</span><span>${s.tok.length} <small>atom</small></span></div>`;
+  }
+  html += `<div class="kv">${s.ans.map((v, i) => `<span class="${v === null ? "dim" : i ? "cold" : "hot"}">part${i + 1} = ${v === null ? "?" : v}</span>`).join("")}</div>`;
+  $("mem").innerHTML = html;
+}
+for (const k of Object.keys(DATASETS)) $("ds-" + k).onclick = () => { playing = false; load(k, false); };
+load("input", true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

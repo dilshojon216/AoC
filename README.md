@@ -4,19 +4,23 @@
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) ![Python](https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?style=for-the-badge&logo=go&logoColor=white) ![Rust](https://img.shields.io/badge/Rust-stable-000000?style=for-the-badge&logo=rust&logoColor=white)
 
+[![tests](https://github.com/dilshojon216/AoC/actions/workflows/ci.yml/badge.svg)](https://github.com/dilshojon216/AoC/actions/workflows/ci.yml)
+
 </p>
+
+<p align="center"><a href="https://dilshojon216.github.io/AoC/"><img src="https://img.shields.io/badge/▶️_Animatsiyalarni_ko%27rish-16a34a?style=for-the-badge" alt="Animatsiyalarni ko'rish"></a></p>
 
 [Advent of Code](https://adventofcode.com) masalalariga yechimlarim. Bir xil masalani bir nechta tilda yechib, tillarni yonma-yon solishtiraman.
 
 ## 📊 Umumiy holat
 
-`████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` **60 / 548** ⭐
+`█████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` **62 / 548** ⭐
 
 | Yil | Jarayon | ⭐ | Kunlar | Tillar |
 |:-:|---|:-:|:-:|---|
 | [**2026**](2026) | `█████░░░░░░░░░░░░░░░` | 6 / 24 | 3 / 12 | Java · Python · Rust |
-| [**2025**](2025) | `████░░░░░░░░░░░░░░░░` | 5 / 24 | 3 / 12 | Java |
-| [**2024**](2024) | `████░░░░░░░░░░░░░░░░` | 11 / 50 | 6 / 25 | Java |
+| [**2025**](2025) | `█████░░░░░░░░░░░░░░░` | 6 / 24 | 3 / 12 | Java |
+| [**2024**](2024) | `█████░░░░░░░░░░░░░░░` | 12 / 50 | 6 / 25 | Java |
 | [**2023**](2023) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
 | [**2022**](2022) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
 | [**2021**](2021) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
@@ -39,7 +43,7 @@
 </details>
 
 <details>
-<summary><b>2025</b> — 5 ⭐</summary>
+<summary><b>2025</b> — 6 ⭐</summary>
 
 <a href="2025"><img src="assets/2025.svg" alt="2025 taqvimi" width="100%"></a>
 
@@ -48,7 +52,7 @@
 </details>
 
 <details>
-<summary><b>2024</b> — 11 ⭐</summary>
+<summary><b>2024</b> — 12 ⭐</summary>
 
 <a href="2024"><img src="assets/2024.svg" alt="2024 taqvimi" width="100%"></a>
 
@@ -64,6 +68,12 @@
 ➡️ [2015-yil sahifasi](2015)
 
 </details>
+
+## ⏱ Tillar tezligi (2015)
+
+<a href="BENCHMARKS.md"><img src="assets/benchmark.svg" alt="2015-yil kunlari bo'yicha tillar tezligi" width="100%"></a>
+
+Batafsil: [BENCHMARKS.md](BENCHMARKS.md)
 
 ## 💡 Qiziq masalalar
 
@@ -86,9 +96,12 @@
 ├── python/            main.py, day<N>.py
 ├── go/                main.go, days/day<N>.go
 └── rust/              src/main.rs, src/days/day<N>.rs
+docs/                  animatsiyalar sayti (GitHub Pages, demo ma'lumot)
+scripts/               gen_readme.py, bench.py
+tests/                 shartdagi misollar
 ```
 
-Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida.
+Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida. README'larni yangilash: `python3 scripts/gen_readme.py`.
 
 ## 🔒 Puzzle input'lar
 

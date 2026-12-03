@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 11 · Corporate Policy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+/* Layout: sarlavha → boshqaruv → odometr (8 g'ildirak) + 3 qoida → kod/xotira → javoblar → xulosa */
+.odo { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; max-width: 560px; width: 100%; margin: 0 auto; }
+.wheel { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); display: grid; text-align: center; overflow: hidden; font-family: var(--mono); transition: background .15s, border-color .15s; }
+.wheel span { font-size: 13px; color: var(--muted); opacity: .6; line-height: 1.6; }
+.wheel b { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 8vw, 50px); line-height: 1.05; border-block: 1px solid var(--line); }
+.wheel.bump { border-color: var(--amber); background: var(--amber-soft); }
+.wheel.carry { border-color: var(--cold); background: var(--cold-soft); }
+.wheel.jump { border-color: var(--bad); background: var(--bad-soft); }
+.wheel.forbid b { color: var(--bad); }
+.wheel.str b { text-decoration: underline 3px var(--amber); text-underline-offset: 4px; }
+.wheel.pair b { color: var(--cold); }
+.odo-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 12px; color: var(--muted); }
+.odo-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.rules { display: grid; gap: 6px; }
+.rule { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+.rule .mark { font-family: var(--mono); font-weight: 600; font-size: 18px; text-align: center; color: var(--muted); }
+.rule.ok { border-color: var(--good); }
+.rule.ok .mark { color: var(--good); }
+.rule.no { border-color: var(--bad); background: var(--bad-soft); }
+.rule.no .mark { color: var(--bad); }
+.rule em { font-style: normal; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.log { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 12.5px; }
+.log span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 7px; background: var(--bg); }
+.log span.ok { border-color: var(--good); background: var(--good-soft); font-weight: 600; }
+.log span i { font-style: normal; color: var(--bad); }
+.log span.ok i { color: var(--good); }
+@media (prefers-reduced-motion: reduce) { .wheel, pre.code div { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 11</div>
+    <h1>Corporate <span>Policy</span></h1>
+    <p class="lede">Santaning paroli eskirdi. Yangisini topish uchun u eski parolni <b>mashina spidometri</b> kabi aylantiradi: oxirgi harf bittaga oshadi, <code>z</code> dan keyin <code>a</code> ga qaytib, chapdagi harfga «ko'chiradi». Har bir nomzod uchta qoidadan o'tishi kerak: ketma-ket o'suvchi 3 harf (<code>abc</code>, <code>xyz</code>), <code>i</code>, <code>o</code>, <code>l</code> harflari yo'q, va ikki xil juftlik (<code>aa</code> … <code>bb</code>). 1-qism birinchi yaroqli parolni, 2-qism undan keyingi yaroqli parolni so'raydi.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-ex1" type="button" aria-pressed="false">Misol: abcdefgh</button>
+      <button id="ds-ex2" type="button" aria-pressed="false">Misol: ghijklmn</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="60"> <output id="speed-out">60/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Parol odometri">
+    <div class="stage-head">
+      <h2 id="stage-title">Parol odometri</h2>
+      <div class="stats">
+        <span>qism: <b id="st-part">1</b></span>
+        <span>tekshirilgan nomzod: <b id="st-count">0</b> / <b id="st-total">0</b></span>
+      </div>
+    </div>
+    <div class="odo" id="odo" aria-live="off"></div>
+    <div class="odo-legend">
+      <span style="--c: var(--amber)">+1 bo'lgan harf</span>
+      <span style="--c: var(--cold)">ko'chirish (z → a)</span>
+      <span style="--c: var(--bad)">i/o/l sakrashi</span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="rules" id="rules"></div>
+    <div>
+      <div class="stats" style="margin-bottom:6px"><span>oxirgi tekshirilgan nomzodlar (✗ yonidagi raqam = buzilgan qoida)</span></div>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">boshlash</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>keyingi yaroqli parol</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>undan keyingi yaroqli parol</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>Satr = 26 lik sanoq tizimidagi son.</b> Parolni oshirish oddiy «+1 va ko'chirish»: o'ngdan boshlab <code>z</code> ni <code>a</code> qilamiz va chapga o'tamiz, birinchi <code>z</code> bo'lmagan harfni oshirib to'xtaymiz. Python'da satr o'zgarmas, shuning uchun <code>list</code> ga aylantirdik. Go va Rust'da baytlar massivini joyida o'zgartirish tabiiy. Java versiyasi buni rekursiya va <code>substring</code> bilan qiladi: ishlaydi, lekin har qadamda yangi satrlar yaratiladi.</li>
+      <li><b>Kesib tashlash katta yutuq beradi.</b> <code>i</code>, <code>o</code>, <code>l</code> qatnashgan parol hech qachon yaroqli emas. Shuning uchun <code>ghijklmn</code> dagi <code>i</code> ni topib, bir sakrashda <code>ghjaaaaa</code> ga o'tamiz. Aks holda millionlab foydasiz nomzodni tekshirgan bo'lardik. Oshirishda ham shu harflar darrov o'tkazib yuboriladi: alifbo 26 emas, amalda 23 harfli bo'ladi.</li>
+      <li><b>Oddiy brute force yetarli.</b> Ikkala qism uchun ham bir necha yuz ming nomzod tekshiriladi (aniq soni sahifadagi sanagichda). Har bir tekshiruv 8 ta harf ustida O(1) ish, shuning uchun hatto Python ham bir soniya atrofida tugatadi, Go va Rust esa ancha tez. Murakkab matematik «keyingi parolni hisoblash» shart emas.</li>
+      <li><b>Funksiya nomi xato bo'lsa, kod chalg'itadi.</b> Java'dagi <code>isValidPassword</code> aslida parol <i>yaroqsiz</i> bo'lsa <code>true</code> qaytaradi, shuning uchun <code>while (isValidPassword(...))</code> «yaroqsiz ekan, davom et» degani. Portda nomni to'g'riladik: <code>is_valid</code> rost ma'noni beradi, sikl esa <code>while not is_valid(...)</code>.</li>
+      <li><b>«Ikki xil juftlik»ni regex bilan tekshirish nozik.</b> Java'dagi <code>(\w)\1.*(\w)\2</code> juftliklar ustma-ust tushmasligini <code>.*</code> orqali ta'minlaydi, lekin ular <i>har xil</i> bo'lishini talab qilmaydi (<code>aaxaa</code> ham o'tadi). Python/Go/Rust'da topilgan juftlik harflarini to'plamga yig'ib, kamida 2 tasi borligini tekshirdik. Ko'p inputlarda ikkala yondashuv bir xil javob beradi, lekin har doim emas.</li>
+      <li><b>2-qism: avval bir qadam oshirish kerak.</b> 1-qism javobi o'zi yaroqli, shuning uchun to'g'ridan-to'g'ri qidirsak, o'sha parolni qaytaramiz. Shu sabab <code>next_password</code> avval <code>increment</code> qiladi, keyin tekshiradi. 2-qism esa shunchaki <code>next_password(next_password(x))</code>.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Tezlik katta bo'lsa, bir kadrda yuzlab nomzod tekshiriladi va ekranda faqat oxirgisi ko'rinadi. Hisob baribir har bir nomzod uchun yuritiladi.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const INPUT = "demqrstu"; // demo qiymat
+const DATASETS = {
+  ex1:   { input: "abcdefgh", speed: 3000,  title: "Misol: abcdefgh dan boshlab" },
+  ex2:   { input: "ghijklmn", speed: 4,     title: "Misol: ghijklmn dan boshlab (i bor!)" },
+  input: { input: INPUT,      speed: 60000, title: "Demo ma'lumot: " + INPUT + " dan boshlab" },
+};
+const MAXS = 300000, LS_KEY = "aoc15-d11-lang";
+// [qator matni, shu qatorga tegishli bosqich kalitlari]
+const CODE = {
+  python: [
+    ["def increment(pw: str) -> str:", ""],
+    ["    chars = list(pw)", "inc"],
+    ["    i = len(chars) - 1", "inc"],
+    ["    while i >= 0:", "inc"],
+    ["        if chars[i] == \"z\":", "carry"],
+    ["            chars[i] = \"a\"  # ko'chirish", "carry"],
+    ["            i -= 1", "carry"],
+    ["        else:", "bump"],
+    ["            chars[i] = chr(ord(chars[i]) + 1)", "bump"],
+    ["            if chars[i] in TAQIQLANGAN:", "bump"],
+    ["                chars[i] = chr(ord(chars[i]) + 1)", "skipc"],
+    ["            break", "bump"],
+    ["    return \"\".join(chars)", "inc"],
+    ["", ""],
+    ["def skip_forbidden(pw: str) -> str:", ""],
+    ["    for k, c in enumerate(pw):", "jump"],
+    ["        if c in TAQIQLANGAN:", "jump"],
+    ["            return pw[:k] + chr(ord(c) + 1) + \"a\" * (len(pw) - k - 1)", "jump"],
+    ["    return pw", "first"],
+    ["", ""],
+    ["# has_straight / has_two_pairs: oddiy sikllar", "#"],
+    ["def is_valid(pw: str) -> bool:", ""],
+    ["    return has_straight(pw) and not (TAQIQLANGAN & set(pw)) and has_two_pairs(pw)", "check"],
+    ["", ""],
+    ["def next_password(pw: str) -> str:", ""],
+    ["    pw = skip_forbidden(increment(pw))", "first"],
+    ["    while not is_valid(pw):", "loop"],
+    ["        pw = increment(pw)", "again"],
+    ["    return pw", "found"],
+    ["", ""],
+    ["def part1(text): return next_password(text)", "P1"],
+    ["def part2(text): return next_password(next_password(text))", "P2"],
+  ],
+  java: [
+    ["String resultPartOne = taskInput;", "P1"],
+    ["while (isValidPassword(resultPartOne)) {", "loop1"],
+    ["    resultPartOne = incrementString(resultPartOne);", "again1 first1"],
+    ["}", "loop1"],
+    ["System.out.println(\"Part 1: \" + resultPartOne);", "found1"],
+    ["", ""],
+    ["String resultPartTwo = incrementString(resultPartOne);", "first2 P2"],
+    ["while (isValidPassword(resultPartTwo)) {", "loop2"],
+    ["    resultPartTwo = incrementString(resultPartTwo);", "again2"],
+    ["}", "loop2"],
+    ["System.out.println(\"Part 2: \" + resultPartTwo);", "found2"],
+    ["", ""],
+    ["static boolean isValidPassword(String string) {", ""],
+    ["    return !isContainStraightIncreasingSymbols(string)", "check"],
+    ["            || isContainRestrictedSymbols(string)", "check"],
+    ["            || !isContainPairs(string);", "check"],
+    ["}", ""],
+    ["", ""],
+    ["String incrementString(String string) {", ""],
+    ["    char lastChar = string.charAt(string.length() - 1);", "inc"],
+    ["    char nextChar = incrementChar(lastChar);", "inc"],
+    ["    if (nextChar == 'a') {", "carry"],
+    ["        return string.length() > 1", "carry"],
+    ["                ? incrementString(string.substring(0, string.length() - 1)) + \"a\"", "carry"],
+    ["                : \"a\";", ""],
+    ["    }", ""],
+    ["    return string.substring(0, string.length() - 1) + nextChar;", "bump"],
+    ["}", ""],
+  ],
+  go: [
+    ["func day11Increment(pw []byte) {", ""],
+    ["\tfor i := len(pw) - 1; i >= 0; i-- {", "inc"],
+    ["\t\tif pw[i] == 'z' {", "carry"],
+    ["\t\t\tpw[i] = 'a' // ko'chirish", "carry"],
+    ["\t\t\tcontinue", "carry"],
+    ["\t\t}", ""],
+    ["\t\tpw[i]++", "bump"],
+    ["\t\tif pw[i] == 'i' || pw[i] == 'o' || pw[i] == 'l' {", "bump"],
+    ["\t\t\tpw[i]++ // taqiqlangan harfni o'tkazamiz", "skipc"],
+    ["\t\t}", ""],
+    ["\t\treturn", "bump"],
+    ["\t}", ""],
+    ["}", ""],
+    ["", ""],
+    ["func day11SkipForbidden(pw []byte) {", ""],
+    ["\tk := strings.IndexAny(string(pw), \"iol\")", "jump"],
+    ["\tif k < 0 {", "jump"],
+    ["\t\treturn", ""],
+    ["\t}", ""],
+    ["\tpw[k]++", "jump"],
+    ["\tfor j := k + 1; j < len(pw); j++ {", "jump"],
+    ["\t\tpw[j] = 'a'", "jump"],
+    ["\t}", ""],
+    ["}", ""],
+    ["", ""],
+    ["func day11Next(s string) string {", ""],
+    ["\tpw := []byte(s)", "first"],
+    ["\tday11Increment(pw)", "first"],
+    ["\tday11SkipForbidden(pw)", "first"],
+    ["\tfor !day11Valid(pw) {", "loop check"],
+    ["\t\tday11Increment(pw)", "again"],
+    ["\t}", ""],
+    ["\treturn string(pw)", "found"],
+    ["}", ""],
+    ["", ""],
+    ["func Day11Part1(input string) string { return day11Next(input) }", "P1"],
+    ["func Day11Part2(input string) string { return day11Next(day11Next(input)) }", "P2"],
+  ],
+  rust: [
+    ["fn increment(pw: &mut [u8]) {", ""],
+    ["    for c in pw.iter_mut().rev() {", "inc"],
+    ["        if *c == b'z' {", "carry"],
+    ["            *c = b'a'; // ko'chirish", "carry"],
+    ["            continue;", "carry"],
+    ["        }", ""],
+    ["        *c += 1;", "bump"],
+    ["        if matches!(*c, b'i' | b'o' | b'l') {", "bump"],
+    ["            *c += 1; // taqiqlangan harfni o'tkazamiz", "skipc"],
+    ["        }", ""],
+    ["        return;", "bump"],
+    ["    }", ""],
+    ["}", ""],
+    ["", ""],
+    ["fn skip_forbidden(pw: &mut [u8]) {", ""],
+    ["    if let Some(k) = pw.iter().position(|c| matches!(c, b'i' | b'o' | b'l')) {", "jump"],
+    ["        pw[k] += 1;", "jump"],
+    ["        pw[k + 1..].fill(b'a');", "jump"],
+    ["    }", ""],
+    ["}", ""],
+    ["", ""],
+    ["fn next_password(s: &str) -> String {", ""],
+    ["    let mut pw = s.as_bytes().to_vec();", "first"],
+    ["    increment(&mut pw);", "first"],
+    ["    skip_forbidden(&mut pw);", "first"],
+    ["    while !is_valid(&pw) {", "loop check"],
+    ["        increment(&mut pw);", "again"],
+    ["    }", ""],
+    ["    String::from_utf8(pw).unwrap()", "found"],
+    ["}", ""],
+    ["", ""],
+    ["pub fn part1(input: &str) -> String { next_password(input.trim()) }", "P1"],
+    ["pub fn part2(input: &str) -> String { next_password(&next_password(input.trim())) }", "P2"],
+  ],
+};
+// ---------- umumiy pleyer: Play/Pause, +1 qadam, Oxiriga, tezlik ----------
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(MAXS) * 100);
+let speed = 4;
+function setSpeedFromValue(v) {
+  $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s";
+}
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  renderCode();
+}
+// CODE[lang] = [[matn, "kalit1 kalit2"], ...]; "#" = izoh qatori
+function renderCode() {
+  const keys = activeKeys(), part = currentPart();
+  const pre = $("code");
+  pre.innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some(x => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (part === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  const el = pre.querySelector(".on");
+  if (el) {
+    const top = el.offsetTop - pre.offsetTop, h = pre.clientHeight;
+    if (top < pre.scrollTop || top > pre.scrollTop + h - 30) pre.scrollTop = Math.max(0, top - h / 3);
+  }
+}
+let playing = false, acc = 0, last = 0, dirty = true;
+function syncButtons() {
+  const done = isDone();
+  $("play").textContent = playing ? "Pauza" : done ? "Qaytadan o'ynatish" : started() ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = done;
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    acc += dt / 1000 * speed;
+    let n = Math.floor(acc); acc -= n;
+    if (n > 0) {
+      const fast = n > 1;
+      while (n-- > 0) { if (!step(fast)) break; }
+      dirty = true;
+      if (isDone()) { playing = false; syncButtons(); }
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && isDone()) { reset(); playing = true; }
+  else playing = !playing;
+  acc = 1; dirty = true;
+  syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(false); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; finish(); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+// Input paneli: 8 harfli parol, kursor kerak emas
+const viewer = InputViewer.create($("inview"), { stats: (t) => t.trim().length + " harfli parol" });
+// ---------- algoritm (kod bilan bir xil mantiq) ----------
+const A = 97, BAD = new Set([8, 11, 14]); // i, l, o (0..25 kodlarida)
+const toCodes = (s) => Uint8Array.from(s, ch => ch.charCodeAt(0) - A);
+const toStr = (c) => String.fromCharCode(...Array.from(c, x => x + A));
+
+// increment: o'zgargan joylarni ham qaytaradi
+function increment(pw, info) {
+  info.carry.length = 0; info.bump = -1; info.skipped = -1;
+  for (let i = pw.length - 1; i >= 0; i--) {
+    if (pw[i] === 25) { pw[i] = 0; info.carry.push(i); continue; }
+    pw[i]++;
+    if (BAD.has(pw[i])) { info.skipped = pw[i]; pw[i]++; }
+    info.bump = i;
+    return;
+  }
+}
+const firstBad = (pw) => { for (let k = 0; k < pw.length; k++) if (BAD.has(pw[k])) return k; return -1; };
+function evaluate(pw) {
+  let straight = -1;
+  for (let i = 0; i + 2 < pw.length; i++) if (pw[i] + 1 === pw[i + 1] && pw[i + 1] + 1 === pw[i + 2]) { straight = i; break; }
+  const bad = firstBad(pw);
+  const pairs = []; let seen = 0; // topilgan juftlik harflari (bit maska)
+  for (let i = 0; i + 1 < pw.length; i++) if (pw[i] === pw[i + 1]) { if (!(seen & (1 << pw[i]))) { seen |= 1 << pw[i]; pairs.push(i); } i++; }
+  return { straight, bad, pairs, ok: straight >= 0 && bad < 0 && pairs.length >= 2 };
+}
+
+// Har bir dataset uchun nomzodlar sonini oldindan sanaymiz (progress uchun)
+const TOTALS = {};
+function totalsFor(name) {
+  if (TOTALS[name]) return TOTALS[name];
+  const pw = toCodes(DATASETS[name].input), info = { carry: [] }, out = [];
+  for (let p = 0; p < 2; p++) {
+    increment(pw, info);
+    const k = firstBad(pw); if (k >= 0) { pw[k]++; pw.fill(0, k + 1); }
+    let n = 1;
+    while (!evaluate(pw).ok) { increment(pw, info); n++; }
+    out.push(n);
+  }
+  return (TOTALS[name] = out);
+}
+
+// ---------- holat ----------
+// bosqichlar: start → inc → (jump) → check|found → inc → ... → found (2-qism) = tugadi
+let S;
+function load(name, finished) {
+  const ds = DATASETS[name];
+  S = {
+    name, pw: toCodes(ds.input), part: 1, phase: "start", count: 0, firstOfPart: true,
+    info: { carry: [], bump: -1, skipped: -1 }, jumpAt: -1, ev: null, ans: [null, null], counts: [0, 0],
+    recent: [], totals: totalsFor(name), fastNote: false,
+  };
+  for (const k of Object.keys(DATASETS)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  $("stage-title").textContent = ds.title;
+  viewer.setText(ds.input, name === "input" ? "Demo ma'lumot" : "Misol");
+  setSpeedFromValue(speedToSlider(ds.speed));
+  if (finished) finish();
+  dirty = true; syncButtons();
+}
+function reset() { load(S.name, false); }
+const isDone = () => S.phase === "found" && S.part === 2;
+const started = () => S.phase !== "start";
+const currentPart = () => S.part;
+
+function doIncrement() {
+  increment(S.pw, S.info);
+  S.jumpAt = -1; S.ev = null;
+  S.phase = "inc";
+}
+function step(fast) {
+  S.fastNote = fast;
+  switch (S.phase) {
+    case "start": doIncrement(); return true;
+    case "inc": {
+      const k = S.firstOfPart ? firstBad(S.pw) : -1;
+      if (k >= 0) { S.pw[k]++; S.pw.fill(0, k + 1); S.jumpAt = k; S.phase = "jump"; return true; }
+    } // fallthrough: tekshirish
+    case "jump": {
+      S.firstOfPart = false;
+      S.ev = evaluate(S.pw); S.count++;
+      if (!S.silent) { S.recent.push([toStr(S.pw), S.ev]); if (S.recent.length > 8) S.recent.shift(); }
+      if (S.ev.ok) { S.ans[S.part - 1] = toStr(S.pw); S.counts[S.part - 1] = S.count; S.phase = "found"; }
+      else S.phase = "check";
+      return true;
+    }
+    case "check": doIncrement(); return true;
+    case "found":
+      if (S.part === 2) return false;
+      S.part = 2; S.count = 0; S.firstOfPart = true; S.recent = [];
+      doIncrement(); return true;
+  }
+  return false;
+}
+function finish() {
+  // tezkor yo'l: oraliq holatlarni chizmasdan oxirigacha yuramiz
+  S.silent = true;
+  while (step(true));
+  S.silent = false;
+  S.recent = [[toStr(S.pw), S.ev]];
+}
+
+// ---------- kod kalitlari ----------
+function activeKeys() {
+  const p = S.part, ph = S.phase, k = [];
+  if (ph === "start") return ["P1"];
+  if (ph === "inc") {
+    k.push("inc", S.firstOfPart ? "first" : "again", (S.firstOfPart ? "first" : "again") + p);
+    if (S.info.carry.length) k.push("carry");
+    if (S.info.bump >= 0) k.push("bump");
+    if (S.info.skipped >= 0) k.push("skipc");
+  } else if (ph === "jump") k.push("jump", "first");
+  else if (ph === "check") k.push("loop", "loop" + p, "check");
+  else if (ph === "found") k.push("loop", "loop" + p, "check", "found", "found" + p);
+  k.push("P" + p);
+  return k;
+}
+
+// ---------- chizish ----------
+const L = (c) => String.fromCharCode(((c % 26) + 26) % 26 + A);
+function render() {
+  const s = S, pw = s.pw;
+  $("st-part").textContent = s.part;
+  $("st-count").textContent = fmt(s.count);
+  $("st-total").textContent = fmt(s.totals[s.part - 1]);
+  $("bar").style.width = Math.min(100, s.count / s.totals[s.part - 1] * 100) + "%";
+
+  const ev = s.ev, inc = s.phase === "inc", jmp = s.phase === "jump";
+  let odo = "";
+  for (let i = 0; i < pw.length; i++) {
+    const cls = ["wheel"];
+    if (inc && s.info.bump === i) cls.push("bump");
+    if (inc && s.info.carry.includes(i)) cls.push("carry");
+    if (jmp && i >= s.jumpAt) cls.push("jump");
+    if (BAD.has(pw[i])) cls.push("forbid");
+    if (ev && ev.straight >= 0 && i >= ev.straight && i < ev.straight + 3) cls.push("str");
+    if (ev && ev.pairs.some(p => i === p || i === p + 1)) cls.push("pair");
+    odo += `<div class="${cls.join(" ")}"><span>${L(pw[i] - 1)}</span><b>${L(pw[i])}</b><span>${L(pw[i] + 1)}</span></div>`;
+  }
+  $("odo").innerHTML = odo;
+
+  const str = toStr(pw);
+  const R = (ok, text, detail) => `<div class="rule ${ok === null ? "" : ok ? "ok" : "no"}"><span class="mark">${ok === null ? "?" : ok ? "✓" : "✗"}</span><span>${text}</span><em>${detail}</em></div>`;
+  $("rules").innerHTML = ev
+    ? R(ev.straight >= 0, "1. Ketma-ket o'suvchi 3 harf", ev.straight >= 0 ? str.slice(ev.straight, ev.straight + 3) : "topilmadi")
+    + R(ev.bad < 0, "2. i, o, l harflari yo'q", ev.bad < 0 ? "toza" : "«" + str[ev.bad] + "» bor")
+    + R(ev.pairs.length >= 2, "3. Ikki xil juftlik", ev.pairs.length ? ev.pairs.map(p => str.slice(p, p + 2)).join(", ") : "yo'q")
+    : R(null, "1. Ketma-ket o'suvchi 3 harf", "") + R(null, "2. i, o, l harflari yo'q", "") + R(null, "3. Ikki xil juftlik", "");
+
+  $("log").innerHTML = s.recent.map(([w, e]) => {
+    const bad = [e.straight < 0 && 1, e.bad >= 0 && 2, e.pairs.length < 2 && 3].filter(Boolean);
+    return `<span class="${e.ok ? "ok" : ""}">${w} <i>${e.ok ? "✓" : "✗" + bad.join("")}</i></span>`;
+  }).join("") || `<span>hali yo'q</span>`;
+
+  for (const p of [1, 2]) {
+    const a = s.ans[p - 1];
+    $("p" + p + "-val").textContent = a || "—";
+    $("p" + p + "-val").className = "big" + (a ? "" : " wait");
+    $("p" + p + "-pill").textContent = a ? "yakuniy javob" : "jarayonda";
+    $("p" + p + "-sub").textContent = a ? `${fmt(s.counts[p - 1])} ta nomzod tekshirildi` : "";
+  }
+  renderCode();
+  renderMem();
+}
+
+function renderMem() {
+  const s = S, str = toStr(s.pw), p = s.part, ev = s.ev;
+  $("mem-panel").className = "panel " + (p === 2 ? "part2" : "part1");
+  $("phase").textContent = p + "-qism";
+  const prev = s.part === 2 ? s.ans[0] : DATASETS[s.name].input;
+  let cap = "";
+  if (s.phase === "start") cap = `Boshlang'ich parol <code>${prev}</code>. Avval bir marta oshiramiz, keyin tekshiramiz.`;
+  else if (s.phase === "inc") {
+    const ci = s.info.carry;
+    cap = ci.length ? `<b>${ci.length}</b> ta <code>z</code> → <code>a</code> bo'ldi va chapga ko'chirildi, keyin ${s.info.bump + 1}-harf oshdi.` : `Oxirgi harf bittaga oshdi.`;
+    if (s.info.skipped >= 0) cap += ` <code>${L(s.info.skipped)}</code> taqiqlangan, shuning uchun darrov <code>${str[s.info.bump]}</code> ga o'tdik.`;
+  } else if (s.phase === "jump") cap = `Parolda taqiqlangan <code>${L(s.pw[s.jumpAt] - 1)}</code> bor edi. U turgan ekan, hech bir nomzod yaroqli bo'lmaydi: harfni oshirib, o'ng tomonini <code>a</code> qildik. Bitta sakrashda juda ko'p nomzod o'tkazib yuborildi. (Java versiyasida bu sakrash yo'q.)`;
+  else if (s.phase === "check") {
+    const why = [ev.straight < 0 && "ketma-ket 3 harf yo'q", ev.bad >= 0 && "taqiqlangan harf bor", ev.pairs.length < 2 && "juftliklar yetarli emas"].filter(Boolean);
+    cap = `<code>${str}</code> yaroqsiz: ${why.join(", ")}. Keyingi nomzodga o'tamiz.`;
+  } else if (s.phase === "found") cap = `<code>${str}</code> uchala qoidadan o'tdi. <b>${p}-qism javobi.</b>` + (p === 1 ? " 2-qism shu paroldan davom etadi." : "");
+  if (s.fastNote && playing) cap += ` <br><small>Tezlik katta: har kadrda ~${fmt(Math.max(1, Math.round(speed / 60)))} qadam bajariladi, ekranda faqat oxirgisi.</small>`;
+  $("caption").innerHTML = cap;
+
+  let html = `<div class="var"><span>pw</span><span>"${str}"</span></div>`;
+  html += `<div class="var"><span>i</span><span>${s.phase === "inc" ? s.info.bump : "—"} <small>${s.phase === "inc" && s.info.carry.length ? "(ko'chirilgan: " + s.info.carry.join(", ") + ")" : ""}</small></span></div>`;
+  html += `<div class="var"><span>is_valid</span><span>${ev && (s.phase === "check" || s.phase === "found") ? (ev.ok ? "True" : "False") : "—"}</span></div>`;
+  html += `<div class="var"><span>nomzod</span><span>${fmt(s.count)} <small>/ ${fmt(s.totals[p - 1])} (shu qismda)</small></span></div>`;
+  html += `<div class="kv">${s.ans.map((a, i) => `<span class="${a ? (i ? "cold" : "hot") : "dim"}">part${i + 1} = ${a ? '"' + a + '"' : "?"}</span>`).join("")}</div>`;
+  $("mem").innerHTML = html;
+}
+
+for (const k of Object.keys(DATASETS)) $("ds-" + k).onclick = () => load(k, false);
+load("input", true);
+setLang(lang);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

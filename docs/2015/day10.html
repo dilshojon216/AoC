@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 10 · Elves Look, Elves Say</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sarlavha → boshqaruv → guruhlar (kirish / chiqish) → uzunlik o'sishi grafigi → kod + xotira → javoblar → xulosa */
+:root {
+  --bg: #e7ebee;       /* galvanised steel */
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;    /* crate stencil */
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;     /* frosted, rarely touched */
+  --cold-soft: #d3e5ee;
+  --plum: #8a3f7a;
+  --plum-soft: #efdcea;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --plum: #d58bc6; --plum-soft: #3a2235; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --plum: #d58bc6; --plum-soft: #3a2235; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 62ch; color: var(--muted); }
+.lede code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 6ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stage-head .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stage-head .meta b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 6px 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.legend code { font-family: var(--mono); font-size: 12px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+.row-label { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.stat { background: var(--bg); border-radius: 6px; padding: 8px 10px; display: grid; min-width: 0; }
+.stat b { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.big { font-family: var(--display); font-weight: 800; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.product { font-family: var(--mono); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.product b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 13px/1.65 var(--mono); overflow-x: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 7ch; }
+.var > span + span { color: var(--muted); font-family: var(--body); overflow-wrap: anywhere; min-width: 0; }
+.var > span + span b, .var > span + span code { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cool { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .big { font-size: 42px; }
+  .stat b { font-size: 24px; }
+  .speed input { width: 110px; }
+}
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+
+/* Input ko'rish paneli (_shared/input-viewer.html) */
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+.runs { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 15px; min-height: 32px; align-items: center; }
+.run { display: inline-flex; border-radius: 4px; padding: 3px 5px; background: var(--bg); border: 1px solid var(--line); letter-spacing: .08em; transition: background .12s; }
+.run.alt { background: var(--panel); border-style: dashed; }
+.run.done { border-color: var(--muted); }
+.run.now { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; }
+.run.pair { border-color: var(--cold); background: var(--cold-soft); }
+.run.pair.alt { background: transparent; }
+.run.pair b { color: var(--cold); font-weight: 600; margin-right: 1px; }
+.run.pair.now { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+.run.pair.now b { color: var(--bg); }
+.runs .more { font-family: var(--body); font-size: 13px; color: var(--muted); }
+.rowhead { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.rowhead b { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.rows { display: grid; gap: 12px; }
+canvas { width: 100%; height: 280px; display: block; }
+@media (max-width: 560px) { canvas { height: 220px; } .runs { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .run { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2015 · Day 10</div>
+    <h1>Elves Look, <span>Elves Say</span></h1>
+    <p class="lede">Raqamlar qatorini ovoz chiqarib «o'qiymiz»: ketma-ket turgan bir xil raqamlarni guruhlab, har bir guruhni «nechta + qaysi raqam» deb yozamiz. <code>1</code> → «bitta 1» → <code>11</code> → «ikkita 1» → <code>21</code> → <code>1211</code> → <code>111221</code> → <code>312211</code>. Shu jarayonni 40 marta takrorlab, natija uzunligini topish 1-qism, 50 marta takrorlash esa 2-qism. Qator har qadamda taxminan 1,30 baravar uzayadi, shuning uchun demo qatorda 50-qadamga kelib u 4,7 million atrofida raqam bo'ladi.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Misol («1» dan)</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <button id="play" class="primary" type="button">Qaytadan o'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="60"> <output id="speed-out">3/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Guruhlash">
+    <div class="stage-head">
+      <h2 id="stage-title">Guruhlarni o'qib, qayta yozish</h2>
+      <span class="meta">iteratsiya <b id="it">0</b> / <b>50</b></span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="rows">
+      <div>
+        <div class="rowhead"><span class="row-label">s: bir xil raqamlar guruhi</span><b id="n-in">—</b></div>
+        <div class="runs" id="runs-in"></div>
+      </div>
+      <div>
+        <div class="rowhead"><span class="row-label">look_and_say(s): soni + raqam</span><b id="n-out">—</b></div>
+        <div class="runs" id="runs-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Uzunlik o'sishi">
+    <div class="stage-head">
+      <h2>Har iteratsiyadagi uzunlik (logarifmik shkala)</h2>
+      <div class="legend">
+        <span style="--c: var(--bar)">len(s)</span>
+        <span style="--c: var(--amber)">40-qadam (1-qism)</span>
+        <span style="--c: var(--cold)">50-qadam (2-qism)</span>
+      </div>
+    </div>
+    <canvas id="cv" role="img" aria-label="Iteratsiyalar bo'yicha qator uzunligi grafigi"></canvas>
+    <div class="stats">
+      <div class="stat"><b id="len-now">—</b><span>hozirgi len(s)</span></div>
+      <div class="stat"><b id="ratio">—</b><span>oxirgi o'sish koeffitsienti</span></div>
+      <div class="stat"><b>1,3036</b><span>Conway doimiysi λ</span></div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Xotira</h2><span class="pill" id="phase">1-qism</span></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>40 marta takrorlash</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big" id="p1-big">—</div>
+      <div class="product" id="p1-prod"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>50 marta takrorlash</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big" id="p2-big">—</div>
+      <div class="product" id="p2-prod"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>Satrni qayta-qayta qo'shish O(n²).</b> Eski Java versiyasi <code>result = result + count + digit</code> qilardi. Java'da satr o'zgarmas, shuning uchun har bir qo'shishda butun satr yangidan nusxalanadi. 50-qadamda 4,7 million belgili satr uchun bu trillionlab nusxalash degani, 2-qism tugamasdi. <code>StringBuilder</code> bilan har bir qadam O(n) bo'ldi.</li>
+      <li><b>Har tilning «bufer»i.</b> Python'da qismlarni ro'yxatga yig'ib, oxirida bitta <code>"".join(out)</code>. Go'da <code>[]byte</code> va <code>append</code>, Rust'da <code>Vec&lt;u8&gt;</code> va <code>push</code>, ikkalasida ham <code>with_capacity</code> / <code>make(..., 0, 2n)</code> bilan oldindan joy ajratiladi. Natija: Rust ~40 ms, Go ~120 ms, Python ~1,8 s.</li>
+      <li><b>Run-length encoding.</b> Algoritm ikki ko'rsatkich (i, j) bilan ishlaydi: <code>j</code> bir xil raqamlar oxirigacha yuguradi, keyin <code>i = j</code>. Har bir belgi bir marta ko'riladi. Rust'da buni tayyor <code>chunk_by</code> qiladi.</li>
+      <li><b>Raqamlar 3 dan oshmaydi.</b> Agar boshlang'ich qatorda 4 ta bir xil raqam ketma-ket bo'lmasa, keyin ham hech qachon bo'lmaydi. Shuning uchun guruh uzunligi doim bitta raqam (1, 2 yoki 3). Rust versiyasi <code>b'0' + len</code> bilan raqam yozadi, <code>to_string()</code> ajratmasi yo'q.</li>
+      <li><b>Eksponensial o'sish va Conway doimiysi.</b> Uzunlik har qadamda λ ≈ 1,3036 baravar oshadi (grafikda to'g'ri chiziq, chunki shkala logarifmik). demo qatorda 50-qadamda 4,7 million bayt, 60-qadamda esa ~66 million bo'lardi. Faqat oxirgi ikki qatorni xotirada saqlash kifoya.</li>
+      <li><b>2-qism 1-qismdan davom etadi.</b> Java yechimi 40-natijani qayta ishlatib, yana 10 qadam qo'shadi. Bizning <code>play(text, 50)</code> esa boshidan hisoblaydi, oddiyroq, lekin 40 qadam ikki marta bajariladi. Tezlik muhim bo'lsa, oraliq natijani saqlab qo'yish kerak.</li>
+    </ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Qator qisqa bo'lganda (≤ 30 raqam) har bir guruh alohida qadam, uzun bo'lganda bitta iteratsiya bitta qadam. Uzun qatorlarning faqat boshi ko'rsatiladi.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const EXAMPLE = "1";
+const INPUT = "3113322113";
+const DETAIL = 30;   // shu uzunlikkacha har bir guruh alohida qadam
+const SHOW = 26;     // ko'rsatiladigan guruhlar soni
+
+const CODE = {
+  python: [
+    [String.raw`def look_and_say(digits: str) -> str:`, ""],
+    [String.raw`    out = []`, "iter"],
+    [String.raw`    i, n = 0, len(digits)`, "iter"],
+    [String.raw`    while i < n:`, "run"],
+    [String.raw`        d = digits[i]`, "run"],
+    [String.raw`        j = i`, "run"],
+    [String.raw`        while j < n and digits[j] == d:`, "run"],
+    [String.raw`            j += 1`, "run"],
+    [String.raw`        out.append(str(j - i))`, "run"],
+    [String.raw`        out.append(d)`, "run"],
+    [String.raw`        i = j`, "run"],
+    [String.raw`    return "".join(out)`, "iter"],
+    ["", ""],
+    [String.raw`def play(text: str, rounds: int) -> int:`, ""],
+    [String.raw`    s = text`, "start"],
+    [String.raw`    for _ in range(rounds):`, "iter iter2"],
+    [String.raw`        s = look_and_say(s)`, "iter iter2"],
+    [String.raw`    return len(s)   # 40 → 1-qism, 50 → 2-qism`, "ans1 ans2"],
+  ],
+  java: [
+    [String.raw`String resultAnswerPartOne = taskInput;`, "start"],
+    [String.raw`for (int i = 0; i < 40; i++) {`, "iter"],
+    [String.raw`    resultAnswerPartOne = lookAndSay(resultAnswerPartOne);`, "iter"],
+    [String.raw`}`, ""],
+    [String.raw`System.out.println("Part 1: " + resultAnswerPartOne.length());`, "ans1"],
+    [String.raw`String resultAnswerPartTwo = resultAnswerPartOne;`, ""],
+    [String.raw`for (int i = 0; i < 10; i++) {`, "iter2"],
+    [String.raw`    resultAnswerPartTwo = lookAndSay(resultAnswerPartTwo);`, "iter2"],
+    [String.raw`}`, ""],
+    [String.raw`System.out.println("Part 2: " + resultAnswerPartTwo.length());`, "ans2"],
+    ["", ""],
+    [String.raw`String lookAndSay(String text) {`, ""],
+    [String.raw`    // eski: result = result + count + digit;  → O(n²)`, "#"],
+    [String.raw`    StringBuilder result = new StringBuilder(text.length() * 2);`, "iter iter2"],
+    [String.raw`    int i = 0;`, ""],
+    [String.raw`    while (i < text.length()) {`, "run"],
+    [String.raw`        char digit = text.charAt(i);`, "run"],
+    [String.raw`        int j = i;`, "run"],
+    [String.raw`        while (j < text.length() && text.charAt(j) == digit) j++;`, "run"],
+    [String.raw`        result.append(j - i).append(digit);`, "run"],
+    [String.raw`        i = j;`, "run"],
+    [String.raw`    }`, ""],
+    [String.raw`    return result.toString();`, "iter iter2"],
+    [String.raw`}`, ""],
+  ],
+  go: [
+    [String.raw`func day10LookAndSay(digits []byte) []byte {`, ""],
+    [String.raw`	out := make([]byte, 0, len(digits)*2)`, "iter iter2"],
+    [String.raw`	for i := 0; i < len(digits); {`, "run"],
+    [String.raw`		j := i`, "run"],
+    [String.raw`		for j < len(digits) && digits[j] == digits[i] {`, "run"],
+    [String.raw`			j++`, "run"],
+    [String.raw`		}`, ""],
+    [String.raw`		out = strconv.AppendInt(out, int64(j-i), 10)`, "run"],
+    [String.raw`		out = append(out, digits[i])`, "run"],
+    [String.raw`		i = j`, "run"],
+    [String.raw`	}`, ""],
+    [String.raw`	return out`, "iter iter2"],
+    [String.raw`}`, ""],
+    ["", ""],
+    [String.raw`func day10Play(input string, rounds int) string {`, ""],
+    [String.raw`	s := []byte(input)`, "start"],
+    [String.raw`	for r := 0; r < rounds; r++ {`, "iter iter2"],
+    [String.raw`		s = day10LookAndSay(s)`, "iter iter2"],
+    [String.raw`	}`, ""],
+    [String.raw`	return strconv.Itoa(len(s))`, "ans1 ans2"],
+    [String.raw`}`, ""],
+  ].map(([t, k]) => [t.replace(/\t/g, "    "), k]),
+  rust: [
+    [String.raw`fn look_and_say(digits: &[u8]) -> Vec<u8> {`, ""],
+    [String.raw`    let mut out = Vec::with_capacity(digits.len() * 2);`, "iter iter2"],
+    [String.raw`    // chunk_by: ketma-ket bir xil elementlarni guruhlaydi`, "#"],
+    [String.raw`    for run in digits.chunk_by(|a, b| a == b) {`, "run"],
+    [String.raw`        // guruh uzunligi hech qachon 3 dan oshmaydi`, "#"],
+    [String.raw`        out.push(b'0' + run.len() as u8);`, "run"],
+    [String.raw`        out.push(run[0]);`, "run"],
+    [String.raw`    }`, ""],
+    [String.raw`    out`, "iter iter2"],
+    [String.raw`}`, ""],
+    ["", ""],
+    [String.raw`fn play(input: &str, rounds: usize) -> usize {`, ""],
+    [String.raw`    let mut s = input.trim().as_bytes().to_vec();`, "start"],
+    [String.raw`    for _ in 0..rounds {`, "iter iter2"],
+    [String.raw`        s = look_and_say(&s);`, "iter iter2"],
+    [String.raw`    }`, ""],
+    [String.raw`    s.len()`, "ans1 ans2"],
+    [String.raw`}`, ""],
+  ],
+};
+
+// Bitta iteratsiya: ikki bufer o'rtasida, satr yig'masdan
+function step(src, n, dst) {
+  let o = 0;
+  for (let i = 0; i < n;) {
+    let j = i; while (j < n && src[j] === src[i]) j++;
+    dst[o++] = 48 + (j - i); dst[o++] = src[i];
+    i = j;
+  }
+  return o;
+}
+const runsOf = (s) => { const r = []; for (let i = 0; i < s.length;) { let j = i; while (j < s.length && s[j] === s[i]) j++; r.push(s.slice(i, j)); i = j; } return r; };
+
+let D = null;
+const DAY = {
+  key: "aoc15-d10", maxSpeed: 60, code: CODE,
+  sets: { example: { seed: EXAMPLE, speed: 3 }, input: { seed: INPUT, speed: 3 } },
+  load(name) {
+    const seed = this.sets[name].seed;
+    viewer.setText(seed, name === "example" ? "Misol" : "Demo ma'lumot");
+    viewer.setCursor(null);
+    // uzunliklar va har bir qatorning boshi (to'liq qatorlarni saqlamaymiz, 50-qadamda ~7 MB)
+    const lens = [seed.length], heads = [seed];
+    let cap = 8 * 1024 * 1024, a = new Uint8Array(cap), b = new Uint8Array(cap), n = seed.length;
+    for (let i = 0; i < n; i++) a[i] = seed.charCodeAt(i);
+    for (let it = 0; it < 50; it++) {
+      n = step(a, n, b); [a, b] = [b, a];
+      lens.push(n);
+      heads.push(String.fromCharCode(...a.subarray(0, Math.min(n, 400))));
+    }
+    // qadamlar: ["start"], [it, run] yoki [it, -1] (butun iteratsiya), ["ans1"], ["ans2"]
+    const ev = [["start"]];
+    for (let it = 0; it < 50; it++) {
+      if (lens[it] <= DETAIL) runsOf(heads[it]).forEach((_, k) => ev.push([it, k]));
+      else ev.push([it, -1]);
+      if (it === 39) ev.push(["ans1"]);
+    }
+    ev.push(["ans2"]);
+    D = { seed, lens, heads, ev, ans1Pos: ev.findIndex((x) => x[0] === "ans1") };
+    return ev.length;
+  },
+  render(pos) {
+    const e = D.ev[pos], done = pos === D.ev.length - 1;
+    // tugallangan iteratsiyalar soni
+    let completed, it, run = -1, runs = null;
+    if (e[0] === "start") { completed = 0; it = 0; }
+    else if (e[0] === "ans1") { completed = 40; it = 39; }
+    else if (e[0] === "ans2") { completed = 50; it = 49; }
+    else {
+      [it, run] = e;
+      if (run >= 0) { runs = runsOf(D.heads[it]); completed = run === runs.length - 1 ? it + 1 : it; }
+      else completed = it + 1;
+    }
+    const sIn = D.heads[it], inRuns = runs || runsOf(sIn.length < D.lens[it] ? sIn.slice(0, 300) : sIn);
+    const truncated = D.lens[it] > sIn.length;
+    // ko'rsatiladigan guruhlar: uzun qatorda faqat boshidagilar (oxirgi to'liq bo'lmasligi mumkin)
+    const shownRuns = inRuns.slice(0, Math.min(SHOW, truncated ? inRuns.length - 1 : inRuns.length));
+    const outUpto = e[0] === "start" ? -1 : run >= 0 ? run : shownRuns.length - 1;
+
+    $("it").textContent = completed;
+    $("bar").style.width = ((pos + 1) / D.ev.length * 100) + "%";
+    $("stage-title").textContent = e[0] === "start" ? "Boshlang'ich qator" : `${it + 1}-iteratsiya: s → look_and_say(s)`;
+    $("runs-in").innerHTML = shownRuns.map((g, k) =>
+      `<span class="run${k % 2 ? " alt" : ""}${k === run ? " now" : k < outUpto || (run < 0 && e[0] !== "start") ? " done" : ""}">${g}</span>`
+    ).join("") + (inRuns.length > shownRuns.length || truncated ? `<span class="more">… yana ${fmt(D.lens[it] - shownRuns.join("").length)} ta raqam</span>` : "");
+    $("n-in").textContent = fmt(D.lens[it]) + " raqam";
+    if (outUpto < 0) {
+      $("runs-out").innerHTML = `<span class="more">hali boshlanmadi</span>`;
+      $("n-out").textContent = "—";
+    } else {
+      $("runs-out").innerHTML = shownRuns.slice(0, outUpto + 1).map((g, k) =>
+        `<span class="run pair${k % 2 ? " alt" : ""}${k === run ? " now" : ""}"><b>${g.length}</b>${g[0]}</span>`
+      ).join("") + (run < 0 && (inRuns.length > shownRuns.length || truncated) ? `<span class="more">… jami ${fmt(D.lens[it + 1])} ta raqam</span>` : "");
+      $("n-out").textContent = run >= 0 ? `${2 * (run + 1)} raqam yozildi` : fmt(D.lens[it + 1]) + " raqam";
+    }
+
+    // statistikalar
+    const curLen = D.lens[completed];
+    $("len-now").textContent = fmt(curLen);
+    $("ratio").textContent = completed > 0 ? (D.lens[completed] / D.lens[completed - 1]).toFixed(4).replace(".", ",") : "—";
+
+    // javoblar
+    const has1 = pos >= D.ans1Pos, has2 = done;
+    $("p1-big").textContent = has1 ? D.lens[40] : "—";
+    $("p2-big").textContent = has2 ? D.lens[50] : "—";
+    $("p1-prod").innerHTML = has1 ? `len(s₄₀) = <b>${fmt(D.lens[40])}</b>, boshlanishi ${fmt(D.lens[0])} ta raqam edi` : `hozir ${completed}/40 iteratsiya`;
+    $("p2-prod").innerHTML = has2 ? `len(s₅₀) = <b>${fmt(D.lens[50])}</b>, s₄₀ dan ${(D.lens[50] / D.lens[40]).toFixed(2).replace(".", ",")} baravar uzun` : `hozir ${completed}/50 iteratsiya`;
+    $("p1-pill").textContent = has1 ? "yakuniy javob" : "jarayonda";
+    $("p2-pill").textContent = has2 ? "yakuniy javob" : "jarayonda";
+
+    // kod va izoh
+    const part = e[0] === "ans2" || (typeof it === "number" && it >= 40 && e[0] !== "ans1") ? 2 : 1;
+    const keys = e[0] === "start" ? ["start"] : e[0] === "ans1" ? ["ans1"] : e[0] === "ans2" ? ["ans2"] : run >= 0 ? ["run"] : [it >= 40 ? "iter2" : "iter"];
+    renderCode(keys, part);
+    $("phase").textContent = part === 2 ? "2-qism" : "1-qism";
+    let cap, mem = "";
+    if (e[0] === "start") {
+      cap = `Boshlang'ich qator <code>${esc(D.seed)}</code> (${D.seed.length} raqam). Uni 50 marta «o'qib» qayta yozamiz.`;
+    } else if (e[0] === "ans1" || e[0] === "ans2") {
+      const k = e[0] === "ans1" ? 40 : 50;
+      cap = `${k} iteratsiya tugadi: <code>len(s)</code> = <b>${fmt(D.lens[k])}</b>. Bu ${k === 40 ? "1" : "2"}-qism javobi.`;
+    } else if (run >= 0) {
+      const g = runs[run], i = runs.slice(0, run).join("").length;
+      cap = `<code>i = ${i}</code> da <code>${g[0]}</code> raqami boshlanadi. <code>j</code> yugurib ${g.length} ta bir xil raqamni sanaydi → «${g.length} ta ${g[0]}» → <code>${g.length}${g[0]}</code> yoziladi.`;
+      mem += `<div class="var"><span>i, j</span><span><b>${i}</b>, <b>${i + g.length}</b></span></div>`;
+      mem += `<div class="var"><span>d</span><span><b>${g[0]}</b>, soni <b>${g.length}</b></span></div>`;
+      mem += `<div class="var"><span>out</span><span><code>${runs.slice(0, run + 1).map((x) => x.length + x[0]).join("")}</code></span></div>`;
+    } else {
+      const r = D.lens[it + 1] / D.lens[it];
+      cap = `${it + 1}-iteratsiya: ${fmt(D.lens[it])} raqamli qator ${fmt(D.lens[it + 1] / 2)} ta guruhga bo'linib, <b>${fmt(D.lens[it + 1])}</b> raqamga aylandi (×${r.toFixed(3).replace(".", ",")}).`;
+      mem += `<div class="var"><span>len(s)</span><span><b>${fmt(D.lens[it])}</b> → <b>${fmt(D.lens[it + 1])}</b></span></div>`;
+      mem += `<div class="var"><span>guruhlar</span><span><b>${fmt(D.lens[it + 1] / 2)}</b> ta (har biri 2 raqam yozadi)</span></div>`;
+    }
+    mem = `<div class="var"><span>iteratsiya</span><span><b>${completed}</b> / 50 tugadi</span></div>` + mem;
+    mem += `<div class="kv"><span class="${has1 ? "hot" : "dim"}">s₄₀: ${has1 ? fmt(D.lens[40]) : "?"}</span><span class="${has2 ? "cool" : "dim"}">s₅₀: ${has2 ? fmt(D.lens[50]) : "?"}</span></div>`;
+    $("caption").innerHTML = cap;
+    $("mem").innerHTML = mem;
+    drawChart(completed);
+  },
+};
+
+// ---- o'sish grafigi ----
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, dpr = 1;
+new ResizeObserver(() => { dpr = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); P.dirty = true; }).observe(cv);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function drawChart(completed) {
+  if (!W) return;
+  const col = { ink: css("--ink"), muted: css("--muted"), line: css("--line"), bar: css("--bar"), amber: css("--amber"), cold: css("--cold") };
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const padL = 44, padR = 8, padT = 22, padB = 22, pw = W - padL - padR, ph = H - padT - padB;
+  const maxE = Math.ceil(Math.log10(D.lens[50]));
+  const yOf = (v) => padT + ph - Math.log10(Math.max(1, v)) / maxE * ph;
+  ctx.font = "12px " + css("--mono"); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let e = 0; e <= maxE; e++) {
+    const y = Math.round(yOf(10 ** e)) + .5;
+    ctx.strokeStyle = col.line; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = col.muted; ctx.fillText(e === 0 ? "1" : e < 3 ? String(10 ** e) : e < 6 ? 10 ** (e - 3) + "k" : 10 ** (e - 6) + "M", padL - 6, y);
+  }
+  const slot = pw / 51, bw = Math.max(1, slot * .7);
+  for (let k = 0; k <= completed; k++) {
+    const x = padL + k * slot + (slot - bw) / 2, y = yOf(D.lens[k]);
+    ctx.fillStyle = k === 40 ? col.amber : k === 50 ? col.cold : k === completed ? col.ink : col.bar;
+    ctx.fillRect(x, y, bw, padT + ph - y);
+  }
+  ctx.textBaseline = "top"; ctx.textAlign = "center"; ctx.fillStyle = col.muted;
+  for (const k of [0, 10, 20, 30, 40, 50]) ctx.fillText(k, padL + (k + .5) * slot, padT + ph + 5);
+  ctx.textBaseline = "bottom"; ctx.font = "600 12px " + css("--mono");
+  for (const [k, c] of [[40, col.amber], [50, col.cold]]) if (completed >= k) {
+    ctx.fillStyle = c; ctx.textAlign = k === 50 ? "right" : "center";
+    ctx.fillText(fmt(D.lens[k]), k === 50 ? W - padR : padL + (k + .5) * slot, yOf(D.lens[k]) - 4);
+  }
+}
+
+// ---------- umumiy pleer: qadamlar 0..n-1, sahifa DAY.load / DAY.render ni beradi ----------
+const $ = (id) => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const P = { name: null, n: 1, pos: 0, playing: false, acc: 0, dirty: true, speed: 1 };
+
+// slider 0..100 → 1..maxSpeed qadam/soniya (logarifmik)
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(DAY.maxSpeed, v / 100)));
+const speedToSlider = (s) => Math.round(Math.log(s) / Math.log(DAY.maxSpeed) * 100);
+function setSpeedFromValue(v) {
+  $("speed").value = v; P.speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(P.speed) + "/s";
+}
+
+function loadSet(name, finished) {
+  P.name = name; P.n = DAY.load(name); P.pos = finished ? P.n - 1 : 0;
+  P.playing = false; P.acc = 0; P.dirty = true;
+  for (const k of Object.keys(DAY.sets)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  setSpeedFromValue(speedToSlider(DAY.sets[name].speed));
+  syncButtons();
+}
+const isDone = () => P.pos >= P.n - 1;
+function syncButtons() {
+  $("play").textContent = P.playing ? "Pauza" : isDone() ? "Qaytadan o'ynatish" : P.pos ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = isDone();
+}
+function go(pos) { P.pos = Math.max(0, Math.min(P.n - 1, pos)); P.dirty = true; }
+function togglePlay() {
+  if (!P.playing && isDone()) { go(0); P.playing = true; P.acc = 0; }
+  else P.playing = !P.playing;
+  syncButtons();
+}
+
+let lang = "python";
+try { const v = localStorage.getItem(DAY.key + "-lang"); if (v && DAY.code[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(DAY.key + "-lang", l); } catch (e) {}
+  for (const k of Object.keys(DAY.code)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  P.dirty = true;
+}
+// keys: hozir faol bo'lgan bosqich kalitlari; part 2 bo'lsa ko'k rang
+function renderCode(keys, part) {
+  $("code").innerHTML = DAY.code[lang].map(([t, k]) => {
+    const on = k && k !== "#" && k.split(" ").some((x) => keys.includes(x));
+    const cls = k === "#" ? "cm" : on ? (part === 2 ? "on on2" : "on") : "";
+    return `<div class="${cls}">${esc(t) || " "}</div>`;
+  }).join("");
+  $("mem-panel").className = "panel " + (part === 2 ? "part2" : "part1");
+}
+
+let last = 0;
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (P.playing) {
+    P.acc += dt / 1000 * P.speed;
+    const k = Math.floor(P.acc);
+    if (k > 0) {
+      P.acc -= k; go(P.pos + k);
+      if (isDone()) { P.playing = false; syncButtons(); }
+    }
+  }
+  if (P.dirty) { P.dirty = false; DAY.render(P.pos); }
+  requestAnimationFrame(frame);
+}
+
+function startPlayer() {
+  $("play").onclick = togglePlay;
+  $("step").onclick = () => { P.playing = false; go(P.pos + 1); syncButtons(); };
+  $("finish").onclick = () => { P.playing = false; go(P.n - 1); syncButtons(); };
+  for (const k of Object.keys(DAY.code)) $("lang-" + k).onclick = () => setLang(k);
+  for (const k of Object.keys(DAY.sets)) $("ds-" + k).onclick = () => loadSet(k, false);
+  $("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, button")) return;
+    if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+    if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+  });
+  loadSet("input", true);
+  setLang(lang);
+  requestAnimationFrame(frame);
+}
+
+const viewer = InputViewer.create(document.getElementById("inview"), { stats: (t) => `boshlang'ich qator, 50 iteratsiyada ${t === "1" ? "1 166 642" : "4 666 278"} raqamga o'sadi` });
+startPlayer();
+</script>
+</body>
+</html>

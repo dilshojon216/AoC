@@ -1,22 +1,11 @@
-# 🎄 Advent of Code 2022
+<p align="center"><a href="../2021">⬅️ 2021</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2023">2023 ➡️</a></p>
 
-[← 2021](../2021) · [🏠 Bosh sahifa](../README.md) · [2023 →](../2023)
+<p align="center"><img src="../assets/2022.svg" alt="Advent of Code 2022: 0 / 50 yulduz" width="100%"></p>
 
-> 🌱 Bu yil hali boshlanmagan.
+<h3 align="center">🌱 Bu yil hali boshlanmagan</h3>
 
-`░░░░░░░░░░░░░░░░░░░░` **0 / 50** ⭐
-
-## Taqvim
-
-| | | | | | | |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **1**<br>· | **2**<br>· | **3**<br>· | **4**<br>· | **5**<br>· | **6**<br>· | **7**<br>· |
-| **8**<br>· | **9**<br>· | **10**<br>· | **11**<br>· | **12**<br>· | **13**<br>· | **14**<br>· |
-| **15**<br>· | **16**<br>· | **17**<br>· | **18**<br>· | **19**<br>· | **20**<br>· | **21**<br>· |
-| **22**<br>· | **23**<br>· | **24**<br>· | **25**<br>· |  |  |  |
-
-Masalalar: <https://adventofcode.com/2022>
+<p align="center"><a href="https://adventofcode.com/2022"><img src="https://img.shields.io/badge/Masalalarni_ochish-16a34a?style=for-the-badge" alt="Masalalarni ochish"></a></p>
 
 ---
 
-[← 2021](../2021) · [🏠 Bosh sahifa](../README.md) · [2023 →](../2023)
+<p align="center"><a href="../2021">⬅️ 2021</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2023">2023 ➡️</a></p>

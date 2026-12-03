@@ -1,25 +1,21 @@
-# 🎄 Advent of Code 2026
+<p align="center"><a href="../2025">⬅️ 2025</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a></p>
 
-[← 2025](../2025) · [🏠 Bosh sahifa](../README.md)
+<p align="center"><img src="../assets/2026.svg" alt="Advent of Code 2026: 6 / 24 yulduz" width="100%"></p>
 
-`█████░░░░░░░░░░░░░░░` **6 / 24** ⭐
+<p align="center"><img src="https://img.shields.io/badge/⭐_Yulduzlar-6%2F24-FFC107?style=for-the-badge" alt="Yulduzlar"> <img src="https://img.shields.io/badge/To%27liq_kunlar-3-16a34a?style=for-the-badge" alt="To'liq kunlar"> <img src="https://img.shields.io/badge/Tillar-3-2563eb?style=for-the-badge" alt="Tillar"></p>
 
-## Taqvim
+## 🎁 Yechimlar
 
-| | | | | | |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| **1**<br>⭐⭐ | **2**<br>⭐⭐ | **3**<br>⭐⭐ | **4**<br>· | **5**<br>· | **6**<br>· |
-| **7**<br>· | **8**<br>· | **9**<br>· | **10**<br>· | **11**<br>· | **12**<br>· |
+| Kun | Masala | Holat | Kod |
+|:-:|---|:-:|---|
+| **01** | **[Dusty Shed](https://adventofcode.com/2026/day/1)**<br><sub>Chastotalarni sanash (HashMap / Counter)</sub> | ⭐⭐ | <a href="java/src/day1/Day1.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day1.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="rust/src/days/day1.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> |
+| **02** | **[Fulminating Farmland](https://adventofcode.com/2026/day/2)**<br><sub>Siklik masofa va greedy tartiblash</sub> | ⭐⭐ | <a href="java/src/day2/Day2.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day2.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="rust/src/days/day2.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> |
+| **03** | **[Foggy Forest](https://adventofcode.com/2026/day/3)**<br><sub>To'rdagi kvadratlar, vektorni 90° burish</sub> | ⭐⭐ | <a href="java/src/day3/Day3.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day3.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="rust/src/days/day3.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> |
 
-## Yechimlar
+## 🚀 Ishga tushirish
 
-| Kun | Masala | ⭐ | Kod | Asosiy g'oya |
-|:-:|---|:-:|---|---|
-| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | [Java](java/src/day1/Day1.java) · [Python](python/day1.py) · [Rust](rust/src/days/day1.rs) | Chastotalarni sanash (HashMap / Counter) |
-| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | [Java](java/src/day2/Day2.java) · [Python](python/day2.py) · [Rust](rust/src/days/day2.rs) | Siklik masofa va greedy tartiblash |
-| 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | [Java](java/src/day3/Day3.java) · [Python](python/day3.py) · [Rust](rust/src/days/day3.rs) | To'rdagi kvadratlar, vektorni 90° burish |
-
-## Ishga tushirish
+<details>
+<summary><b>Buyruqlarni ko'rsatish</b></summary>
 
 ```bash
 cd 2026
@@ -36,8 +32,11 @@ javac -d out $(find src -name '*.java')
 echo 3 | java -cp out Main
 ```
 
-Input'ni `java/src/inputs/input<N>.txt` ga saqlang (barcha tillar shu papkadan o'qiydi).
+</details>
+
+> [!NOTE]
+> Input'ni `java/src/inputs/input<N>.txt` ga saqlang: barcha tillar shu papkadan o'qiydi.
 
 ---
 
-[← 2025](../2025) · [🏠 Bosh sahifa](../README.md)
+<p align="center"><a href="../2025">⬅️ 2025</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a></p>

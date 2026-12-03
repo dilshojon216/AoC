@@ -1,25 +1,21 @@
-# 🎄 Advent of Code 2025
+<p align="center"><a href="../2024">⬅️ 2024</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2026">2026 ➡️</a></p>
 
-[← 2024](../2024) · [🏠 Bosh sahifa](../README.md) · [2026 →](../2026)
+<p align="center"><img src="../assets/2025.svg" alt="Advent of Code 2025: 5 / 24 yulduz" width="100%"></p>
 
-`████░░░░░░░░░░░░░░░░` **5 / 24** ⭐
+<p align="center"><img src="https://img.shields.io/badge/⭐_Yulduzlar-5%2F24-FFC107?style=for-the-badge" alt="Yulduzlar"> <img src="https://img.shields.io/badge/To%27liq_kunlar-2-16a34a?style=for-the-badge" alt="To'liq kunlar"> <img src="https://img.shields.io/badge/Tillar-1-2563eb?style=for-the-badge" alt="Tillar"></p>
 
-## Taqvim
+## 🎁 Yechimlar
 
-| | | | | | |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| **1**<br>⭐⭐ | **2**<br>⭐⭐ | **3**<br>⭐ | **4**<br>· | **5**<br>· | **6**<br>· |
-| **7**<br>· | **8**<br>· | **9**<br>· | **10**<br>· | **11**<br>· | **12**<br>· |
+| Kun | Masala | Holat | Kod |
+|:-:|---|:-:|---|
+| **01** | **[Secret Entrance](https://adventofcode.com/2025/day/1)**<br><sub>100 ta raqamli doiraviy qulf: modul arifmetikasi</sub> | ⭐⭐ | <a href="java/src/day1/Day1.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> |
+| **02** | **[Gift Shop](https://adventofcode.com/2025/day/2)**<br><sub>Takrorlanuvchi naqshli ID'larni topish</sub> | ⭐⭐ | <a href="java/src/day2/Day2.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> |
+| **03** | **[Lobby](https://adventofcode.com/2025/day/3)**<br><sub>Qatordagi eng katta raqamlarni tanlash</sub> | ⭐☆ | <a href="java/src/day3/Day3.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> |
 
-## Yechimlar
+## 🚀 Ishga tushirish
 
-| Kun | Masala | ⭐ | Kod | Asosiy g'oya |
-|:-:|---|:-:|---|---|
-| 1 | [Secret Entrance](https://adventofcode.com/2025/day/1) | ⭐⭐ | [Java](java/src/day1/Day1.java) | 100 ta raqamli doiraviy qulf: modul arifmetikasi |
-| 2 | [Gift Shop](https://adventofcode.com/2025/day/2) | ⭐⭐ | [Java](java/src/day2/Day2.java) | Takrorlanuvchi naqshli ID'larni topish |
-| 3 | [Lobby](https://adventofcode.com/2025/day/3) | ⭐ | [Java](java/src/day3/Day3.java) | Qatordagi eng katta raqamlarni tanlash |
-
-## Ishga tushirish
+<details>
+<summary><b>Buyruqlarni ko'rsatish</b></summary>
 
 ```bash
 cd 2025
@@ -30,8 +26,11 @@ javac -d out $(find src -name '*.java')
 echo 3 | java -cp out Main
 ```
 
-Input'ni `java/src/inputs/input<N>.txt` ga saqlang (barcha tillar shu papkadan o'qiydi).
+</details>
+
+> [!NOTE]
+> Input'ni `java/src/inputs/input<N>.txt` ga saqlang: barcha tillar shu papkadan o'qiydi.
 
 ---
 
-[← 2024](../2024) · [🏠 Bosh sahifa](../README.md) · [2026 →](../2026)
+<p align="center"><a href="../2024">⬅️ 2024</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2026">2026 ➡️</a></p>

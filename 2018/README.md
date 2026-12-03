@@ -1,22 +1,11 @@
-# 🎄 Advent of Code 2018
+<p align="center"><a href="../2017">⬅️ 2017</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2019">2019 ➡️</a></p>
 
-[← 2017](../2017) · [🏠 Bosh sahifa](../README.md) · [2019 →](../2019)
+<p align="center"><img src="../assets/2018.svg" alt="Advent of Code 2018: 0 / 50 yulduz" width="100%"></p>
 
-> 🌱 Bu yil hali boshlanmagan.
+<h3 align="center">🌱 Bu yil hali boshlanmagan</h3>
 
-`░░░░░░░░░░░░░░░░░░░░` **0 / 50** ⭐
-
-## Taqvim
-
-| | | | | | | |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **1**<br>· | **2**<br>· | **3**<br>· | **4**<br>· | **5**<br>· | **6**<br>· | **7**<br>· |
-| **8**<br>· | **9**<br>· | **10**<br>· | **11**<br>· | **12**<br>· | **13**<br>· | **14**<br>· |
-| **15**<br>· | **16**<br>· | **17**<br>· | **18**<br>· | **19**<br>· | **20**<br>· | **21**<br>· |
-| **22**<br>· | **23**<br>· | **24**<br>· | **25**<br>· |  |  |  |
-
-Masalalar: <https://adventofcode.com/2018>
+<p align="center"><a href="https://adventofcode.com/2018"><img src="https://img.shields.io/badge/Masalalarni_ochish-16a34a?style=for-the-badge" alt="Masalalarni ochish"></a></p>
 
 ---
 
-[← 2017](../2017) · [🏠 Bosh sahifa](../README.md) · [2019 →](../2019)
+<p align="center"><a href="../2017">⬅️ 2017</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2019">2019 ➡️</a></p>

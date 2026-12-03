@@ -237,7 +237,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   <div class="kicker">Advent of Code 2015 — har kuni bitta masala · 2-kun</div>
   <h1 class="title">Toʻgʻri koʻringan xato formula</h1>
   <div class="meta">
-    <span>2026-12-04</span><span>· 4 daqiqa oʻqish</span>
+    <span>2026-12-04</span><span>· 5 daqiqa oʻqish</span>
     <a href="../day2.html">▶️ Animatsiya</a>
     <a href="https://adventofcode.com/2015/day/2">Masala sharti</a>
     <a href="https://github.com/dilshojon216/AoC/tree/main/2015">Kod</a>
@@ -248,6 +248,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p><strong>1-qism:</strong> qancha oʻrov qogʻozi kerak? Har bir qutiga uning butun sirti va ozgina zaxira ketadi. Zaxira — qutining eng kichik tomonining yuzasi.</p>
 <p><strong>2-qism:</strong> qancha lenta kerak? Lenta qutini eng kichik perimetr boʻyicha aylanib oʻtadi. Ustiga bant qoʻyiladi, bantga esa qutining hajmiga teng uzunlikda lenta ketadi. Bu ertak mantigʻi, real hayotdagi qoida emas.</p>
 <p><code>2x3x4</code> qutisi uchun 1-qismda 58, 2-qismda 34 chiqishi kerak.</p>
+<hr />
+<h2>Oddiy tilda</h2>
+<p>Uyda sovgʻa oʻrayotganingizni eslang. Qogʻozni qutining hamma tomonini yopadigan qilib kesasiz va chetlarini bukish uchun ozgina ortiqcha qoldirasiz. Lentani esa qutini eng ingichka joyidan aylantirib bogʻlaysiz, ustidan esa chiroyli bant qilasiz.</p>
+<p>Masala shu ishni mingta quti uchun hisoblashni soʻraydi. Formulalar maktab geometriyasidan: yuza, perimetr, hajm. Qiyinchilik formulada emas. Asosiy xavf formulani <strong>toʻgʻri deb oʻylab, tekshirmaslikda</strong>. Bu maqolaning asosiy hikoyasi ham shu haqida.</p>
 <hr />
 <h2>1-qism: oltita emas, uchta tomon</h2>
 <p>Qutining oltita tomoni bor. Lekin ular juft-juft bir xil: yuqorisi va pasti, oldi va orqasi, ikki yoni. Demak faqat uchta yuzani hisoblash yetadi:</p>
@@ -308,16 +312,16 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <hr />
 <h2>Xulosa</h2>
 <ul>
-<li>Bir xil tomonlarni bir marta hisoblang: oltita emas, uchta.</li>
-<li>Eng kichik ikkitasini topish uchun saralash shart emas: yigʻindidan eng kattasini ayiring.</li>
-<li>Formula toʻgʻri koʻrinishi uning toʻgʻriligini anglatmaydi. Shartdagi misol — sizning birinchi testingiz.</li>
+<li><strong>Takrorlanadigan narsani bir marta hisoblang.</strong> Qutining oltita tomoni bor, lekin ular uch juft, demak uchta yuza yetadi.</li>
+<li><strong>Baʼzan keraksizini olib tashlash osonroq.</strong> Ikki kichigini qidirish oʻrniga yigʻindidan eng kattasini ayiring.</li>
+<li><strong>Ishonarli koʻrinish — isbot emas.</strong> Eski formula ham mantiqli koʻringan, lekin 742 fut lenta kam chiqardi. Bitta qutini qoʻlda hisoblab koʻrishning oʻzi xatoni koʻrsatardi.</li>
 </ul>
 <hr />
 <p><strong>Sizga savol:</strong> kodingizdagi qaysi formula hech qachon kichik, qoʻlda hisoblangan misolda tekshirilmagan?</p>
 <p><em>Keyingi maqola — 3-kun: Santa nechta uyga kirdi va nega bu yerda set kerak.</em></p>
   </article>
   <div class="tags"><span>#advent-of-code</span><span>#algoritmlar</span><span>#geometriya</span><span>#test</span><span>#python</span><span>#go</span><span>#rust</span><span>#java</span></div>
-  <nav class="pager"><a class="prev" href="day1.html"><small>Oldingi</small>1-kun</a></nav>
+  <nav class="pager"><a class="prev" href="day1.html"><small>Oldingi</small>1-kun</a><a class="next" href="day3.html"><small>Keyingi</small>3-kun</a></nav>
 </main>
 <script>
 const root = document.documentElement, KEY = "aoc-theme";

@@ -54,6 +54,18 @@ Kichik misollar:
 
 ---
 
+## Oddiy tilda
+
+Liftda turibsiz va kimdir sizga qogʻozga yozilgan uzun koʻrsatma bergan: "yuqoriga, yuqoriga, pastga, yuqoriga…". Ikki xil savol berish mumkin.
+
+Birinchisi: **oxirida qaysi qavatda boʻlaman?** Buning uchun koʻrsatmani yurib chiqish shart emas. "Yuqoriga" soʻzlarini sanang, "pastga" soʻzlarini sanang va ayiring. Tartib ahamiyatsiz.
+
+Ikkinchisi: **qachon birinchi marta yertoʻlaga tushaman?** Endi tartib muhim. Koʻrsatmani boshidan bittalab bajarib, har qadamda qavatni kuzatib borish kerak.
+
+Masalaning butun mohiyati shu ikki savol orasidagi farqda.
+
+---
+
 ## 1-qism: tartib muhim emas
 
 Birinchi xayolga keladigan yechim — satrni belgima-belgi yurib, qavatni oshirib-kamaytirib borish. U toʻgʻri ishlaydi. Lekin bir daqiqa oʻylab koʻraylik: natija belgilarning **tartibiga** bogʻliqmi?
@@ -165,12 +177,13 @@ Lekin real hayotda bir nozik joy bor. Sensor shovqinli boʻladi va sath chegara 
 
 ## Xulosa
 
-1-kun oddiy koʻrinadi va haqiqatan oddiy. Lekin u bir muhim savolni oʻrgatadi: **natija tartibga bogʻliqmi?**
+1-kun oddiy koʻrinadi va haqiqatan oddiy. Lekin undan uchta foydali gap qoladi:
 
-- Bogʻliq boʻlmasa — sanang. Bitta qator yetadi.
-- Bogʻliq boʻlsa — yurib chiqing, holatni saqlang va javob topilishi bilan toʻxtang.
+- **Avval soʻrang: tartib muhimmi?** Muhim boʻlmasa, sanash kifoya. Muhim boʻlsa, qadamma-qadam yurish kerak.
+- **Javob topilgach, toʻxtang.** Kitobni oxirigacha oʻqish shart emas, kerakli sahifa topilsa, yopiladi.
+- **Bitta hisoblagich hamma narsaga yetmaydi.** Qavslar turi bir nechta boʻlsa, stek kerak. Real hayotda ham sodda usul qachon yetishini, qachon yetmasligini bilish kerak.
 
-Bu ikki savolni ajrata bilish keyingi 24 kunda ham koʻp marta asqatadi.
+Bu savollar keyingi 24 kunda ham koʻp marta qaytadi.
 
 ---
 

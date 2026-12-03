@@ -22,6 +22,14 @@ Elflar sovgʻalarni oʻrashyapti. Har bir sovgʻa toʻgʻri burchakli quti, oʻl
 
 ---
 
+## Oddiy tilda
+
+Uyda sovgʻa oʻrayotganingizni eslang. Qogʻozni qutining hamma tomonini yopadigan qilib kesasiz va chetlarini bukish uchun ozgina ortiqcha qoldirasiz. Lentani esa qutini eng ingichka joyidan aylantirib bogʻlaysiz, ustidan esa chiroyli bant qilasiz.
+
+Masala shu ishni mingta quti uchun hisoblashni soʻraydi. Formulalar maktab geometriyasidan: yuza, perimetr, hajm. Qiyinchilik formulada emas. Asosiy xavf formulani **toʻgʻri deb oʻylab, tekshirmaslikda**. Bu maqolaning asosiy hikoyasi ham shu haqida.
+
+---
+
 ## 1-qism: oltita emas, uchta tomon
 
 Qutining oltita tomoni bor. Lekin ular juft-juft bir xil: yuqorisi va pasti, oldi va orqasi, ikki yoni. Demak faqat uchta yuzani hisoblash yetadi:
@@ -116,9 +124,9 @@ Eng muhim saboq formulada emas, 742 sonida. Bunday xato dasturni yiqitmaydi. U s
 
 ## Xulosa
 
-- Bir xil tomonlarni bir marta hisoblang: oltita emas, uchta.
-- Eng kichik ikkitasini topish uchun saralash shart emas: yigʻindidan eng kattasini ayiring.
-- Formula toʻgʻri koʻrinishi uning toʻgʻriligini anglatmaydi. Shartdagi misol — sizning birinchi testingiz.
+- **Takrorlanadigan narsani bir marta hisoblang.** Qutining oltita tomoni bor, lekin ular uch juft, demak uchta yuza yetadi.
+- **Baʼzan keraksizini olib tashlash osonroq.** Ikki kichigini qidirish oʻrniga yigʻindidan eng kattasini ayiring.
+- **Ishonarli koʻrinish — isbot emas.** Eski formula ham mantiqli koʻringan, lekin 742 fut lenta kam chiqardi. Bitta qutini qoʻlda hisoblab koʻrishning oʻzi xatoni koʻrsatardi.
 
 ---
 

@@ -29,7 +29,7 @@
 | [**2018**](2018) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
 | [**2017**](2017) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
 | [**2016**](2016) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
-| [**2015**](2015) | `████████████████████` | 50 / 50 | 25 / 25 | [📖 2](https://dilshojon216.github.io/AoC/2015/maqola/index.html) | Java · Python · Go · Rust · JavaScript |
+| [**2015**](2015) | `████████████████████` | 50 / 50 | 25 / 25 | [📖 7](https://dilshojon216.github.io/AoC/2015/maqola/index.html) | Java · Python · Go · Rust · JavaScript |
 
 ## 🗓 Taqvimlar
 

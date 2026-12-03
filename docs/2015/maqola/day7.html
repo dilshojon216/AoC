@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simlar, keshlar va Excel qanday hisoblaydi · AoC 2015</title>
+<meta name="description" content="Advent of Code 2015 — har kuni bitta masala — 7-kun">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f6f8f9; --ink: #1b2328; --muted: #5b6871; --line: #d5dce1; --panel: #eceff2;
+  --amber: #b86f00; --amber-soft: #f3dfbf; --cold: #2d6c8c;
+  /* IBM Plex Serif oʻzbekcha ʻ ni keng boʻshliq bilan chizadi, shuning uchun Source Serif 4 */
+  --display: "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme=dark] {
+  --bg: #13181c; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --panel: #1b2227;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 21px/1.7 var(--serif); }
+#progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--amber); z-index: 9; }
+header.top { display: flex; justify-content: space-between; align-items: center;
+  max-width: 980px; margin: 0 auto; padding: 18px 24px; font: 600 14px var(--sans); }
+header.top a { color: var(--ink); text-decoration: none; letter-spacing: .04em; }
+button.theme { background: none; border: 1px solid var(--line); border-radius: 99px; color: var(--ink);
+  padding: 6px 12px; font: 13px var(--sans); cursor: pointer; }
+main { max-width: 700px; margin: 0 auto; padding: 24px 24px 80px; }
+.kicker { font: 600 13px var(--sans); color: var(--amber); text-transform: uppercase; letter-spacing: .12em; }
+h1.title { font: 800 clamp(38px, 6.5vw, 58px)/1.1 var(--display); margin: 14px 0 18px; letter-spacing: -.02em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 14px var(--sans); color: var(--muted);
+  padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+.meta a { color: var(--cold); }
+article h2 { font: 600 29px/1.25 var(--sans); margin: 56px 0 14px; letter-spacing: -.01em; }
+article h3 { font: 600 22px/1.3 var(--sans); margin: 36px 0 10px; }
+article p, article li { margin: 0 0 22px; }
+article li { margin-bottom: 8px; }
+article a { color: var(--cold); text-underline-offset: 3px; }
+article strong { font-weight: 600; }
+article hr { border: 0; text-align: center; margin: 48px 0; }
+article hr::after { content: "· · ·"; color: var(--muted); letter-spacing: .6em; font-size: 22px; }
+article code { font: .82em var(--mono); background: var(--panel); padding: 2px 6px; border-radius: 4px; }
+.hl { background: var(--panel) !important; border-radius: 10px; margin: 0 -24px 26px; padding: 2px 24px;
+  border-left: 3px solid var(--amber); overflow-x: auto; }
+.hl pre { margin: 16px 0; font: 15px/1.6 var(--mono); }
+.hl code { background: none; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; font: 16px var(--sans); margin: 0 0 26px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+blockquote { margin: 0 0 26px; padding: 4px 22px; border-left: 3px solid var(--amber);
+  background: var(--amber-soft); border-radius: 0 10px 10px 0; }
+figure.anim { margin: 8px -24px 34px; }
+figure.anim iframe { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+figure.anim figcaption { font: 14px var(--sans); color: var(--muted); text-align: center; margin-top: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 48px 0 28px; }
+.tags span { font: 13px var(--sans); background: var(--panel); color: var(--muted); padding: 5px 12px; border-radius: 99px; }
+nav.pager { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; }
+nav.pager a { font: 600 18px var(--sans); color: var(--ink); text-decoration: none; }
+nav.pager small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+nav.pager .next { margin-left: auto; text-align: right; }
+@media (max-width: 640px) { body { font-size: 18px; } .hl, figure.anim { margin-left: 0; margin-right: 0; } }
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #49483e }
+:root[data-theme=dark] .hl { background: #272822; color: #F8F8F2 }
+:root[data-theme=dark] .hl .c { color: #959077 } /* Comment */
+:root[data-theme=dark] .hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #F8F8F2 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #F8F8F2 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #66D9EF } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #AE81FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #F8F8F2 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF4689 } /* Operator */
+:root[data-theme=dark] .hl .x { color: #F8F8F2 } /* Other */
+:root[data-theme=dark] .hl .p { color: #F8F8F2 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #959077 } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #959077 } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #959077 } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #959077 } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #959077 } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #959077 } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FF4689 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FF4689 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #F8F8F2 } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #A6E22E } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #66D9EF } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #959077 } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #66D9EF } /* Generic.Traceback */
+:root[data-theme=dark] .hl .kc { color: #66D9EF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #66D9EF } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF4689 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #66D9EF } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #66D9EF } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #E6DB74 } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #AE81FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #E6DB74 } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #A6E22E } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #A6E22E } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #A6E22E } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #66D9EF } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #A6E22E } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #F8F8F2 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #A6E22E } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #A6E22E } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #F8F8F2 } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #F8F8F2 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #A6E22E } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #F8F8F2 } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #FF4689 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #F8F8F2 } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF4689 } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #F8F8F2 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #AE81FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #E6DB74 } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #AE81FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #E6DB74 } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #A6E22E } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="top">
+  <a href="../../index.html">AoC · 2015</a>
+  <button class="theme" id="theme">◐ Rejim</button>
+</header>
+<main>
+  <div class="kicker">Advent of Code 2015 — har kuni bitta masala · 7-kun</div>
+  <h1 class="title">Simlar, keshlar va Excel qanday hisoblaydi</h1>
+  <div class="meta">
+    <span>2026-12-07</span><span>· 6 daqiqa oʻqish</span>
+    <a href="../day7.html">▶️ Animatsiya</a>
+    <a href="https://adventofcode.com/2015/day/7">Masala sharti</a>
+    <a href="https://github.com/dilshojon216/AoC/tree/main/2015">Kod</a>
+  </div>
+  <article>
+<h2>Masala: kichkina Bobby'ning sxemasi</h2>
+<p>Kichkina Bobby Tables'ga Rojdestvoga simlar va mantiqiy elementlar toʻplami sovgʻa qilishdi. Har bir simning nomi bor (<code>x</code>, <code>ab</code>, <code>lx</code>) va u 0 dan 65535 gacha boʻlgan <strong>16 bitli</strong> signal tashiydi. Sxema yoʻriqnomasi bir necha yuz qatordan iborat:</p>
+<div class="hl"><pre><span></span><code>123 -&gt; x
+456 -&gt; y
+x AND y -&gt; d
+x OR y -&gt; e
+x LSHIFT 2 -&gt; f
+y RSHIFT 2 -&gt; g
+NOT x -&gt; h
+NOT y -&gt; i
+</code></pre></div>
+
+<p><code>-&gt;</code> belgisining chap tomonida hisoblash, oʻng tomonida natija qaysi simga yozilishi turadi. Qatorlar <strong>istalgan tartibda</strong> kelishi mumkin: <code>d</code> ni hisoblaydigan qator <code>x</code> ni belgilaydigan qatordan oldin ham kelaverishi mumkin.</p>
+<p>Yuqoridagi misolda natijalar: <code>d = 72</code>, <code>e = 507</code>, <code>f = 492</code>, <code>g = 114</code>, <code>h = 65412</code>, <code>i = 65079</code>.</p>
+<p><strong>1-qism:</strong> <code>a</code> simidagi signal qancha?</p>
+<p><strong>2-qism:</strong> <code>a</code> ning javobini olib, uni <code>b</code> simiga yozing, qolgan hamma narsani boshidan hisoblang. Endi <code>a</code> qancha boʻladi?</p>
+<hr />
+<h2>Oddiy tilda</h2>
+<p>Excel'da shunday jadval bor, deylik:</p>
+<ul>
+<li><code>A1</code> katakda <code>=B1 + C1</code>;</li>
+<li><code>B1</code> da <code>=D1 * 2</code>;</li>
+<li><code>C1</code> da <code>=D1 + 5</code>;</li>
+<li><code>D1</code> da shunchaki <code>10</code>.</li>
+</ul>
+<p><code>A1</code> ni bilish uchun avval <code>B1</code> va <code>C1</code> kerak. Ularning ikkalasi esa <code>D1</code> ga bogʻliq. Excel aynan shunday ishlaydi: kerakli katakning formulasiga qaraydi, u qaysi kataklarga bogʻliq ekanini aniqlaydi, avval ularni hisoblaydi. Hisoblangan natijani esa <strong>eslab qoladi</strong>, toki <code>D1</code> ni ikkinchi marta hisoblamasin.</p>
+<p>7-kundagi sxema aynan shunday jadval. Har bir sim — katak, har bir qator — formula. <code>a</code> ni bilish uchun "orqaga qarab" boramiz: <code>a</code> nimaga bogʻliq, u esa nimaga, toki oddiy songa yetib bormaguncha.</p>
+<hr />
+<h2>Yechim: «soʻra, hisobla, esla»</h2>
+<p>Gʻoya uch qadamdan iborat:</p>
+<ol>
+<li>Simning qiymati soʻralsa, avval <strong>xotirani tekshir</strong>: oldin hisoblanganmi?</li>
+<li>Hisoblanmagan boʻlsa, uning formulasini ol va kerakli simlarni <strong>xuddi shu usul bilan</strong> soʻra.</li>
+<li>Natijani <strong>xotiraga yoz</strong> va qaytar.</li>
+</ol>
+<p>Funksiya oʻzini oʻzi chaqiradi, bu <strong>rekursiya</strong> deyiladi. Natijani eslab qolish esa <strong>memoizatsiya</strong>.</p>
+<div class="hl"><pre><span></span><code><span class="n">MASK</span> <span class="o">=</span> <span class="mh">0xFFFF</span>   <span class="c1"># 16 bit: 0..65535</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">circuit</span><span class="p">,</span> <span class="n">wire</span><span class="p">):</span>
+    <span class="n">cache</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>          <span class="c1"># oddiy son</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">cache</span><span class="p">:</span>           <span class="c1"># oldin hisoblangan</span>
+            <span class="k">return</span> <span class="n">cache</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">circuit</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>         <span class="c1"># "x -&gt; y"</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">value</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>       <span class="c1"># "NOT x"</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="o">~</span><span class="n">value</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">MASK</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">parts</span>
+            <span class="k">if</span> <span class="n">op</span> <span class="o">==</span> <span class="s2">"AND"</span><span class="p">:</span>    <span class="n">result</span> <span class="o">=</span> <span class="n">value</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">value</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">op</span> <span class="o">==</span> <span class="s2">"OR"</span><span class="p">:</span>   <span class="n">result</span> <span class="o">=</span> <span class="n">value</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">|</span> <span class="n">value</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">op</span> <span class="o">==</span> <span class="s2">"LSHIFT"</span><span class="p">:</span> <span class="n">result</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">value</span><span class="p">(</span><span class="n">b</span><span class="p">))</span> <span class="o">&amp;</span> <span class="n">MASK</span>
+            <span class="k">else</span><span class="p">:</span>              <span class="n">result</span> <span class="o">=</span> <span class="n">value</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&gt;&gt;</span> <span class="n">value</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+        <span class="n">cache</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>        <span class="c1"># eslab qol</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">return</span> <span class="n">value</span><span class="p">(</span><span class="n">wire</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Kesh nega shunchalik muhim</h3>
+<p>Keshsiz ham bu kod toʻgʻri javob beradi. Faqat juda sekin. Sababi shunda: bitta simdan koʻplab boshqa simlar foydalanadi. Kesh boʻlmasa, har safar uni boshidan hisoblaymiz, u esa oʻz navbatida yana boshqalarini boshidan hisoblaydi. Har bir qatlam ishni ikki baravar oshiradi va bir necha oʻn qatlamdan keyin hisob tugamay qoladi.</p>
+<p>Kesh bilan har bir sim <strong>faqat bir marta</strong> hisoblanadi. Animatsiyadagi demo sxemada 339 ta sim bor. <code>a</code> ni topish uchun ulardan 192 tasi hisoblanadi, jami 268 ta chaqiruv qilinadi. Qolgan chaqiruvlar keshdan bir lahzada javob oladi.</p>
+<figure class="anim"><iframe src="../day7.html" loading="lazy" title="2015 · 7-kun animatsiyasi"></iframe><figcaption>Animatsiya: <a href="../day7.html">toʻliq ekranda ochish ↗</a></figcaption></figure>
+
+<hr />
+<h2>16 bit va <code>NOT</code> ning tuzogʻi</h2>
+<p><code>NOT x</code> — <code>x</code> ning barcha bitlarini teskarisiga aylantiradi: 0 lar 1 ga, 1 lar 0 ga. 16 bitli dunyoda <code>NOT 123</code> = 65412.</p>
+<p>Python'da esa butun sonlarning chegarasi yoʻq. <code>~123</code> buyrugʻi Python'da <strong>−124</strong> beradi, chunki Python sonni cheksiz uzun bitlar qatori deb biladi. Shuning uchun natijani <code>&amp; 0xFFFF</code> bilan "kesish" kerak: faqat oxirgi 16 bit qoladi va 65412 chiqadi. <code>LSHIFT</code> uchun ham xuddi shunday, aks holda son 16 bitdan chiqib ketadi.</p>
+<p>Toʻrt til bu masalani turlicha hal qiladi:</p>
+<table>
+<thead>
+<tr>
+<th>Til</th>
+<th>Yondashuv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td><code>&amp; 0xFFFF</code> qoʻlda</td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>&amp; 0xFFFF</code> qoʻlda (<code>int</code> 32 bitli)</td>
+</tr>
+<tr>
+<td>Go</td>
+<td><code>uint16</code> turi, ortiqcha bitlarni oʻzi tashlaydi</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>u16</code> turi, lekin 16 ga surishda xato beradi, shuning uchun <code>checked_shl</code></td>
+</tr>
+</tbody>
+</table>
+<p>Go va Rust'da toʻgʻri turni tanlashning oʻzi masalaning yarmini yechadi: 16 bitli son 16 bitdan katta boʻla olmaydi.</p>
+<hr />
+<h2>2-qism: eski xotira — xavfli xotira</h2>
+<p>2-qism <code>b</code> ni oʻzgartiradi va hammasini qayta hisoblashni soʻraydi. Shu yerda koʻp odam xato qiladi: eski keshni tozalashni unutadi. Kesh esa 1-qismdagi qiymatlarni "toʻgʻri" deb qaytaraveradi, <code>b</code> ga bogʻliq hamma narsa eskirgan boʻlsa ham.</p>
+<p>Bizning kodda bu xavf yoʻq, chunki har bir <code>evaluate</code> chaqiruvi yangi, boʻsh <code>cache</code> yaratadi. Java versiyasida esa kesh umumiy, shuning uchun u yerda <code>wires.clear()</code> qatori qoʻshilgan.</p>
+<p>Dasturchilar orasida mashhur bir hazil bor. U Netscape muhandisi Phil Karltonga nisbat beriladi: informatikada ikki qiyin narsa bor — keshni bekor qilish va narsalarga nom berish. 7-kun shu hazilning birinchi yarmini kichik misolda koʻrsatadi.</p>
+<hr />
+<h2>Hayotda bu gʻoya qayerda ishlaydi</h2>
+<h3>1. Excel va Google Sheets</h3>
+<p>"Oddiy tilda" boʻlimidagi misol oʻylab topilgan emas. Jadval dasturlari aynan shunday ishlaydi: kataklar orasidagi bogʻliqliklar grafini tuzadi, kerakli tartibda hisoblaydi va natijalarni eslab qoladi. Bitta katak oʻzgarsa, faqat unga bogʻliq kataklar qayta hisoblanadi. Qolgan minglab katak keshdan olinadi.</p>
+<h3>2. Build tizimlari: Nx, Make, Gradle</h3>
+<p>Katta monorepoda bitta paket oʻzgarsa, hamma narsani qayta yigʻish shart emas. Nx yoki Make kabi vositalar paketlar orasidagi bogʻliqliklar grafini biladi. Ular faqat oʻzgargan paketni va unga bogʻliq boʻlganlarni qayta yigʻadi, qolganlarining natijasini keshdan oladi. Bu 7-kundagi <code>cache</code> ning oʻzi, faqat simlar oʻrnida paketlar turadi.</p>
+<p>2-qismdagi xavf ham shu yerda takrorlanadi. Kesh eskirganini sezmasa, eski versiya yigʻilib qoladi va "menda ishlayapti-ku" degan muammo chiqadi.</p>
+<h3>3. Modbus registrlari: 16 bit</h3>
+<p>Sanoat qurilmalarida (PLC, hisoblagich, datchik) maʼlumot koʻpincha <strong>Modbus</strong> protokoli orqali olinadi. Uning registrlari aynan <strong>16 bitli</strong>. Bitta registrda bir nechta holat bayrogʻi bitlarga joylashtirilgan boʻladi: 0-bit — "nasos ishlayapti", 3-bit — "xato bor". Ularni oʻqish uchun 7-kundagi amallar ishlatiladi:</p>
+<div class="hl"><pre><span></span><code><span class="n">pump_on</span> <span class="o">=</span> <span class="p">(</span><span class="n">register</span> <span class="o">&gt;&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+<span class="n">error</span>   <span class="o">=</span> <span class="p">(</span><span class="n">register</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+</code></pre></div>
+
+<p>Python'da <code>&amp; 0xFFFF</code> ni unutib qoʻyish bu yerda ham kutilmagan manfiy sonlar va notoʻgʻri bayroqlarga olib keladi.</p>
+<hr />
+<h2>Xulosa</h2>
+<ul>
+<li><strong>Murakkab hisob — bu bogʻliqliklar zanjiri.</strong> Oxiridan boshlang: "menga nima kerak?" deb soʻrang va zanjir boʻylab orqaga yuring.</li>
+<li><strong>Bir marta hisoblagan narsani eslab qoling.</strong> Kesh sekin dasturni bir lahzalik dasturga aylantiradi.</li>
+<li><strong>Lekin eski xotiraga ehtiyot boʻling.</strong> Maʼlumot oʻzgarsa, kesh ham yangilanishi kerak, aks holda eski javob yangidek koʻrinadi.</li>
+<li><strong>Son turini tanlash ham qaror.</strong> 16 bitli qurilma bilan ishlasangiz, 16 bitli tur ishlating yoki <code>&amp; 0xFFFF</code> ni unutmang.</li>
+</ul>
+<hr />
+<p><strong>Sizga savol:</strong> loyihangizda qaysi kesh bor, u qachon tozalanadi? "Hech qachon" degan javob ham javob.</p>
+<p><em>Keyingi maqola — 8-kun: escape belgilar, satr uzunligi va SQL injection.</em></p>
+  </article>
+  <div class="tags"><span>#advent-of-code</span><span>#algoritmlar</span><span>#memoizatsiya</span><span>#rekursiya</span><span>#bit-amallar</span><span>#python</span><span>#go</span><span>#rust</span><span>#java</span></div>
+  <nav class="pager"><a class="prev" href="day6.html"><small>Oldingi</small>6-kun</a></nav>
+</main>
+<script>
+const root = document.documentElement, KEY = "aoc-theme";
+try { const t = localStorage.getItem(KEY); if (t) root.dataset.theme = t; } catch (e) {}
+if (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+document.getElementById("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem(KEY, root.dataset.theme); } catch (e) {}
+};
+const bar = document.getElementById("progress");
+addEventListener("scroll", () => {
+  const max = root.scrollHeight - innerHeight;
+  bar.style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+}, { passive: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toʻgʻri koʻringan xato formula · AoC 2015</title>
+<meta name="description" content="Advent of Code 2015 — har kuni bitta masala — 2-kun">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root {
+  --bg: #f6f8f9; --ink: #1b2328; --muted: #5b6871; --line: #d5dce1; --panel: #eceff2;
+  --amber: #b86f00; --amber-soft: #f3dfbf; --cold: #2d6c8c;
+  --display: "Big Shoulders Stencil Display", Impact, sans-serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme=dark] {
+  --bg: #13181c; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --panel: #1b2227;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 20px/1.7 var(--serif); }
+#progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--amber); z-index: 9; }
+header.top { display: flex; justify-content: space-between; align-items: center;
+  max-width: 980px; margin: 0 auto; padding: 18px 24px; font: 600 14px var(--sans); }
+header.top a { color: var(--ink); text-decoration: none; letter-spacing: .04em; }
+button.theme { background: none; border: 1px solid var(--line); border-radius: 99px; color: var(--ink);
+  padding: 6px 12px; font: 13px var(--sans); cursor: pointer; }
+main { max-width: 700px; margin: 0 auto; padding: 24px 24px 80px; }
+.kicker { font: 600 13px var(--sans); color: var(--amber); text-transform: uppercase; letter-spacing: .12em; }
+h1.title { font: 800 clamp(44px, 8vw, 72px)/1 var(--display); margin: 14px 0 18px; letter-spacing: .01em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 14px var(--sans); color: var(--muted);
+  padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+.meta a { color: var(--cold); }
+article h2 { font: 600 30px/1.25 var(--sans); margin: 56px 0 14px; }
+article h3 { font: 600 22px/1.3 var(--sans); margin: 36px 0 10px; }
+article p, article li { margin: 0 0 22px; }
+article li { margin-bottom: 8px; }
+article a { color: var(--cold); text-underline-offset: 3px; }
+article strong { font-weight: 600; }
+article hr { border: 0; text-align: center; margin: 48px 0; }
+article hr::after { content: "· · ·"; color: var(--muted); letter-spacing: .6em; font-size: 22px; }
+article code { font: .82em var(--mono); background: var(--panel); padding: 2px 6px; border-radius: 4px; }
+.hl { background: var(--panel) !important; border-radius: 10px; margin: 0 -24px 26px; padding: 2px 24px;
+  border-left: 3px solid var(--amber); overflow-x: auto; }
+.hl pre { margin: 16px 0; font: 15px/1.6 var(--mono); }
+.hl code { background: none; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; font: 16px var(--sans); margin: 0 0 26px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+blockquote { margin: 0 0 26px; padding: 4px 22px; border-left: 3px solid var(--amber);
+  background: var(--amber-soft); border-radius: 0 10px 10px 0; }
+figure.anim { margin: 8px -24px 34px; }
+figure.anim iframe { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+figure.anim figcaption { font: 14px var(--sans); color: var(--muted); text-align: center; margin-top: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 48px 0 28px; }
+.tags span { font: 13px var(--sans); background: var(--panel); color: var(--muted); padding: 5px 12px; border-radius: 99px; }
+nav.pager { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; }
+nav.pager a { font: 600 18px var(--sans); color: var(--ink); text-decoration: none; }
+nav.pager small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+nav.pager .next { margin-left: auto; text-align: right; }
+@media (max-width: 640px) { body { font-size: 18px; } .hl, figure.anim { margin-left: 0; margin-right: 0; } }
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60a0b0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #FF0000 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666666 } /* Operator */
+.hl .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .gr { color: #FF0000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888888 } /* Generic.Output */
+.hl .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #0044DD } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40a070 } /* Literal.Number */
+.hl .s { color: #4070a0 } /* Literal.String */
+.hl .na { color: #4070a0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60add5 } /* Name.Constant */
+.hl .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287e } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #bb60d5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #bbbbbb } /* Text.Whitespace */
+.hl .mb { color: #40a070 } /* Literal.Number.Bin */
+.hl .mf { color: #40a070 } /* Literal.Number.Float */
+.hl .mh { color: #40a070 } /* Literal.Number.Hex */
+.hl .mi { color: #40a070 } /* Literal.Number.Integer */
+.hl .mo { color: #40a070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070a0 } /* Literal.String.Affix */
+.hl .sb { color: #4070a0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070a0 } /* Literal.String.Char */
+.hl .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070a0 } /* Literal.String.Double */
+.hl .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.hl .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #c65d09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070a0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287e } /* Name.Function.Magic */
+.hl .vc { color: #bb60d5 } /* Name.Variable.Class */
+.hl .vg { color: #bb60d5 } /* Name.Variable.Global */
+.hl .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.hl .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.hl .il { color: #40a070 } /* Literal.Number.Integer.Long */
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #49483e }
+:root[data-theme=dark] .hl { background: #272822; color: #f8f8f2 }
+:root[data-theme=dark] .hl .c { color: #75715e } /* Comment */
+:root[data-theme=dark] .hl .err { color: #960050; background-color: #1e0010 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #f8f8f2 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #f8f8f2 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #66d9ef } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #ae81ff } /* Literal */
+:root[data-theme=dark] .hl .n { color: #f8f8f2 } /* Name */
+:root[data-theme=dark] .hl .o { color: #f92672 } /* Operator */
+:root[data-theme=dark] .hl .x { color: #f8f8f2 } /* Other */
+:root[data-theme=dark] .hl .p { color: #f8f8f2 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #75715e } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #75715e } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #75715e } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #75715e } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #75715e } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #75715e } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #f92672 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #f8f8f2; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .gr { color: #f8f8f2 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #f8f8f2 } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #a6e22e } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #66d9ef } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #f92672; font-weight: bold } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #f8f8f2; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #75715e } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #f8f8f2 } /* Generic.Traceback */
+:root[data-theme=dark] .hl .kc { color: #66d9ef } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #66d9ef } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #f92672 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #66d9ef } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #66d9ef } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #66d9ef } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #e6db74 } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #ae81ff } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #e6db74 } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #a6e22e } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #f8f8f2 } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #a6e22e } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #66d9ef } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #a6e22e } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #f8f8f2 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #a6e22e } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #a6e22e } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #f8f8f2 } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #f8f8f2 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #a6e22e } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #f8f8f2 } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #f92672 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #f8f8f2 } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #f92672 } /* Operator.Word */
+:root[data-theme=dark] .hl .w { color: #f8f8f2 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #ae81ff } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #ae81ff } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #ae81ff } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #ae81ff } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #ae81ff } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #e6db74 } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #e6db74 } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #e6db74 } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #e6db74 } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #e6db74 } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #e6db74 } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #ae81ff } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #e6db74 } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #e6db74 } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #e6db74 } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #e6db74 } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #e6db74 } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #e6db74 } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #a6e22e } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #f8f8f2 } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #f8f8f2 } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #ae81ff } /* Literal.Number.Integer.Long */
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="top">
+  <a href="../../index.html">AoC · 2015</a>
+  <button class="theme" id="theme">◐ Rejim</button>
+</header>
+<main>
+  <div class="kicker">Advent of Code 2015 — har kuni bitta masala · 2-kun</div>
+  <h1 class="title">Toʻgʻri koʻringan xato formula</h1>
+  <div class="meta">
+    <span>2026-12-04</span><span>· 4 daqiqa oʻqish</span>
+    <a href="../day2.html">▶️ Animatsiya</a>
+    <a href="https://adventofcode.com/2015/day/2">Masala sharti</a>
+    <a href="https://github.com/dilshojon216/AoC/tree/main/2015">Kod</a>
+  </div>
+  <article>
+<h2>Masala: elflarga qogʻoz va lenta kerak</h2>
+<p>Elflar sovgʻalarni oʻrashyapti. Har bir sovgʻa toʻgʻri burchakli quti, oʻlchamlari esa <code>2x3x4</code> shaklida berilgan: uzunlik, eni, balandligi. Roʻyxatda mingta quti bor.</p>
+<p><strong>1-qism:</strong> qancha oʻrov qogʻozi kerak? Har bir qutiga uning butun sirti va ozgina zaxira ketadi. Zaxira — qutining eng kichik tomonining yuzasi.</p>
+<p><strong>2-qism:</strong> qancha lenta kerak? Lenta qutini eng kichik perimetr boʻyicha aylanib oʻtadi. Ustiga bant qoʻyiladi, bantga esa qutining hajmiga teng uzunlikda lenta ketadi. Bu ertak mantigʻi, real hayotdagi qoida emas.</p>
+<p><code>2x3x4</code> qutisi uchun 1-qismda 58, 2-qismda 34 chiqishi kerak.</p>
+<hr />
+<h2>1-qism: oltita emas, uchta tomon</h2>
+<p>Qutining oltita tomoni bor. Lekin ular juft-juft bir xil: yuqorisi va pasti, oldi va orqasi, ikki yoni. Demak faqat uchta yuzani hisoblash yetadi:</p>
+<div class="hl"><pre><span></span><code><span class="k">def</span> <span class="nf">part1</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">l</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">parse</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+        <span class="n">sides</span> <span class="o">=</span> <span class="p">(</span><span class="n">l</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span> <span class="n">w</span> <span class="o">*</span> <span class="n">h</span><span class="p">,</span> <span class="n">h</span> <span class="o">*</span> <span class="n">l</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">sides</span><span class="p">)</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="n">sides</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">total</span>
+</code></pre></div>
+
+<p><code>2 * sum(sides)</code> — butun sirt, <code>min(sides)</code> — zaxira. Uchta tomon bitta kortejda turgani uchun ikkala ish ham shu kortejdan olinadi.</p>
+<hr />
+<h2>2-qism: eng kichik perimetrni qanday topish mumkin</h2>
+<p>Lentaga eng kichik ikkita oʻlcham kerak. Ularni topishning ikki yoʻli bor.</p>
+<p><strong>Saralash.</strong> Uchta sonni saralaymiz, birinchi ikkitasi eng kichiklari:</p>
+<div class="hl"><pre><span></span><code><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">l</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">))</span>
+<span class="n">ribbon</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">+</span> <span class="n">l</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">h</span>
+</code></pre></div>
+
+<p><strong>Ayirish.</strong> Go va Rust versiyalari boshqa hiyla ishlatadi:</p>
+<div class="hl"><pre><span></span><code><span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="nx">l</span><span class="o">+</span><span class="nx">w</span><span class="o">+</span><span class="nx">h</span><span class="o">-</span><span class="nx">max</span><span class="p">(</span><span class="nx">l</span><span class="p">,</span><span class="w"> </span><span class="nx">w</span><span class="p">,</span><span class="w"> </span><span class="nx">h</span><span class="p">))</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">l</span><span class="o">*</span><span class="nx">w</span><span class="o">*</span><span class="nx">h</span><span class="w"></span>
+</code></pre></div>
+
+<p>Uchala oʻlchamning yigʻindisidan eng kattasi ayirilsa, qolgani ikki kichigining yigʻindisi boʻladi. Saralash ham, vaqtinchalik roʻyxat ham kerak emas. Uchta son uchun tezlikda farq sezilmaydi. Lekin bu fikr boshqa joylarda ham asqotadi: baʼzan keraklisini qidirishdan koʻra, keraksizini olib tashlash osonroq.</p>
+<figure class="anim"><iframe src="../day2.html" loading="lazy" title="2015 · 2-kun animatsiyasi"></iframe><figcaption>Animatsiya: <a href="../day2.html">toʻliq ekranda ochish ↗</a></figcaption></figure>
+
+<hr />
+<h2>Asl voqea: 742 fut lenta</h2>
+<p>Endi maqolaning asosiy qismiga oʻtamiz. 2-qismni birinchi marta Java'da yechganimda formula boshqacha edi:</p>
+<div class="hl"><pre><span></span><code><span class="n">l</span><span class="o">*</span><span class="n">w</span><span class="o">*</span><span class="n">h</span> <span class="o">+</span> <span class="p">(</span><span class="n">l</span><span class="o">+</span><span class="n">w</span><span class="o">+</span><span class="n">h</span><span class="p">)</span>   <span class="c1">// notoʻgʻri</span>
+</code></pre></div>
+
+<p>Bir qarashda mantiqli koʻrinadi: hajm va oʻlchamlar yigʻindisi. Dastur xato bermadi, ogohlantirish ham chiqmadi. Mingta qutiga son chiqardi, xolos. Natija toʻgʻri javobdan atigi 742 ga kam boʻlib chiqdi — 3,8 millionning 0,02 foizi.</p>
+<p>Xatoni masala shartidagi birinchi misolning oʻzi koʻrsatardi. <code>2x3x4</code> uchun toʻgʻri javob 34. Eski formula esa 24 + 9 = 33 beradi. Bitta qutini qoʻlda hisoblab koʻrishning oʻzi yetarli edi.</p>
+<p>Hozir Rust versiyasida shu misollar test boʻlib turibdi:</p>
+<div class="hl"><pre><span></span><code><span class="cp">#[test]</span><span class="w"></span>
+<span class="k">fn</span> <span class="nf">examples</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">part2</span><span class="p">(</span><span class="s">&quot;2x3x4&quot;</span><span class="p">),</span><span class="w"> </span><span class="s">&quot;34&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">part2</span><span class="p">(</span><span class="s">&quot;1x1x10&quot;</span><span class="p">),</span><span class="w"> </span><span class="s">&quot;14&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</code></pre></div>
+
+<p>Qoida oddiy: <strong>katta inputdan oldin kichik misolni ishga tushiring.</strong> Masala shartida misol berilgan boʻlsa, u tayyor test demakdir.</p>
+<hr />
+<h2>Toʻrt til, bitta gʻoya</h2>
+<p>Uchala zamonaviy versiya bir xil tuzilgan: avval <strong>parse</strong> (matnni songa aylantirish), keyin hisob. Python'da <code>parse()</code>, Go'da <code>day2Boxes()</code>, Rust'da esa <code>boxes()</code> iteratori bor. Ikkala qism ham shu bitta funksiyani chaqiradi.</p>
+<p>Java versiyasi faylni ikki marta ochadi va parse kodini ikkala qismda takrorlaydi. Bu xavfli. Ertaga input formati oʻzgarsa, uni ikki joyda tuzatish kerak boʻladi, bittasi esa albatta esdan chiqadi.</p>
+<p>Rust yana bir narsaga eʼtibor beradi: oʻlchamlar <code>u64</code> turida. Bu inputda yigʻindi <code>int</code> ga bemalol sigʻadi. Lekin hajmlar yigʻindisi tez oʻsadi, toshib ketish (overflow) esa Java'da hech qanday xato bermasdan notoʻgʻri son qaytaradi.</p>
+<hr />
+<h2>Hayotda bu gʻoya qayerda ishlaydi</h2>
+<h3>1. Kuryer qutini oʻlchab narx qoʻyadi</h3>
+<p>Xalqaro kuryer xizmatlari posilkani faqat tarozida tortmaydi. Ular qutining <strong>hajm vaznini</strong> ham hisoblaydi: uzunlik × eni × balandlik (santimetrda) koʻpincha 5 000 yoki 6 000 ga boʻlinadi. Haqiqiy vazn bilan hajm vaznidan qaysi biri katta boʻlsa, toʻlov shunga qarab olinadi. Yengil, lekin katta quti ogʻir quti kabi narxlanadi. Masaladagi formulalar ham aynan shu oʻlchamlar bilan ishlaydi: yuza, perimetr, hajm.</p>
+<h3>2. Taʼmirda «zaxira»</h3>
+<p>Xonaga kafel yoki oboy olayotganda usta devor yuzasini hisoblaydi va ustiga 10 foizga yaqin zaxira qoʻshadi. Chunki kesishda material isrof boʻladi. 1-qismdagi <code>min(sides)</code> ham xuddi shu: aniq yuza va isrof uchun zaxira.</p>
+<h3>3. Hisobotdagi jim xato</h3>
+<p>Eng muhim saboq formulada emas, 742 sonida. Bunday xato dasturni yiqitmaydi. U shunchaki notoʻgʻri son chiqaradi va bu son ishonarli koʻrinadi. Ishda suv hisoblagichlari boʻyicha billing hisobotlari bilan ishlayman. U yerda bitta formula minglab qurilmaga qoʻllanadi. Bitta qurilmadagi kichik xato minglab qurilmaga koʻpayadi va hech kim uni sezmaydi, toki kimdir hisobni qoʻlda tekshirmaguncha. Himoya ham bir xil: qoʻlda hisoblangan bir nechta misol va ularni har gal tekshiradigan test.</p>
+<hr />
+<h2>Xulosa</h2>
+<ul>
+<li>Bir xil tomonlarni bir marta hisoblang: oltita emas, uchta.</li>
+<li>Eng kichik ikkitasini topish uchun saralash shart emas: yigʻindidan eng kattasini ayiring.</li>
+<li>Formula toʻgʻri koʻrinishi uning toʻgʻriligini anglatmaydi. Shartdagi misol — sizning birinchi testingiz.</li>
+</ul>
+<hr />
+<p><strong>Sizga savol:</strong> kodingizdagi qaysi formula hech qachon kichik, qoʻlda hisoblangan misolda tekshirilmagan?</p>
+<p><em>Keyingi maqola — 3-kun: Santa nechta uyga kirdi va nega bu yerda set kerak.</em></p>
+  </article>
+  <div class="tags"><span>#advent-of-code</span><span>#algoritmlar</span><span>#geometriya</span><span>#test</span><span>#python</span><span>#go</span><span>#rust</span><span>#java</span></div>
+  <nav class="pager"><a class="prev" href="day1.html"><small>Oldingi</small>1-kun</a></nav>
+</main>
+<script>
+const root = document.documentElement, KEY = "aoc-theme";
+try { const t = localStorage.getItem(KEY); if (t) root.dataset.theme = t; } catch (e) {}
+if (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+document.getElementById("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem(KEY, root.dataset.theme); } catch (e) {}
+};
+const bar = document.getElementById("progress");
+addEventListener("scroll", () => {
+  const max = root.scrollHeight - innerHeight;
+  bar.style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+}, { passive: true });
+</script>
+</body>
+</html>

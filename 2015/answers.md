@@ -21,3 +21,9 @@
 | 17 | 654 | 57 | 20 idish, 150 litr |
 | 18 | 821 | 886 | 100×100, 100 qadam |
 | 19 | 509 | 195 | 43 qoida, 468 belgili molekula |
+| 20 | 776160 | 786240 | sieve; 2-qismda har elf 50 ta uyga |
+| 21 | 121 | 201 | do'kondagi barcha to'plamlar |
+| 22 | 953 | 1289 | Dijkstra; 2-qismda har navbatda -1 HP |
+| 23 | 170 | 247 | interpretator; 2-qismda a=1 |
+| 24 | 10439961859 | 72050269 | 3 va 4 teng guruh |
+| 25 | 2650453 | — | diagonal indeks + modpow; 2-qism 49 yulduz bilan |

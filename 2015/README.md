@@ -1,8 +1,8 @@
 <p align="center"><a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2016">2016 ➡️</a></p>
 
-<p align="center"><img src="../assets/2015.svg" alt="Advent of Code 2015: 38 / 50 yulduz" width="100%"></p>
+<p align="center"><img src="../assets/2015.svg" alt="Advent of Code 2015: 49 / 50 yulduz" width="100%"></p>
 
-<p align="center"><img src="https://img.shields.io/badge/⭐_Yulduzlar-38%2F50-FFC107?style=for-the-badge" alt="Yulduzlar"> <img src="https://img.shields.io/badge/To%27liq_kunlar-19-16a34a?style=for-the-badge" alt="To'liq kunlar"> <img src="https://img.shields.io/badge/Tillar-5-2563eb?style=for-the-badge" alt="Tillar"></p>
+<p align="center"><img src="https://img.shields.io/badge/⭐_Yulduzlar-49%2F50-FFC107?style=for-the-badge" alt="Yulduzlar"> <img src="https://img.shields.io/badge/To%27liq_kunlar-24-16a34a?style=for-the-badge" alt="To'liq kunlar"> <img src="https://img.shields.io/badge/Tillar-5-2563eb?style=for-the-badge" alt="Tillar"></p>
 
 ## 🎁 Yechimlar
 
@@ -27,6 +27,12 @@
 | **17** | **[No Such Thing as Too Much](https://adventofcode.com/2015/day/17)**<br><sub>Rekursiya: idishni olamiz yoki olmaymiz</sub> | ⭐⭐ | <a href="java/src/day17/Day17.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day17.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day17.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day17.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day17.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day17.html) |
 | **18** | **[Like a GIF For Your Yard](https://adventofcode.com/2015/day/18)**<br><sub>Conway'ning «Hayot o'yini»</sub> | ⭐⭐ | <a href="java/src/day18/Day18.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day18.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day18.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day18.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day18.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day18.html) |
 | **19** | **[Medicine for Rudolph](https://adventofcode.com/2015/day/19)**<br><sub>CYK parsing bilan eng kam qadam</sub> | ⭐⭐ | <a href="java/src/day19/Day19.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day19.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day19.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day19.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day19.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day19.html) |
+| **20** | **[Infinite Elves and Infinite Houses](https://adventofcode.com/2015/day/20)**<br><sub>Sieve: elflarni uylarga yurgizish</sub> | ⭐⭐ | <a href="java/src/day20/Day20.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day20.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day20.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day20.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day20.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day20.html) |
+| **21** | **[RPG Simulator 20XX](https://adventofcode.com/2015/day/21)**<br><sub>Barcha jihoz to'plamlarini sinash</sub> | ⭐⭐ | <a href="java/src/day21/Day21.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day21.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day21.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day21.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day21.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day21.html) |
+| **22** | **[Wizard Simulator 20XX](https://adventofcode.com/2015/day/22)**<br><sub>Dijkstra: eng kam mana bilan g'alaba</sub> | ⭐⭐ | <a href="java/src/day22/Day22.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day22.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day22.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day22.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day22.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day22.html) |
+| **23** | **[Opening the Turing Lock](https://adventofcode.com/2015/day/23)**<br><sub>Kichik interpretator va Collatz sikli</sub> | ⭐⭐ | <a href="java/src/day23/Day23.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day23.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day23.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day23.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day23.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day23.html) |
+| **24** | **[It Hangs in the Balance](https://adventofcode.com/2015/day/24)**<br><sub>Teng guruhlarga bo'lish: kombinatsiyalar</sub> | ⭐⭐ | <a href="java/src/day24/Day24.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day24.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day24.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day24.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day24.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day24.html) |
+| **25** | **[Let It Snow](https://adventofcode.com/2015/day/25)**<br><sub>Diagonal indeks va tez daraja ko'tarish</sub> | ⭐☆ | <a href="java/src/day25/Day25.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day25.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day25.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day25.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> | [📝 O‘qish](xulosa/day25.md) | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2015/day25.html) |
 
 ## 🚀 Ishga tushirish
 
@@ -37,24 +43,24 @@
 cd 2015
 
 # Python
-python3 python/main.py 19
+python3 python/main.py 25
 
 # Go
-(cd go && go run . 19)
+(cd go && go run . 25)
 
 # Rust
-(cd rust && cargo run --release -- 19)
+(cd rust && cargo run --release -- 25)
 
 # Java (JDK 21+)
 cd java
 javac -d out $(find src -name '*.java')
-echo 19 | java -cp out Main
+echo 25 | java -cp out Main
 ```
 
 </details>
 
 > [!NOTE]
-> Input'ni `java/src/inputs/input<N>.txt` ga saqlang: barcha tillar shu papkadan o'qiydi.
+> Input'ni `java/src/inputs/input<N>.txt` ga saqlang (yoki `python3 scripts/fetch.py <yil> <kun>`): barcha tillar shu papkadan o'qiydi.
 
 ## 📎 Qo'shimcha
 

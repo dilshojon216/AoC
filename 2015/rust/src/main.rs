@@ -11,6 +11,12 @@ mod days {
     pub mod day18;
     pub mod day19;
     pub mod day2;
+    pub mod day20;
+    pub mod day21;
+    pub mod day22;
+    pub mod day23;
+    pub mod day24;
+    pub mod day25;
     pub mod day3;
     pub mod day4;
     pub mod day5;
@@ -47,6 +53,12 @@ fn solvers(day: u32) -> Option<(Solver, Solver)> {
         17 => (days::day17::part1, days::day17::part2),
         18 => (days::day18::part1, days::day18::part2),
         19 => (days::day19::part1, days::day19::part2),
+        20 => (days::day20::part1, days::day20::part2),
+        21 => (days::day21::part1, days::day21::part2),
+        22 => (days::day22::part1, days::day22::part2),
+        23 => (days::day23::part1, days::day23::part2),
+        24 => (days::day24::part1, days::day24::part2),
+        25 => (days::day25::part1, days::day25::part2),
         _ => return None,
     })
 }

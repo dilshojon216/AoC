@@ -32,7 +32,7 @@ echo 6 | java -cp out Main
 </details>
 
 > [!NOTE]
-> Input'ni `java/src/inputs/input<N>.txt` ga saqlang: barcha tillar shu papkadan o'qiydi.
+> Input'ni `java/src/inputs/input<N>.txt` ga saqlang (yoki `python3 scripts/fetch.py <yil> <kun>`): barcha tillar shu papkadan o'qiydi.
 
 ---
 

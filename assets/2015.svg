@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396" width="960" height="396" role="img" aria-label="Advent of Code 2015: 38 / 50 yulduz">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396" width="960" height="396" role="img" aria-label="Advent of Code 2015: 49 / 50 yulduz">
 <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#1e3a5f"/></linearGradient></defs>
 <rect width="960" height="396" rx="16" fill="url(#s)"/>
 <circle cx="694" cy="237" r="0.7" fill="#fff" opacity=".5"><animate attributeName="opacity" values=".1;.8;.1" dur="2.4s" repeatCount="indefinite"/></circle>
@@ -94,10 +94,10 @@
 <path d="M0 374 Q240 352 480 374 T960 366 V380 Q960 396 944 396 H16 Q0 396 0 380 Z" fill="#e8eef7"/>
 <text x="152" y="78" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="60" font-weight="700" fill="#fff">2015</text>
 <text x="152" y="108" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="18" fill="#7dd3fc">Advent of Code</text>
-<text x="808" y="72" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="34" font-weight="700" fill="#ffd54a">★ 38 / 50</text>
-<text x="808" y="102" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" fill="#7dd3fc">19 / 25 kun</text>
+<text x="808" y="72" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="34" font-weight="700" fill="#ffd54a">★ 49 / 50</text>
+<text x="808" y="102" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" fill="#7dd3fc">25 / 25 kun</text>
 <rect x="152" y="126" width="656" height="10" rx="5" fill="#ffffff" opacity=".15"/>
-<rect x="152" y="126" width="499" height="10" rx="5" fill="#ffd54a"/>
+<rect x="152" y="126" width="643" height="10" rx="5" fill="#ffd54a"/>
 <rect x="152" y="158" width="64" height="56" rx="9" fill="#16a34a" fill-opacity=".9" stroke="#86efac" stroke-width="1.5"/>
 <text x="184.0" y="186" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">1</text>
 <text x="184.0" y="204" text-anchor="middle" font-size="16" fill="#ffd54a">★★</text>
@@ -155,16 +155,22 @@
 <rect x="152" y="290" width="64" height="56" rx="9" fill="#16a34a" fill-opacity=".9" stroke="#86efac" stroke-width="1.5"/>
 <text x="184.0" y="318" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">19</text>
 <text x="184.0" y="336" text-anchor="middle" font-size="16" fill="#ffd54a">★★</text>
-<rect x="226" y="290" width="64" height="56" rx="9" fill="#ffffff" fill-opacity=".07" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="4 4"/>
-<text x="258.0" y="325.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="0.45">20</text>
-<rect x="300" y="290" width="64" height="56" rx="9" fill="#ffffff" fill-opacity=".07" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="4 4"/>
-<text x="332.0" y="325.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="0.45">21</text>
-<rect x="374" y="290" width="64" height="56" rx="9" fill="#ffffff" fill-opacity=".07" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="4 4"/>
-<text x="406.0" y="325.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="0.45">22</text>
-<rect x="448" y="290" width="64" height="56" rx="9" fill="#ffffff" fill-opacity=".07" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="4 4"/>
-<text x="480.0" y="325.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="0.45">23</text>
-<rect x="522" y="290" width="64" height="56" rx="9" fill="#ffffff" fill-opacity=".07" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="4 4"/>
-<text x="554.0" y="325.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="0.45">24</text>
-<rect x="596" y="290" width="64" height="56" rx="9" fill="#ffffff" fill-opacity=".07" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="4 4"/>
-<text x="628.0" y="325.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="0.45">25</text>
+<rect x="226" y="290" width="64" height="56" rx="9" fill="#16a34a" fill-opacity=".9" stroke="#86efac" stroke-width="1.5"/>
+<text x="258.0" y="318" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">20</text>
+<text x="258.0" y="336" text-anchor="middle" font-size="16" fill="#ffd54a">★★</text>
+<rect x="300" y="290" width="64" height="56" rx="9" fill="#16a34a" fill-opacity=".9" stroke="#86efac" stroke-width="1.5"/>
+<text x="332.0" y="318" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">21</text>
+<text x="332.0" y="336" text-anchor="middle" font-size="16" fill="#ffd54a">★★</text>
+<rect x="374" y="290" width="64" height="56" rx="9" fill="#16a34a" fill-opacity=".9" stroke="#86efac" stroke-width="1.5"/>
+<text x="406.0" y="318" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">22</text>
+<text x="406.0" y="336" text-anchor="middle" font-size="16" fill="#ffd54a">★★</text>
+<rect x="448" y="290" width="64" height="56" rx="9" fill="#16a34a" fill-opacity=".9" stroke="#86efac" stroke-width="1.5"/>
+<text x="480.0" y="318" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">23</text>
+<text x="480.0" y="336" text-anchor="middle" font-size="16" fill="#ffd54a">★★</text>
+<rect x="522" y="290" width="64" height="56" rx="9" fill="#16a34a" fill-opacity=".9" stroke="#86efac" stroke-width="1.5"/>
+<text x="554.0" y="318" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">24</text>
+<text x="554.0" y="336" text-anchor="middle" font-size="16" fill="#ffd54a">★★</text>
+<rect x="596" y="290" width="64" height="56" rx="9" fill="#a16207" fill-opacity=".9" stroke="#fde047" stroke-width="1.5"/>
+<text x="628.0" y="318" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#fff" opacity="1">25</text>
+<text x="628.0" y="336" text-anchor="middle" font-size="16" fill="#ffd54a">★☆</text>
 </svg>

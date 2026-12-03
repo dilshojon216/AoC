@@ -38,6 +38,12 @@ DAYS = {
   ("No Such Thing as Too Much",2,"Rekursiya: idishni olamiz yoki olmaymiz"),
   ("Like a GIF For Your Yard",2,"Conway'ning «Hayot o'yini»"),
   ("Medicine for Rudolph",2,"CYK parsing bilan eng kam qadam"),
+  ("Infinite Elves and Infinite Houses",2,"Sieve: elflarni uylarga yurgizish"),
+  ("RPG Simulator 20XX",2,"Barcha jihoz to'plamlarini sinash"),
+  ("Wizard Simulator 20XX",2,"Dijkstra: eng kam mana bilan g'alaba"),
+  ("Opening the Turing Lock",2,"Kichik interpretator va Collatz sikli"),
+  ("It Hangs in the Balance",2,"Teng guruhlarga bo'lish: kombinatsiyalar"),
+  ("Let It Snow",1,"Diagonal indeks va tez daraja ko'tarish"),
  ],
  2024: [
   ("Historian Hysteria",2,"Ikki ro'yxatni saralab solishtirish"),
@@ -190,7 +196,7 @@ for y in YEARS:
             btns = [lang_badge(l, ps[0] if len(ps) == 1 else ps[0].rsplit('/', 1)[0]) for l, ps in files(y, d).items()]
             md.append(f"| **{d:02}** | **[{name}](https://adventofcode.com/{y}/day/{d})**<br><sub>{idea}</sub> | {'⭐'*k}{'☆'*(2-k)} | {' '.join(btns)} | {f'[📝 O‘qish](xulosa/day{d}.md)' if (R / f'{y}/xulosa/day{d}.md').exists() else '—'} | {f'[▶️ Ko‘rish]({demo(y, d)})' if demo(y, d) else '—'} |")
         md += ["", "## 🚀 Ishga tushirish", "", "<details>", "<summary><b>Buyruqlarni ko'rsatish</b></summary>", "", run_block(y), "", "</details>", "",
-               "> [!NOTE]", "> Input'ni `java/src/inputs/input<N>.txt` ga saqlang: barcha tillar shu papkadan o'qiydi.", ""]
+               "> [!NOTE]", "> Input'ni `java/src/inputs/input<N>.txt` ga saqlang (yoki `python3 scripts/fetch.py <yil> <kun>`): barcha tillar shu papkadan o'qiydi.", ""]
         if y == 2015:
             md += ["## 📎 Qo'shimcha", "", "- 📋 [Javoblar jadvali](answers.md)", "- ⏱ [Tillar tezligi solishtiruvi](../BENCHMARKS.md)", "- 🧪 Testlar: `cd go && go test ./...` · `cd rust && cargo test`", ""]
     md += ["---", "", navbar(y), ""]

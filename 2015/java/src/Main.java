@@ -2,6 +2,13 @@ import day1.Day1;
 import day10.Day10;
 import day11.Day11;
 import day12.Day12;
+import day13.Day13;
+import day14.Day14;
+import day15.Day15;
+import day16.Day16;
+import day17.Day17;
+import day18.Day18;
+import day19.Day19;
 import day2.Day2;
 import day3.Day3;
 import day4.Day4;
@@ -72,6 +79,34 @@ public class Main {
                 case 12:
                     var day12=new Day12(inputPath);
                     day12.solution();
+                    break;
+                case 13:
+                    var day13=new Day13(inputPath);
+                    day13.solution();
+                    break;
+                case 14:
+                    var day14=new Day14(inputPath);
+                    day14.solution();
+                    break;
+                case 15:
+                    var day15=new Day15(inputPath);
+                    day15.solution();
+                    break;
+                case 16:
+                    var day16=new Day16(inputPath);
+                    day16.solution();
+                    break;
+                case 17:
+                    var day17=new Day17(inputPath);
+                    day17.solution();
+                    break;
+                case 18:
+                    var day18=new Day18(inputPath);
+                    day18.solution();
+                    break;
+                case 19:
+                    var day19=new Day19(inputPath);
+                    day19.solution();
                     break;
                 default:
                     System.out.println("AoC issues are only for 25 days");

@@ -49,7 +49,9 @@ public class Day2{
                 int l=Integer.parseInt(parameters[0]);
                 int w=Integer.parseInt(parameters[1]);
                 int h=Integer.parseInt(parameters[2]);
-                int totalSquare=l*w*h+(w+l+h);
+                // Lenta: eng kichik tomonning perimetri (2 * ikki kichik o'lcham) + bant uchun hajm
+                int smallestPerimeter=2*(l+w+h-Math.max(l,Math.max(w,h)));
+                int totalSquare=smallestPerimeter+l*w*h;
                 sumSquare+=totalSquare;
 
             }

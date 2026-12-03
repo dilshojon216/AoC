@@ -1,6 +1,6 @@
 const fs = require('fs');
 const NUMBER_REGEX = /-?\d+/g;
-const INPUT = JSON.parse(fs.readFileSync('input.txt', 'utf-8'), (key, value) => {
+const INPUT = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../java/src/inputs/input12.txt'), 'utf-8'), (key, value) => {
   if (!Array.isArray(value)) return Object.keys(value).map(key => value[key]).indexOf('red') !== -1 ? {} : value;
   return value;
 });

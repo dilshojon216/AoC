@@ -16,20 +16,20 @@
 
 `█████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` **74 / 548** ⭐
 
-| Yil | Jarayon | ⭐ | Kunlar | Tillar |
-|:-:|---|:-:|:-:|---|
-| [**2026**](2026) | `█████░░░░░░░░░░░░░░░` | 6 / 24 | 3 / 12 | Java · Python · Rust |
-| [**2025**](2025) | `█████░░░░░░░░░░░░░░░` | 6 / 24 | 3 / 12 | Java |
-| [**2024**](2024) | `█████░░░░░░░░░░░░░░░` | 12 / 50 | 6 / 25 | Java |
-| [**2023**](2023) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2022**](2022) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2021**](2021) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2020**](2020) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2019**](2019) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2018**](2018) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2017**](2017) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2016**](2016) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | 🌱 hali boshlanmagan |
-| [**2015**](2015) | `████████████████████` | 50 / 50 | 25 / 25 | Java · Python · Go · Rust · JavaScript |
+| Yil | Jarayon | ⭐ | Kunlar | Maqolalar | Tillar |
+|:-:|---|:-:|:-:|:-:|---|
+| [**2026**](2026) | `█████░░░░░░░░░░░░░░░` | 6 / 24 | 3 / 12 | — | Java · Python · Rust |
+| [**2025**](2025) | `█████░░░░░░░░░░░░░░░` | 6 / 24 | 3 / 12 | — | Java |
+| [**2024**](2024) | `█████░░░░░░░░░░░░░░░` | 12 / 50 | 6 / 25 | — | Java |
+| [**2023**](2023) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2022**](2022) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2021**](2021) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2020**](2020) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2019**](2019) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2018**](2018) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2017**](2017) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2016**](2016) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2015**](2015) | `████████████████████` | 50 / 50 | 25 / 25 | [📖 2](https://dilshojon216.github.io/AoC/2015/maqola/index.html) | Java · Python · Go · Rust · JavaScript |
 
 ## 🗓 Taqvimlar
 
@@ -91,17 +91,19 @@ Batafsil: [BENCHMARKS.md](BENCHMARKS.md)
 ```
 <yil>/
 ├── README.md          yil sahifasi
+├── maqola/           maqolalar manbasi: day<N>.md
+├── xulosa/           texnik qaydlar: day<N>.md
 ├── java/src/          Main.java, day<N>/Day<N>.java
 │   └── inputs/        input<N>.txt
 ├── python/            main.py, day<N>.py
 ├── go/                main.go, days/day<N>.go
 └── rust/              src/main.rs, src/days/day<N>.rs
-docs/                  animatsiyalar sayti (GitHub Pages, demo ma'lumot)
-scripts/               gen_readme.py, bench.py
+docs/                  sayt (GitHub Pages): animatsiyalar va <yil>/maqola/
+scripts/               gen_readme.py, gen_maqola.py, bench.py
 tests/                 shartdagi misollar
 ```
 
-Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida. README'larni yangilash: `python3 scripts/gen_readme.py`.
+Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida. README'larni yangilash: `python3 scripts/gen_readme.py`, maqolalar sahifalarini: `python3 scripts/gen_maqola.py`.
 
 ## 🔒 Puzzle input'lar
 

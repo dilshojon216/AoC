@@ -16,6 +16,14 @@ REPO = "https://github.com/dilshojon216/AoC"
 def demo(y, d):
     return f"{SITE}/{y}/day{d}.html" if (R / f"docs/{y}/day{d}.html").exists() else None
 
+# maqolalar: <yil>/maqola/day<N>.md -> scripts/gen_maqola.py -> docs/<yil>/maqola/day<N>.html
+def article(y, d):
+    return f"{SITE}/{y}/maqola/day{d}.html" if (R / f"{y}/maqola/day{d}.md").exists() else None
+def articles(y):
+    return sum(1 for d in range(1, size(y) + 1) if article(y, d))
+def articles_index(y):
+    return f"{SITE}/{y}/maqola/index.html"
+
 # (nomi, yulduzlar, asosiy g'oya)
 DAYS = {
  2015: [
@@ -190,11 +198,14 @@ for y in YEARS:
         top_badges = [f'<img src="{shield(f"⭐_Yulduzlar-{st}%2F{tt}", "FFC107", style="for-the-badge")}" alt="Yulduzlar">',
                       f'<img src="{shield(f"To%27liq_kunlar-{full}", "16a34a", style="for-the-badge")}" alt="To\'liq kunlar">',
                       f'<img src="{shield(f"Tillar-{len(langs)}", "2563eb", style="for-the-badge")}" alt="Tillar">']
-        md += ['<p align="center">' + " ".join(top_badges) + "</p>", "", "## 🎁 Yechimlar", "",
-               "| Kun | Masala | Holat | Kod | Xulosa | Animatsiya |", "|:-:|---|:-:|---|:-:|:-:|"]
+        md += ['<p align="center">' + " ".join(top_badges) + "</p>", ""]
+        if articles(y):
+            md += [f'<p align="center"><a href="{articles_index(y)}"><img src="{shield(f"📖_Maqolalar-{articles(y)}%2F{len(DAYS[y])}", "b86f00", style="for-the-badge")}" alt="Maqolalar"></a></p>', ""]
+        md += ["## 🎁 Yechimlar", "",
+               "| Kun | Masala | Holat | Kod | Xulosa | Maqola | Animatsiya |", "|:-:|---|:-:|---|:-:|:-:|:-:|"]
         for d, (name, k, idea) in enumerate(DAYS[y], 1):
             btns = [lang_badge(l, ps[0] if len(ps) == 1 else ps[0].rsplit('/', 1)[0]) for l, ps in files(y, d).items()]
-            md.append(f"| **{d:02}** | **[{name}](https://adventofcode.com/{y}/day/{d})**<br><sub>{idea}</sub> | {'⭐'*k}{'☆'*(2-k)} | {' '.join(btns)} | {f'[📝 O‘qish](xulosa/day{d}.md)' if (R / f'{y}/xulosa/day{d}.md').exists() else '—'} | {f'[▶️ Ko‘rish]({demo(y, d)})' if demo(y, d) else '—'} |")
+            md.append(f"| **{d:02}** | **[{name}](https://adventofcode.com/{y}/day/{d})**<br><sub>{idea}</sub> | {'⭐'*k}{'☆'*(2-k)} | {' '.join(btns)} | {f'[📝 O‘qish](xulosa/day{d}.md)' if (R / f'{y}/xulosa/day{d}.md').exists() else '—'} | {f'[📖 Maqola]({article(y, d)})' if article(y, d) else '—'} | {f'[▶️ Ko‘rish]({demo(y, d)})' if demo(y, d) else '—'} |")
         md += ["", "## 🚀 Ishga tushirish", "", "<details>", "<summary><b>Buyruqlarni ko'rsatish</b></summary>", "", run_block(y), "", "</details>", "",
                "> [!NOTE]", "> Input'ni `java/src/inputs/input<N>.txt` ga saqlang (yoki `python3 scripts/fetch.py <yil> <kun>`): barcha tillar shu papkadan o'qiydi.", ""]
         if y == 2015:
@@ -243,11 +254,11 @@ md = ['<p align="center"><img src="assets/banner.svg" alt="Advent of Code: Java,
  f'<p align="center"><a href="{SITE}/"><img src="https://img.shields.io/badge/▶️_Animatsiyalarni_ko%27rish-16a34a?style=for-the-badge" alt="Animatsiyalarni ko\'rish"></a></p>', "",
  "[Advent of Code](https://adventofcode.com) masalalariga yechimlarim. Bir xil masalani bir nechta tilda yechib, tillarni yonma-yon solishtiraman.", "",
  "## 📊 Umumiy holat", "", f"`{bar(total_s, all_t, 40)}` **{total_s} / {all_t}** ⭐", "",
- "| Yil | Jarayon | ⭐ | Kunlar | Tillar |", "|:-:|---|:-:|:-:|---|"]
+ "| Yil | Jarayon | ⭐ | Kunlar | Maqolalar | Tillar |", "|:-:|---|:-:|:-:|:-:|---|"]
 for y in reversed(YEARS):
     n = len(DAYS.get(y, []))
     langs = [l for l in LANGS if any(l in files(y, d) for d in range(1, n+1))]
-    md.append(f"| [**{y}**]({y}) | `{bar(stars(y), total(y))}` | {stars(y)} / {total(y)} | {n} / {size(y)} | {' · '.join(langs) if langs else '🌱 hali boshlanmagan'} |")
+    md.append(f"| [**{y}**]({y}) | `{bar(stars(y), total(y))}` | {stars(y)} / {total(y)} | {n} / {size(y)} | {f'[📖 {articles(y)}]({articles_index(y)})' if articles(y) else '—'} | {' · '.join(langs) if langs else '🌱 hali boshlanmagan'} |")
 md += ["", "## 🗓 Taqvimlar", ""]
 for y in sorted(DAYS, reverse=True):
     md += ["<details" + (" open" if y == 2026 else "") + ">", f"<summary><b>{y}</b> — {stars(y)} ⭐</summary>", "", f'<a href="{y}"><img src="assets/{y}.svg" alt="{y} taqvimi" width="100%"></a>', "", f"➡️ [{y}-yil sahifasi]({y})", "", "</details>", ""]
@@ -260,10 +271,10 @@ md += ["## 💡 Qiziq masalalar", "", "| Masala | Asosiy g'oya |", "|---|---|",
  "| [2015 · 19 — Medicine for Rudolph](2015/go/days/day19.go) | CYK parsing |",
  "| [2024 · 5 — Print Queue](2024/java/src/day5/Day5.java) | Topologik saralash |",
  "| [2026 · 3 — Foggy Forest](2026/rust/src/days/day3.rs) | Qiya kvadratlarni sanash |", "",
- "## 🗂 Tuzilma", "", "```", "<yil>/", "├── README.md          yil sahifasi",
+ "## 🗂 Tuzilma", "", "```", "<yil>/", "├── README.md          yil sahifasi", "├── maqola/           maqolalar manbasi: day<N>.md", "├── xulosa/           texnik qaydlar: day<N>.md",
  "├── java/src/          Main.java, day<N>/Day<N>.java", "│   └── inputs/        input<N>.txt", "├── python/            main.py, day<N>.py",
- "├── go/                main.go, days/day<N>.go", "└── rust/              src/main.rs, src/days/day<N>.rs", "docs/                  animatsiyalar sayti (GitHub Pages, demo ma'lumot)", "scripts/               gen_readme.py, bench.py", "tests/                 shartdagi misollar", "```", "",
- "Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida. README'larni yangilash: `python3 scripts/gen_readme.py`.", "",
+ "├── go/                main.go, days/day<N>.go", "└── rust/              src/main.rs, src/days/day<N>.rs", "docs/                  sayt (GitHub Pages): animatsiyalar va <yil>/maqola/", "scripts/               gen_readme.py, gen_maqola.py, bench.py", "tests/                 shartdagi misollar", "```", "",
+ "Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida. README'larni yangilash: `python3 scripts/gen_readme.py`, maqolalar sahifalarini: `python3 scripts/gen_maqola.py`.", "",
  "## 🔒 Puzzle input'lar", "",
  "Advent of Code input'larni ommaga tarqatmaslikni [so'raydi](https://adventofcode.com/about#faq_copying), shuning uchun yangi input'lar repo'ga qo'shilmaydi.", ""]
 (R / "README.md").write_text("\n".join(md))

@@ -6,11 +6,11 @@
 
 ## 🎁 Yechimlar
 
-| Kun | Masala | Holat | Kod | Xulosa | Animatsiya |
-|:-:|---|:-:|---|:-:|:-:|
-| **01** | **[Secret Entrance](https://adventofcode.com/2025/day/1)**<br><sub>100 ta raqamli doiraviy qulf: modul arifmetikasi</sub> | ⭐⭐ | <a href="java/src/day1/Day1.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> | [📝 O‘qish](xulosa/day1.md) | — |
-| **02** | **[Gift Shop](https://adventofcode.com/2025/day/2)**<br><sub>Takrorlanuvchi naqshli ID'larni topish</sub> | ⭐⭐ | <a href="java/src/day2/Day2.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> | [📝 O‘qish](xulosa/day2.md) | — |
-| **03** | **[Lobby](https://adventofcode.com/2025/day/3)**<br><sub>Greedy: tartibni saqlab eng katta k xonali son</sub> | ⭐⭐ | <a href="java/src/day3/Day3.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> | [📝 O‘qish](xulosa/day3.md) | — |
+| Kun | Masala | Holat | Kod | Xulosa | Maqola | Animatsiya |
+|:-:|---|:-:|---|:-:|:-:|:-:|
+| **01** | **[Secret Entrance](https://adventofcode.com/2025/day/1)**<br><sub>100 ta raqamli doiraviy qulf: modul arifmetikasi</sub> | ⭐⭐ | <a href="java/src/day1/Day1.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> | [📝 O‘qish](xulosa/day1.md) | — | — |
+| **02** | **[Gift Shop](https://adventofcode.com/2025/day/2)**<br><sub>Takrorlanuvchi naqshli ID'larni topish</sub> | ⭐⭐ | <a href="java/src/day2/Day2.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> | [📝 O‘qish](xulosa/day2.md) | — | — |
+| **03** | **[Lobby](https://adventofcode.com/2025/day/3)**<br><sub>Greedy: tartibni saqlab eng katta k xonali son</sub> | ⭐⭐ | <a href="java/src/day3/Day3.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> | [📝 O‘qish](xulosa/day3.md) | — | — |
 
 ## 🚀 Ishga tushirish
 

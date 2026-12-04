@@ -70,6 +70,7 @@ DAYS = {
   ("Dusty Shed",2,"Chastotalarni sanash (HashMap / Counter)"),
   ("Fulminating Farmland",2,"Siklik masofa va greedy tartiblash"),
   ("Foggy Forest",2,"To'rdagi kvadratlar, vektorni 90° burish"),
+  ("Perilous Pier",2,"Joker belgili satrning eng qisqa davri"),
  ],
 }
 YEARS = list(range(2015, 2027))

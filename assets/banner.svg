@@ -204,5 +204,5 @@
 <circle cx="47" cy="253" r="2.2" fill="#f87171"><animate attributeName="opacity" values="1;.35;1" dur="2.5s" repeatCount="indefinite"/></circle>
 <text x="600" y="128" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="64" font-weight="700" fill="#ffffff">Advent of Code</text>
 <text x="600" y="176" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="26" fill="#9fe0b0">Java · Python · Go · Rust</text>
-<text x="600" y="218" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="22" fill="#ffd54a">2015 — 2026 · ★ 74</text>
+<text x="600" y="218" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="22" fill="#ffd54a">2015 — 2026 · ★ 76</text>
 </svg>

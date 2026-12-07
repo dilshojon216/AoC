@@ -84,6 +84,8 @@
 
 Batafsil: [BENCHMARKS.md](BENCHMARKS.md)
 
+Boshqa yillar: [2016](2016/BENCHMARKS.md)
+
 ## 💡 Qiziq masalalar
 
 | Masala | Asosiy g'oya |

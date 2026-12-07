@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""2015-yil yechimlarining to'rt tildagi tezligini o'lchaydi.
+"""Bir yil yechimlarining turli tillardagi tezligini o'lchaydi.
 
 Har bir (kun, til) juftligi uchun butun jarayonning ishlash vaqti (ishga tushish bilan birga)
 bir necha marta o'lchanadi va mediana olinadi. Tillar javoblari bir-biriga mos kelishi ham
-tekshiriladi. Puzzle input'lar 2015/java/src/inputs/ da bo'lishi kerak.
+tekshiriladi. Puzzle input'lar <yil>/java/src/inputs/ da bo'lishi kerak.
 
-Ishga tushirish:  python3 scripts/bench.py
-Natija:           BENCHMARKS.md va assets/benchmark.svg
+Ishga tushirish:  python3 scripts/bench.py [yil]      (yil berilmasa 2015)
+Natija:           2015: BENCHMARKS.md va assets/benchmark.svg
+                  boshqa yil: <yil>/BENCHMARKS.md va assets/benchmark-<yil>.svg
 """
 import math
 import os
@@ -21,10 +22,13 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-YEAR = ROOT / "2015"
+NAME = sys.argv[1] if len(sys.argv) > 1 else "2015"
+YEAR = ROOT / NAME
 LANGS = ["Rust", "Go", "Java", "Python"]
-COLORS = {"Rust": "#dea584", "Go": "#00add8", "Java": "#ed8b00", "Python": "#4b8bbe"}
-RUNS = 3
+if (YEAR / "javascript" / "main.js").exists():
+    LANGS.append("JavaScript")
+COLORS = {"Rust": "#dea584", "Go": "#00add8", "Java": "#ed8b00", "Python": "#4b8bbe", "JavaScript": "#f1e05a"}
+RUNS = 3 if NAME == "2015" else 15  # qisqa yechimlarda shovqin ko'p, ko'proq o'lchaymiz
 
 
 def tool(name: str) -> str:
@@ -44,12 +48,15 @@ def build(tmp: Path) -> dict:
     rust_bin = next(p for p in (tmp / "rust" / "release").iterdir()
                     if p.is_file() and os.access(p, os.X_OK) and not p.suffix)
     # (buyruq, ishchi papka, kun stdin orqali beriladimi)
-    return {
+    runners = {
         "Rust": ([str(rust_bin)], YEAR / "rust", False),
         "Go": ([str(tmp / "go-aoc")], YEAR / "go", False),
         "Java": ([tool("java"), "-cp", str(classes), "Main"], YEAR / "java", True),
         "Python": ([sys.executable, "main.py"], YEAR / "python", False),
     }
+    if "JavaScript" in LANGS:
+        runners["JavaScript"] = ([tool("node"), "main.js"], YEAR / "javascript", False)
+    return runners
 
 
 def measure(runner, day: int):
@@ -76,7 +83,7 @@ def chart(results: dict, days: list) -> str:
     mono = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 460" width="{width}" height="460" font-family="{mono}">',
            f'<rect width="{width}" height="460" rx="16" fill="#0b1026"/>',
-           '<text x="24" y="34" font-size="20" font-weight="700" fill="#fff">Advent of Code 2015: ishlash vaqti (ms, logarifmik shkala)</text>']
+           f'<text x="24" y="34" font-size="20" font-weight="700" fill="#fff">Advent of Code {NAME}: ishlash vaqti (ms, logarifmik shkala)</text>']
     for i, lang in enumerate(LANGS):
         out.append(f'<rect x="{24 + i * 110}" y="50" width="14" height="14" rx="3" fill="{COLORS[lang]}"/>'
                    f'<text x="{44 + i * 110}" y="62" font-size="13" fill="#cbd5e1">{lang}</text>')
@@ -92,6 +99,8 @@ def chart(results: dict, days: list) -> str:
             ms = results[lang][day]
             out.append(f'<rect x="{x0 + j * bar:.1f}" y="{y(ms):.1f}" width="{bar - 1:.1f}" height="{top + plot_h - y(ms):.1f}" '
                        f'fill="{COLORS[lang]}"><title>{day}-kun {lang}: {ms:.0f} ms</title></rect>')
+            if len(days) <= 5:  # kam kun bo'lsa, ustun ustiga qiymat sig'adi
+                out.append(f'<text x="{x0 + j * bar + bar / 2:.1f}" y="{y(ms) - 6:.1f}" text-anchor="middle" font-size="12" fill="#fff">{ms:.0f}</text>')
         out.append(f'<text x="{x0 + group * .4:.1f}" y="{top + plot_h + 18}" text-anchor="middle" font-size="12" fill="#cbd5e1">{day}</text>')
     out.append(f'<text x="{width / 2}" y="448" text-anchor="middle" font-size="12" fill="#94a3b8">kun</text></svg>')
     return "\n".join(out)
@@ -113,26 +122,30 @@ def main() -> None:
                 print(f"day {day:2} {lang:6} {results[lang][day]:9.1f} ms  {answers[lang]}", flush=True)
             if len(set(answers.values())) != 1 or len(answers["Rust"]) != 2:
                 mismatches.append((day, answers))
-    (ROOT / "assets" / "benchmark.svg").write_text(chart(results, days))
+    old = NAME == "2015"
+    svg = "benchmark.svg" if old else f"benchmark-{NAME}.svg"
+    up = "" if old else "../"
+    (ROOT / "assets" / svg).write_text(chart(results, days))
     totals = {lang: sum(results[lang].values()) for lang in LANGS}
     fastest = min(totals.values())
-    md = ["# ⏱ Tezlik solishtiruvi (2015)", "", "[🏠 Bosh sahifa](README.md)", "",
-          '<img src="assets/benchmark.svg" alt="2015-yil kunlari bo\'yicha tillar tezligi" width="100%">', "",
+    md = [f"# ⏱ Tezlik solishtiruvi ({NAME})", "", f"[🏠 Bosh sahifa]({up}README.md)" + ("" if old else " · [📅 Yil sahifasi](README.md)"), "",
+          f'<img src="{up}assets/{svg}" alt="{NAME}-yil kunlari bo\'yicha tillar tezligi" width="100%">', "",
           "## Jami", "", "| Til | Jami vaqt | Eng tez tilga nisbatan |", "|---|--:|--:|"]
     md += [f"| {l} | {totals[l]:,.0f} ms | {totals[l] / fastest:.1f}× |" for l in sorted(LANGS, key=totals.get)]
     md += ["", "## Kunlar bo'yicha (ms)", "", "| Kun | " + " | ".join(LANGS) + " |", "|:-:|" + "--:|" * len(LANGS)]
     for day in days:
         best = min(results[l][day] for l in LANGS)
         cells = [f"**{results[l][day]:,.0f}**" if results[l][day] == best else f"{results[l][day]:,.0f}" for l in LANGS]
-        md.append(f"| [{day}](2015) | " + " | ".join(cells) + " |")
+        md.append(f"| [{day}]({'2015' if old else f'xulosa/day{day}.md'}) | " + " | ".join(cells) + " |")
     md += ["", "## Qanday o'lchandi", "",
            f"- Butun jarayon vaqti, ya'ni ishga tushish (masalan, JVM) ham kiradi. {RUNS} marta o'lchab, mediana olingan.",
-           "- Rust `--release`, Go `go build`, Java JDK 21, Python (CPython) interpretator.",
+           "- Rust `--release`, Go `go build`, Java JDK 21, Python (CPython) interpretator" + (", JavaScript (Node.js)." if "JavaScript" in LANGS else "."),
            f"- Kompyuter: {platform.system()} {platform.machine()}.",
            "- Yechimlar bir xil optimallashtirilmagan: bu tillarning o'zidan ko'ra shu repo'dagi kodlarni solishtiradi.",
-           "- Java'ning 4-kundagi katta vaqti asosan MD5 baytlarini har safar `String.format` bilan satrga aylantirishdan.",
-           "- Qayta o'lchash: `python3 scripts/bench.py`.", ""]
-    (ROOT / "BENCHMARKS.md").write_text("\n".join(md))
+           "- Java'ning 4-kundagi katta vaqti asosan MD5 baytlarini har safar `String.format` bilan satrga aylantirishdan." if old else
+           "- Yechimlar juda qisqa ishlaydi, shuning uchun vaqtning katta qismi dasturni ishga tushirishga ketadi.",
+           f"- Qayta o'lchash: `python3 scripts/bench.py{'' if old else ' ' + NAME}`.", ""]
+    ((ROOT if old else YEAR) / "BENCHMARKS.md").write_text("\n".join(md))
     print("jami:", {l: round(v) for l, v in totals.items()})
     print("javoblar mos emas:" if mismatches else "barcha tillarda javoblar mos", mismatches or "")
 

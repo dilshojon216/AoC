@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+<rect width="960" height="460" rx="16" fill="#0b1026"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#fff">Advent of Code 2016: ishlash vaqti (ms, logarifmik shkala)</text>
+<rect x="24" y="50" width="14" height="14" rx="3" fill="#dea584"/><text x="44" y="62" font-size="13" fill="#cbd5e1">Rust</text>
+<rect x="134" y="50" width="14" height="14" rx="3" fill="#00add8"/><text x="154" y="62" font-size="13" fill="#cbd5e1">Go</text>
+<rect x="244" y="50" width="14" height="14" rx="3" fill="#ed8b00"/><text x="264" y="62" font-size="13" fill="#cbd5e1">Java</text>
+<rect x="354" y="50" width="14" height="14" rx="3" fill="#4b8bbe"/><text x="374" y="62" font-size="13" fill="#cbd5e1">Python</text>
+<rect x="464" y="50" width="14" height="14" rx="3" fill="#f1e05a"/><text x="484" y="62" font-size="13" fill="#cbd5e1">JavaScript</text>
+<line x1="70" x2="940" y1="410.0" y2="410.0" stroke="#ffffff22"/><text x="62" y="414.0" text-anchor="end" font-size="12" fill="#94a3b8">1</text>
+<line x1="70" x2="940" y1="250.0" y2="250.0" stroke="#ffffff22"/><text x="62" y="254.0" text-anchor="end" font-size="12" fill="#94a3b8">10</text>
+<line x1="70" x2="940" y1="90.0" y2="90.0" stroke="#ffffff22"/><text x="62" y="94.0" text-anchor="end" font-size="12" fill="#94a3b8">100</text>
+<rect x="157.0" y="306.7" width="138.2" height="103.3" fill="#dea584"><title>1-kun Rust: 4 ms</title></rect>
+<text x="226.6" y="300.7" text-anchor="middle" font-size="12" fill="#fff">4</text>
+<rect x="296.2" y="292.5" width="138.2" height="117.5" fill="#00add8"><title>1-kun Go: 5 ms</title></rect>
+<text x="365.8" y="286.5" text-anchor="middle" font-size="12" fill="#fff">5</text>
+<rect x="435.4" y="130.7" width="138.2" height="279.3" fill="#ed8b00"><title>1-kun Java: 56 ms</title></rect>
+<text x="505.0" y="124.7" text-anchor="middle" font-size="12" fill="#fff">56</text>
+<rect x="574.6" y="185.8" width="138.2" height="224.2" fill="#4b8bbe"><title>1-kun Python: 25 ms</title></rect>
+<text x="644.2" y="179.8" text-anchor="middle" font-size="12" fill="#fff">25</text>
+<rect x="713.8" y="156.9" width="138.2" height="253.1" fill="#f1e05a"><title>1-kun JavaScript: 38 ms</title></rect>
+<text x="783.4" y="150.9" text-anchor="middle" font-size="12" fill="#fff">38</text>
+<text x="505.0" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">1</text>
+<text x="480.0" y="448" text-anchor="middle" font-size="12" fill="#94a3b8">kun</text></svg>

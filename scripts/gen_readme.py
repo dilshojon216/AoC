@@ -218,6 +218,8 @@ for y in YEARS:
             md.append(f"| **{d:02}** | **[{name}](https://adventofcode.com/{y}/day/{d})**<br><sub>{idea}</sub> | {'⭐'*k}{'☆'*(2-k)} | {' '.join(btns)} | {f'[📝 O‘qish](xulosa/day{d}.md)' if (R / f'{y}/xulosa/day{d}.md').exists() else '—'} | {f'[📖 Maqola]({article(y, d)})' if article(y, d) else '—'} | {f'[▶️ Ko‘rish]({demo(y, d)})' if demo(y, d) else '—'} |")
         md += ["", "## 🚀 Ishga tushirish", "", "<details>", "<summary><b>Buyruqlarni ko'rsatish</b></summary>", "", run_block(y), "", "</details>", "",
                "> [!NOTE]", "> Input'ni `java/src/inputs/input<N>.txt` ga saqlang (yoki `python3 scripts/fetch.py <yil> <kun>`): barcha tillar shu papkadan o'qiydi.", ""]
+        if (R / f"{y}/BENCHMARKS.md").exists():
+            md += ["## ⏱ Tezlik", "", f'<a href="BENCHMARKS.md"><img src="../assets/benchmark-{y}.svg" alt="{y}-yil tillar tezligi" width="100%"></a>', "", "Batafsil: [BENCHMARKS.md](BENCHMARKS.md)", ""]
         if y == 2015:
             md += ["## 📎 Qo'shimcha", "", "- 📋 [Javoblar jadvali](answers.md)", "- ⏱ [Tillar tezligi solishtiruvi](../BENCHMARKS.md)", "- 🧪 Testlar: `cd go && go test ./...` · `cd rust && cargo test`", ""]
     md += ["---", "", navbar(y), ""]
@@ -274,6 +276,8 @@ for y in sorted(DAYS, reverse=True):
     md += ["<details" + (" open" if y == 2026 else "") + ">", f"<summary><b>{y}</b> — {stars(y)} ⭐</summary>", "", f'<a href="{y}"><img src="assets/{y}.svg" alt="{y} taqvimi" width="100%"></a>', "", f"➡️ [{y}-yil sahifasi]({y})", "", "</details>", ""]
 if (R / "assets/benchmark.svg").exists():
     md += ["## ⏱ Tillar tezligi (2015)", "", '<a href="BENCHMARKS.md"><img src="assets/benchmark.svg" alt="2015-yil kunlari bo\'yicha tillar tezligi" width="100%"></a>', "", "Batafsil: [BENCHMARKS.md](BENCHMARKS.md)", ""]
+    extra = [f"[{y}]({y}/BENCHMARKS.md)" for y in YEARS if (R / f"{y}/BENCHMARKS.md").exists()]
+    if extra: md += ["Boshqa yillar: " + " · ".join(extra), ""]
 md += ["## 💡 Qiziq masalalar", "", "| Masala | Asosiy g'oya |", "|---|---|",
  "| [2015 · 7 — Some Assembly Required](2015/python/day7.py) | Mantiqiy sxemani hisoblash |",
  "| [2015 · 14 — Reindeer Olympics](2015/python/day14.py) | Simulyatsiya o'rniga formula |",

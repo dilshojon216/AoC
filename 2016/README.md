@@ -42,6 +42,12 @@ echo 1 | java -cp out Main
 > [!NOTE]
 > Input'ni `java/src/inputs/input<N>.txt` ga saqlang (yoki `python3 scripts/fetch.py <yil> <kun>`): barcha tillar shu papkadan o'qiydi.
 
+## ⏱ Tezlik
+
+<a href="BENCHMARKS.md"><img src="../assets/benchmark-2016.svg" alt="2016-yil tillar tezligi" width="100%"></a>
+
+Batafsil: [BENCHMARKS.md](BENCHMARKS.md)
+
 ---
 
 <p align="center"><a href="../2015">⬅️ 2015</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a> &nbsp;·&nbsp; <a href="../2017">2017 ➡️</a></p>

@@ -244,7 +244,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         <div class="seg tabs" role="group" aria-label="Til">
           <button id="lang-python" type="button" aria-pressed="true">Python</button>
           <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
           <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+          <button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button>
         </div>
       </div>
       <pre class="code" id="code"></pre>
@@ -273,11 +275,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
     <ol>
       <li><b>Masofa = davriy farq, nol bo'lsa 6.</b> Nuqtalar 6 ta rangdan iborat halqa. Robot <code>cur</code> o'rinda, keyingi kerakli rang <code>next</code> o'rinda bo'lsa, masofa <code>(next − cur) mod 6</code>. Natija 0 chiqsa, bu «shu rangga o'tish» emas, balki «shu rangning <i>keyingi</i> nuqtasiga» o'tish, ya'ni to'liq sikl: 6. <code>vvvvvv</code> misoli buni ko'rsatadi: birinchi <code>v</code> qizildan 5 qadam, qolgan beshtasi 6 dan: 5 + 5 × 6 = 35. Demo ma'lumotdagi 1 000 ta sakrashning 184 tasi (18,4%) aynan 6 masofali, ya'ni shunday, ya'ni ketma-ket ikki marta bir xil rang.</li>
-      <li><b>Modulo uch tilda uch xil tuzoq.</b> Python'da <code>%</code> doim manfiy bo'lmagan natija beradi, shuning uchun <code>(next − cur) % 6 or 6</code> yetadi. Java'da <code>%</code> manfiy bo'lishi mumkin (<code>−1 % 6 = −1</code>), shuning uchun <code>Math.floorMod</code> ishlatilgan. Rust'da indekslar <code>usize</code>, <code>next − cur</code> manfiy bo'lsa dastur panic qiladi, shuning uchun avval <code>n</code> qo'shiladi: <code>(next + n − cur) % n</code>.</li>
+      <li><b>Modulo har tilda o'z tuzog'i bilan.</b> Python'da <code>%</code> doim manfiy bo'lmagan natija beradi, shuning uchun <code>(next − cur) % 6 or 6</code> yetadi. Java'da <code>%</code> manfiy bo'lishi mumkin (<code>−1 % 6 = −1</code>), shuning uchun <code>Math.floorMod</code> ishlatilgan. Rust'da indekslar <code>usize</code>, <code>next − cur</code> manfiy bo'lsa dastur panic qiladi, shuning uchun avval <code>n</code> qo'shiladi: <code>(next + n − cur) % n</code>. Go va JavaScript'da ham manfiy qoldiq chiqadi, u yerda <code>(next − cur + 6) % 6</code> yozilgan.</li>
       <li><b>1-qismdagi sakrashlar taqsimoti.</b> Demo ma'lumotda masofa 1 dan 6 gacha: 177, 138, 158, 167, 176, 184 marta. O'rtacha 3579 / 1000 ≈ 3,58. Masofa 6 faqat bir xil rang ketma-ket kelganda chiqadi.</li>
       <li><b>Nega «eng uzoqni tanlash» noaniqlikka olib kelmaydi.</b> Istalgan joydan 6 ta rangning masofalari aynan 1, 2, 3, 4, 5, 6 bo'ladi, har biri bir martadan. Shuning uchun qolgan ranglar orasida eng katta masofa doim <b>bitta</b> rangda bo'ladi: durang yo'q, tanlov yagona. Kod ham shunday: Python'da <code>max(left, key=…)</code>, Java'da <code>d &gt; bestDist</code>, Rust'da <code>max_by_key</code>.</li>
       <li><b>Tartiblangan dasturning shakli: deyarli hammasi 6.</b> Demo ma'lumotda ranglar soni: r 217, o 204, y 182, v 177, g 140, b 80. Greedy tartibda 995 ta sakrash 6 masofali, 5 ta sakrash 5 masofali. Jami 5 995. Har bir sakrash ko'pi bilan 6 bo'lgani uchun mutlaq yuqori chegara 1000 × 6 = 6 000. O'rtacha 6,00 qadam, 1-qismdagi 3,58 ga nisbatan +2 416 (+67,5%).</li>
-      <li><b>2-qismda tartib kerak emas, faqat sonlar kerak.</b> Buyruqlarni qayta tartiblash mumkin ekan, dasturning o'zi emas, har rang necha marta uchrashi muhim. Shuning uchun Python <code>Counter</code>, Java va Rust esa 6 elementli massiv ishlatadi. Har qadamda 6 ta rangni ko'rib chiqamiz: jami 1 000 × 6 = 6 000 amal atrofida, bir zumda tugaydi. Hamma misollar to'rtala natija bilan mos: <code>obbvb</code> 16, <code>roygbv</code> 11, <code>vbgyor</code> 30, <code>vvvvvv</code> 35 (1-qism) va <code>rybryb</code> 32, <code>vrvbvg</code> 33, <code>groovyyoyo</code> 55, <code>roygbvroygbvroygbv</code> 103 (2-qism).</li>
+      <li><b>2-qismda tartib kerak emas, faqat sonlar kerak.</b> Buyruqlarni qayta tartiblash mumkin ekan, dasturning o'zi emas, har rang necha marta uchrashi muhim. Shuning uchun Python <code>Counter</code>, Java, Go va Rust esa 6 elementli massiv, JavaScript <code>Map</code> ishlatadi. Har qadamda 6 ta rangni ko'rib chiqamiz: jami 1 000 × 6 = 6 000 amal atrofida, bir zumda tugaydi. Hamma misollar to'rtala natija bilan mos: <code>obbvb</code> 16, <code>roygbv</code> 11, <code>vbgyor</code> 30, <code>vvvvvv</code> 35 (1-qism) va <code>rybryb</code> 32, <code>vrvbvg</code> 33, <code>groovyyoyo</code> 55, <code>roygbvroygbvroygbv</code> 103 (2-qism).</li>
     </ol>
   </section>
 
@@ -469,6 +471,51 @@ const CODE = {
     ["    System.out.println(\"PART-2:\" + result);", "ret2"],
     ["}", ""],
   ],
+  go: [
+    ["func distance(cur, color int) int {", ""],
+    ["    // cur dan keyingi color gacha: 1..6 (xuddi shu rang = to'liq sikl)", "#"],
+    ["    if d := (color - cur + 6) % 6; d != 0 {", "dist"],
+    ["        return d", "dist"],
+    ["    }", "dist"],
+    ["    return 6", "dist"],
+    ["}", ""],
+    ["", ""],
+    ["func Day2Part1(lines []string) string {", ""],
+    ["    total, cur := 0, 0", "init1"],
+    ["    for _, c := range strings.Join(lines, \"\") {", "loop1"],
+    ["        if i := strings.IndexRune(waypoints, c); i >= 0 { // faqat ranglar", "loop1"],
+    ["            total += distance(cur, i)", "dist add1"],
+    ["            cur = i", "move1"],
+    ["        }", ""],
+    ["    }", ""],
+    ["    return strconv.Itoa(total)", "ret1"],
+    ["}", ""],
+    ["", ""],
+    ["// Har qadamda qolgan ranglar ichidan eng uzoq masofa beradiganini tanlaymiz (greedy).", "#"],
+    ["func Day2Part2(lines []string) string {", ""],
+    ["    var left [6]int", "init2"],
+    ["    remaining := 0", "init2"],
+    ["    for _, c := range strings.Join(lines, \"\") {", "init2"],
+    ["        if i := strings.IndexRune(waypoints, c); i >= 0 {", "init2"],
+    ["            left[i]++", "init2"],
+    ["            remaining++", "init2"],
+    ["        }", "init2"],
+    ["    }", "init2"],
+    ["    total, cur := 0, 0", "init2"],
+    ["    for ; remaining > 0; remaining-- {", "loop2"],
+    ["        best := -1", "pick"],
+    ["        for i, n := range left {", "pick"],
+    ["            if n > 0 && (best < 0 || distance(cur, i) > distance(cur, best)) {", "pick dist"],
+    ["                best = i", "pick"],
+    ["            }", ""],
+    ["        }", ""],
+    ["        total += distance(cur, best)", "add2 dist"],
+    ["        cur = best", "move2"],
+    ["        left[best]--", "take"],
+    ["    }", ""],
+    ["    return strconv.Itoa(total)", "ret2"],
+    ["}", ""],
+  ],
   rust: [
     ["fn distance(cur: usize, next: usize) -> i64 {", ""],
     ["    let n = WAYPOINTS.len();", "dist"],
@@ -518,6 +565,40 @@ const CODE = {
     ["", ""],
     ["pub fn solution2(data: &[&str]) -> i64 {", ""],
     ["    max_distance(data)", "ret2"],
+    ["}", ""],
+  ],
+  javascript: [
+    ["// cur dan keyingi `color` gacha masofa: 1..6 (xuddi shu rang = to'liq sikl)", "#"],
+    ["const distance = (cur, color) =>", ""],
+    ["    (WAYPOINTS.indexOf(color) - cur + 6) % 6 || 6;", "dist"],
+    ["// bo'shliq va qator oxirlari tashlab yuboriladi", "#"],
+    ["const colors = (lines) => [...lines.join(\"\")].filter((c) => WAYPOINTS.includes(c));", ""],
+    ["", ""],
+    ["function partOne(lines) {", ""],
+    ["    let total = 0;", "init1"],
+    ["    let cur = 0;", "init1"],
+    ["    for (const c of colors(lines)) {", "loop1"],
+    ["        total += distance(cur, c);", "dist add1"],
+    ["        cur = WAYPOINTS.indexOf(c);", "move1"],
+    ["    }", ""],
+    ["    return total;", "ret1"],
+    ["}", ""],
+    ["", ""],
+    ["// Har qadamda qolgan ranglar ichidan eng uzoq masofa beradiganini tanlaymiz (greedy).", "#"],
+    ["function partTwo(lines) {", ""],
+    ["    const left = new Map();", "init2"],
+    ["    for (const c of colors(lines)) left.set(c, (left.get(c) ?? 0) + 1);", "init2"],
+    ["    let total = 0;", "init2"],
+    ["    let cur = 0;", "init2"],
+    ["    while (left.size) {", "loop2"],
+    ["        const color = [...left.keys()].reduce((a, b) =>", "pick"],
+    ["            (distance(cur, b) > distance(cur, a) ? b : a));", "pick dist"],
+    ["        total += distance(cur, color);", "add2 dist"],
+    ["        cur = WAYPOINTS.indexOf(color);", "move2"],
+    ["        left.set(color, left.get(color) - 1);", "take"],
+    ["        if (left.get(color) === 0) left.delete(color);", "take"],
+    ["    }", ""],
+    ["    return total;", "ret2"],
     ["}", ""],
   ],
 };

@@ -222,7 +222,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         <div class="seg tabs" role="group" aria-label="Til">
           <button id="lang-python" type="button" aria-pressed="true">Python</button>
           <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
           <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+          <button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button>
         </div>
       </div>
       <pre class="code" id="code"></pre>
@@ -405,6 +407,36 @@ const CODE = {
     ["    .mapToLong(Map.Entry::getKey)", "take2"],
     ["    .reduce(1, (x, y) -> x * y);", "init2 mul2"],
   ],
+  go: [
+    ["index := map[int]int{} // id -> counts dagi o'rni", "init"],
+    ["var counts []idCount   // birinchi uchrash tartibida", "init"],
+    ["for _, line := range lines {", "loop"],
+    ["    id, err := strconv.Atoi(strings.TrimSpace(line))", "loop"],
+    ["    if err != nil { continue }", "loop"],
+    ["    i, ok := index[id]", "inc"],
+    ["    if !ok {", "inc"],
+    ["        i = len(counts)", "inc"],
+    ["        index[id] = i", "inc"],
+    ["        counts = append(counts, idCount{id: id})", "inc"],
+    ["    }", "inc"],
+    ["    counts[i].count++", "inc"],
+    ["}", "loop"],
+    ["", ""],
+    ["// saralab, birinchi 3 ta ID ni ko'paytiradi", "#"],
+    ["func product3(counts []idCount, order func(a, b idCount) int) string {", ""],
+    ["    slices.SortStableFunc(counts, order)", "sort1 sort2"],
+    ["    result := 1", "init1 init2"],
+    ["    for _, c := range counts[:min(3, len(counts))] {", "take1 take2"],
+    ["        result *= c.id", "mul1 mul2"],
+    ["    }", ""],
+    ["    return strconv.Itoa(result)", ""],
+    ["}", ""],
+    ["", ""],
+    ["// 1-qism: eng ko'p uchragan 3 ta", "#"],
+    ["product3(counts, func(a, b idCount) int { return b.count - a.count })", "sort1"],
+    ["// 2-qism: eng kam uchragan 3 ta", "#"],
+    ["product3(counts, func(a, b idCount) int { return a.count - b.count })", "sort2"],
+  ],
   rust: [
     ["let mut counts: HashMap<i64, usize> = HashMap::new();", "init"],
     ["for line in data {", "loop"],
@@ -421,6 +453,25 @@ const CODE = {
     ["v.sort_by(|a, b| a.1.cmp(&b.1));", "sort2"],
     ["let part2: i64 = v.iter().take(3)", "take2"],
     ["    .map(|(id, _)| id).product();", "init2 mul2"],
+  ],
+  javascript: [
+    ["const counts = new Map();", "init"],
+    ["for (const line of lines) {", "loop"],
+    ["    if (!line.trim()) continue;", "loop"],
+    ["    const id = Number(line);", "inc"],
+    ["    counts.set(id, (counts.get(id) ?? 0) + 1);", "inc"],
+    ["}", "loop"],
+    ["", ""],
+    ["// saralab, birinchi 3 ta ID ni ko'paytiradi", "#"],
+    ["const product3 = (counts, order) =>", ""],
+    ["    [...counts].sort(order)", "sort1 sort2"],
+    ["        .slice(0, 3)", "take1 take2"],
+    ["        .reduce((result, [id]) => result * id, 1);", "init1 mul1 init2 mul2"],
+    ["", ""],
+    ["// 1-qism: eng ko'p uchragan 3 ta", "#"],
+    ["product3(counts, (a, b) => b[1] - a[1]);", "sort1"],
+    ["// 2-qism: eng kam uchragan 3 ta", "#"],
+    ["product3(counts, (a, b) => a[1] - b[1]);", "sort2"],
   ],
 };
 let lang = "python";

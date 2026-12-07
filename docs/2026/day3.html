@@ -229,7 +229,9 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
         <div class="seg tabs" role="group" aria-label="Til">
           <button id="lang-python" type="button" aria-pressed="true">Python</button>
           <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
           <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+          <button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button>
         </div>
       </div>
       <pre class="code" id="code"></pre>
@@ -260,13 +262,13 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
       <li><b>To'rt burchakni qidirmang, ikkitasini tanlang.</b> 1 121 daraxtdan to'rttasini tanlash ≈ 65 milliard variant. Kvadrat esa bitta tomoni bilan to'liq aniqlanadi, shuning uchun juftlik tanlab, qolgan ikki burchakni <b>hisoblab</b> tekshirish yetadi. 1-qismda bir qatordagi juftliklar atigi 5 290 ta, ulardan 3 775 tasida pastki qator xarita ichida. 2-qismda tartiblangan juftliklar 1 121 × 1 120 = 1 255 520 ta.</li>
       <li><b>90 gradusga burish: <code>(dr, dc) → (dc, −dr)</code>.</b> Tomon vektori <code>p → q</code> bo'lsa, qolgan burchaklar <code>q + (dc, −dr)</code> va <code>p + (dc, −dr)</code>. Faqat butun sonlar: ildiz, burchak yoki kasr kerak emas, shuning uchun yaxlitlash xatosi ham yo'q. 1 255 520 juftlikdan faqat 43 210 tasida (3,4%) uchinchi burchak daraxt bo'lib chiqadi, to'rtinchisini ham topganlari 3 236 ta.</li>
       <li><b>4 marta sanash tuzog'i.</b> Har bir kvadratning to'rtta tomoni bir xil yo'nalishda aylanadi va har biri alohida <code>(p, q)</code> juftlik sifatida uchraydi. Demak xom hisob 3 236, javob esa 3 236 / 4 = <b>809</b>. 1-qismda bunday muammo yo'q: har kvadratning faqat bitta <i>yuqori</i> tomoni bor (<code>a &lt; b</code>).</li>
-      <li><b>Qidirish tez bo'lsin: to'r yoki <code>set</code>.</b> «Shu katakda daraxt bormi?» savoli millionlab marta beriladi. 2-qismda Python va Rust daraxtlar to'plamidan (<code>set</code> / <code>HashSet</code>) qidiradi, Java esa qatordan <code>charAt</code> bilan o'qiydi, hammasi O(1). Chegaradan chiqish: to'plamda yo'q koordinata o'z-o'zidan «daraxt emas», Java'da esa <code>hasTree</code> avval chegarani tekshiradi. 1-qismda Java va Rust <code>below</code> xaritadan chiqishi bilan <code>break</code> qiladi.</li>
+      <li><b>Qidirish tez bo'lsin: to'r yoki <code>set</code>.</b> «Shu katakda daraxt bormi?» savoli millionlab marta beriladi. 2-qismda Python va Rust daraxtlar to'plamidan (<code>set</code> / <code>HashSet</code>) qidiradi, Java, Go va JavaScript esa to'rdan indeks bilan o'qiydi, hammasi O(1). Chegaradan chiqish: to'plamda yo'q koordinata o'z-o'zidan «daraxt emas», indeks bilan o'qiydigan tillarda esa avval chegara tekshiriladi. 1-qismda Java va Rust <code>below</code> xaritadan chiqishi bilan <code>break</code> qiladi.</li>
       <li><b>Bu o'rmonda «sun'iy ekish» izi bor.</b> Demo xarita 120×120, daraxt zichligi 7,8%. Daraxtlar tasodifiy sochilgan bo'lsa, to'rga parallel kvadratlar taxminan 568 820 × p⁴ ≈ <b>21</b> ta bo'lardi, bu yerda <b>95</b>. Hamma burilishlar bo'yicha kutilma 17 278 800 × p⁴ ≈ 635, haqiqatda 809. Demo xaritaga kvadratlar ataylab «ekilgan», farq shundan.</li>
       <li><b>Qiya kvadratlar ham ko'p.</b> 809 tadan 95 tasi to'rga parallel (1-qism bilan aynan mos bo'lishi yaxshi tekshiruv), 714 tasi qiya. Misollar bilan ham mos: 7×7 xaritada 5 ta parallel va 1 ta «romb», jami 6.</li>
     </ol>
   </section>
 
-  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam (bitta nomzod juftlik). 1-qismda pastki qatori xaritadan chiqadigan juftliklar qadam sifatida ko'rsatilmaydi. 2-qismda juftliklar Java'dagi kabi qatorma-qator tartibda olinadi (Python va Rust to'plamni boshqa tartibda aylanadi, javob bir xil). Xaritada har bir kvadrat bir marta chiziladi.</footer>
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam (bitta nomzod juftlik). 1-qismda pastki qatori xaritadan chiqadigan juftliklar qadam sifatida ko'rsatilmaydi. 2-qismda juftliklar Java, Go va JavaScript'dagi kabi qatorma-qator tartibda olinadi (Python va Rust to'plamni boshqa tartibda aylanadi, javob bir xil). Xaritada har bir kvadrat bir marta chiziladi.</footer>
 </div>
 
 <script>
@@ -422,6 +424,46 @@ const CODE = {
     ["    return found / 4;", "ret2"],
     ["}", ""],
   ],
+  go: [
+    ["func Day3Part1(lines []string) string {", ""],
+    ["    grid, count := parseGrid(lines), 0", "init"],
+    ["    for r, row := range grid {", "pair"],
+    ["        for a := range len(row) {", "pair"],
+    ["            for b := a + 1; b < len(row); b++ {", "pair"],
+    ["                below := r + b - a", "side"],
+    ["                if row[a] == '#' && row[b] == '#' &&", "check"],
+    ["                    hasTree(grid, below, a) && hasTree(grid, below, b) {", "check"],
+    ["                    count++", "hit"],
+    ["                }", ""],
+    ["            }", ""],
+    ["        }", ""],
+    ["    }", ""],
+    ["    return strconv.Itoa(count)", "ret"],
+    ["}", ""],
+    ["", ""],
+    ["// p -> q tomon, qolgan burchaklar 90 gradusga burish bilan", "#"],
+    ["func Day3Part2(lines []string) string {", ""],
+    ["    grid := parseGrid(lines)", "init2"],
+    ["    var trees []point", "init2"],
+    ["    for r, row := range grid {", "init2"],
+    ["        for c := range len(row) {", "init2"],
+    ["            if row[c] == '#' { trees = append(trees, point{r, c}) }", "init2"],
+    ["        }", "init2"],
+    ["    }", "init2"],
+    ["    found := 0", "init2"],
+    ["    for _, p := range trees {", "pair2"],
+    ["        for _, q := range trees {", "pair2"],
+    ["            dr, dc := q.x-p.x, q.y-p.y", "side2"],
+    ["            if (dr != 0 || dc != 0) &&", "check2"],
+    ["                hasTree(grid, q.x+dc, q.y-dr) && hasTree(grid, p.x+dc, p.y-dr) {", "check2"],
+    ["                found++", "hit2"],
+    ["            }", ""],
+    ["        }", ""],
+    ["    }", ""],
+    ["    // Har bir kvadrat 4 ta tomoni orqali 4 marta sanaladi", "#"],
+    ["    return strconv.Itoa(found / 4)", "ret2"],
+    ["}", ""],
+  ],
   rust: [
     ["fn count_squares(data: &[&str]) -> i64 {", ""],
     ["    let grid: Vec<Vec<bool>> = data.iter() /* … */ .collect();", "init"],
@@ -457,6 +499,40 @@ const CODE = {
     ["    }", ""],
     ["    // Har bir kvadrat 4 ta tomoni orqali 4 marta sanaladi", "#"],
     ["    found / 4", "ret2"],
+    ["}", ""],
+  ],
+  javascript: [
+    ["function partOne(lines) {", ""],
+    ["    const grid = parse(lines);", "init"],
+    ["    let count = 0;", "init"],
+    ["    grid.forEach((row, r) => {", "pair"],
+    ["        const cols = trees(row); // qatordagi daraxt ustunlari", "pair"],
+    ["        for (let i = 0; i < cols.length; i++) {", "pair"],
+    ["            for (let j = i + 1; j < cols.length; j++) {", "pair"],
+    ["                const [a, b] = [cols[i], cols[j]];", "pair"],
+    ["                const below = grid[r + b - a];", "side"],
+    ["                if (below && below[a] === \"#\" && below[b] === \"#\") count++;", "check hit"],
+    ["            }", ""],
+    ["        }", ""],
+    ["    });", ""],
+    ["    return count;", "ret"],
+    ["}", ""],
+    ["", ""],
+    ["// p -> q tomon, qolgan burchaklar 90 gradusga burish bilan", "#"],
+    ["function partTwo(lines) {", ""],
+    ["    const grid = parse(lines);", "init2"],
+    ["    const points = grid.flatMap((row, r) => trees(row).map((c) => [r, c]));", "init2"],
+    ["    const has = (r, c) => grid[r]?.[c] === \"#\";", "init2"],
+    ["    let found = 0;", "init2"],
+    ["    for (const [pr, pc] of points) {", "pair2"],
+    ["        for (const [qr, qc] of points) {", "pair2"],
+    ["            const dr = qr - pr, dc = qc - pc;", "side2"],
+    ["            if ((dr || dc) && has(qr + dc, qc - dr) && has(pr + dc, pc - dr))", "check2"],
+    ["                found++;", "hit2"],
+    ["        }", ""],
+    ["    }", ""],
+    ["    // Har bir kvadrat 4 ta tomoni orqali 4 marta sanaladi", "#"],
+    ["    return found / 4;", "ret2"],
     ["}", ""],
   ],
 };

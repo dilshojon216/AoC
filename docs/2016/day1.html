@@ -225,7 +225,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
     <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
     <ol>
       <li><b>Yo'nalish bu 0 dan 3 gacha son.</b> Shimol, Sharq, Janub, G'arb tartibida: o'ngga burilish <code>+1</code>, chapga <code>-1</code>, <code>% 4</code> esa aylanib qaytaradi. 60 ta buyruqning 36 tasi o'ngga, 24 tasi chapga.</li>
-      <li><b>Manfiy qoldiqqa e'tibor.</b> Python'da <code>-1 % 4 == 3</code>. Java, Go va Rust'da natija <code>-1</code> bo'ladi, u yerda chapga burilish <code>(d + 3) % 4</code> deb yoziladi.</li>
+      <li><b>Manfiy qoldiqqa e'tibor.</b> Python'da <code>-1 % 4 == 3</code>. Java, Go va JavaScript'da natija <code>-1</code> bo'ladi, Rust'ning <code>usize</code> turi esa manfiy bo'lolmaydi. Shuning uchun bu tillarda chapga burilish <code>(d + 3) % 4</code> deb yoziladi.</li>
       <li><b>Jadval <code>if</code> larni almashtiradi.</b> <code>MOVES[d]</code> bir qadamda <code>x</code> va <code>y</code> qanchaga o'zgarishini beradi, to'rt yo'nalish uchun alohida shart kerak emas.</li>
       <li><b>Manhattan masofasi.</b> Faqat ko'chalar bo'ylab yuriladi, shuning uchun masofa <code>|x| + |y|</code>. Jami 1 293 blok yurilgan bo'lsa ham, oxirgi nuqta (25, 84) startdan atigi <b>109</b> blok.</li>
       <li><b>2-qismda har bir blokni sanash kerak.</b> Yo'llar bo'laklarning o'rtasida kesishadi. Faqat burilish nuqtalarini eslab qolsak, bu ma'lumotda takror umuman topilmasdi.</li>

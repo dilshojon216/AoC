@@ -19,12 +19,14 @@ jobs:
           cache: false
       - run: go vet ./... && go test ./...
         working-directory: 2015/go
+      - run: go vet ./... && go test ./...
+        working-directory: 2016/go
 
   rust:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        year: [2015, 2026]
+        year: [2015, 2016, 2026]
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal && rustup default stable
@@ -50,7 +52,7 @@ jobs:
           java-version: 21
       - name: Kompilyatsiya
         run: |
-          for year in 2015 2024 2025 2026; do
+          for year in 2015 2016 2024 2025 2026; do
             javac -encoding UTF-8 -d "out/$year" $(find "$year/java/src" -name '*.java')
           done
       - name: Shartdagi misollar

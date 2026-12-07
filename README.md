@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/banner.svg" alt="Advent of Code: Java, Python, Go, Rust" width="100%"></p>
+<p align="center"><img src="assets/banner.svg" alt="Advent of Code: Java, Python, Go, Rust, JavaScript" width="100%"></p>
 
 <p align="center">
 
-![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) ![Python](https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?style=for-the-badge&logo=go&logoColor=white) ![Rust](https://img.shields.io/badge/Rust-stable-000000?style=for-the-badge&logo=rust&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) ![Python](https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?style=for-the-badge&logo=go&logoColor=white) ![Rust](https://img.shields.io/badge/Rust-stable-000000?style=for-the-badge&logo=rust&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-Node-B8A000?style=for-the-badge&logo=javascript&logoColor=white)
 
 [![tests](https://github.com/dilshojon216/AoC/actions/workflows/ci.yml/badge.svg)](https://github.com/dilshojon216/AoC/actions/workflows/ci.yml)
 
@@ -28,7 +28,7 @@
 | [**2019**](2019) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
 | [**2018**](2018) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
 | [**2017**](2017) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
-| [**2016**](2016) | `█░░░░░░░░░░░░░░░░░░░` | 2 / 50 | 1 / 25 | — | Python |
+| [**2016**](2016) | `█░░░░░░░░░░░░░░░░░░░` | 2 / 50 | 1 / 25 | — | Java · Python · Go · Rust · JavaScript |
 | [**2015**](2015) | `████████████████████` | 50 / 50 | 25 / 25 | [📖 25](https://dilshojon216.github.io/AoC/2015/maqola/index.html) | Java · Python · Go · Rust · JavaScript |
 
 ## 🗓 Taqvimlar
@@ -106,7 +106,8 @@ Batafsil: [BENCHMARKS.md](BENCHMARKS.md)
 │   └── inputs/        input<N>.txt
 ├── python/            main.py, day<N>.py
 ├── go/                main.go, days/day<N>.go
-└── rust/              src/main.rs, src/days/day<N>.rs
+├── rust/              src/main.rs, src/days/day<N>.rs
+└── javascript/        day<N>/part_one.js, part_two.js
 docs/                  sayt (GitHub Pages): animatsiyalar va <yil>/maqola/
 scripts/               gen_readme.py, gen_maqola.py, bench.py
 tests/                 shartdagi misollar

@@ -128,6 +128,7 @@ def run_block(y):
     if "Python" in langs: out += ["# Python", runner, ""]
     if "Go" in langs: out += ["# Go", f"(cd go && go run . {n})", ""]
     if "Rust" in langs: out += ["# Rust", f"(cd rust && cargo run --release -- {n})", ""]
+    if "JavaScript" in files(y, n): out += ["# JavaScript (Node.js)", f"node javascript/day{n}/part_one.js", f"node javascript/day{n}/part_two.js", ""]
     if "Java" in langs: out += ["# Java" + (" (JDK 21+)" if y != 2024 else ""), "cd java", "javac -d out $(find src -name '*.java')", f"echo {n} | java -cp out Main", ""]
     out[-1] = "```"
     return "\n".join(out)
@@ -247,7 +248,7 @@ tree(150, 252, 1.0); tree(1050, 246, 1.05); tree(1135, 262, .6); tree(62, 268, .
 F = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 total_s = sum(stars(y) for y in YEARS)
 svg += [f'<text x="600" y="128" text-anchor="middle" font-family="{F}" font-size="64" font-weight="700" fill="#ffffff">Advent of Code</text>',
- f'<text x="600" y="176" text-anchor="middle" font-family="{F}" font-size="26" fill="#9fe0b0">Java · Python · Go · Rust</text>',
+ f'<text x="600" y="176" text-anchor="middle" font-family="{F}" font-size="26" fill="#9fe0b0">Java · Python · Go · Rust · JavaScript</text>',
  f'<text x="600" y="218" text-anchor="middle" font-family="{F}" font-size="22" fill="#ffd54a">2015 — 2026 · ★ {total_s}</text>',
  '</svg>']
 (R / "assets").mkdir(exist_ok=True)
@@ -256,9 +257,9 @@ svg += [f'<text x="600" y="128" text-anchor="middle" font-family="{F}" font-size
 # ---------- bosh sahifa ----------
 all_t = sum(total(y) for y in YEARS)
 def badge(label, color, logo): return f"![{label.split('-')[0]}](https://img.shields.io/badge/{label}-{color}?style=for-the-badge&logo={logo}&logoColor=white)"
-md = ['<p align="center"><img src="assets/banner.svg" alt="Advent of Code: Java, Python, Go, Rust" width="100%"></p>', "",
+md = ['<p align="center"><img src="assets/banner.svg" alt="Advent of Code: Java, Python, Go, Rust, JavaScript" width="100%"></p>', "",
  '<p align="center">', "",
- " ".join([badge("Java-21","ED8B00","openjdk"), badge("Python-3","3776AB","python"), badge("Go-1.27","00ADD8","go"), badge("Rust-stable","000000","rust")]),
+ " ".join([badge("Java-21","ED8B00","openjdk"), badge("Python-3","3776AB","python"), badge("Go-1.27","00ADD8","go"), badge("Rust-stable","000000","rust"), badge("JavaScript-Node","B8A000","javascript")]),
  "", f"[![tests]({REPO}/actions/workflows/ci.yml/badge.svg)]({REPO}/actions/workflows/ci.yml)", "", "</p>", "",
  f'<p align="center"><a href="{SITE}/"><img src="https://img.shields.io/badge/▶️_Animatsiyalarni_ko%27rish-16a34a?style=for-the-badge" alt="Animatsiyalarni ko\'rish"></a></p>', "",
  "[Advent of Code](https://adventofcode.com) masalalariga yechimlarim. Bir xil masalani bir nechta tilda yechib, tillarni yonma-yon solishtiraman.", "",
@@ -282,7 +283,7 @@ md += ["## 💡 Qiziq masalalar", "", "| Masala | Asosiy g'oya |", "|---|---|",
  "| [2026 · 3 — Foggy Forest](2026/rust/src/days/day3.rs) | Qiya kvadratlarni sanash |", "",
  "## 🗂 Tuzilma", "", "```", "<yil>/", "├── README.md          yil sahifasi", "├── maqola/           maqolalar manbasi: day<N>.md", "├── xulosa/           texnik qaydlar: day<N>.md",
  "├── java/src/          Main.java, day<N>/Day<N>.java", "│   └── inputs/        input<N>.txt", "├── python/            main.py, day<N>.py",
- "├── go/                main.go, days/day<N>.go", "└── rust/              src/main.rs, src/days/day<N>.rs", "docs/                  sayt (GitHub Pages): animatsiyalar va <yil>/maqola/", "scripts/               gen_readme.py, gen_maqola.py, bench.py", "tests/                 shartdagi misollar", "```", "",
+ "├── go/                main.go, days/day<N>.go", "├── rust/              src/main.rs, src/days/day<N>.rs", "└── javascript/        day<N>/part_one.js, part_two.js", "docs/                  sayt (GitHub Pages): animatsiyalar va <yil>/maqola/", "scripts/               gen_readme.py, gen_maqola.py, bench.py", "tests/                 shartdagi misollar", "```", "",
  "Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida. README'larni yangilash: `python3 scripts/gen_readme.py`, maqolalar sahifalarini: `python3 scripts/gen_maqola.py`.", "",
  "## 🔒 Puzzle input'lar", "",
  "Advent of Code input'larni ommaga tarqatmaslikni [so'raydi](https://adventofcode.com/about#faq_copying), shuning uchun yangi input'lar repo'ga qo'shilmaydi.", ""]

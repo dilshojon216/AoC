@@ -18,7 +18,7 @@
 
 | Yil | Jarayon | ⭐ | Kunlar | Maqolalar | Tillar |
 |:-:|---|:-:|:-:|:-:|---|
-| [**2026**](2026) | `████████████░░░░░░░░` | 14 / 24 | 7 / 12 | — | Java · Python · Rust |
+| [**2026**](2026) | `████████████░░░░░░░░` | 14 / 24 | 7 / 12 | — | Java · Python · Rust · JavaScript |
 | [**2025**](2025) | `█████░░░░░░░░░░░░░░░` | 6 / 24 | 3 / 12 | — | Java |
 | [**2024**](2024) | `█████░░░░░░░░░░░░░░░` | 12 / 50 | 6 / 25 | — | Java |
 | [**2023**](2023) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
@@ -78,24 +78,39 @@
 
 </details>
 
-## ⏱ Tillar tezligi (2015)
+## ⏱ Tillar tezligi
+
+### 2026
+
+<a href="2026/BENCHMARKS.md"><img src="assets/benchmark-2026.svg" alt="2026-yil kunlari bo'yicha tillar tezligi" width="100%"></a>
+
+Batafsil: [2026/BENCHMARKS.md](2026/BENCHMARKS.md)
+
+### 2016
+
+<a href="2016/BENCHMARKS.md"><img src="assets/benchmark-2016.svg" alt="2016-yil kunlari bo'yicha tillar tezligi" width="100%"></a>
+
+Batafsil: [2016/BENCHMARKS.md](2016/BENCHMARKS.md)
+
+### 2015
 
 <a href="BENCHMARKS.md"><img src="assets/benchmark.svg" alt="2015-yil kunlari bo'yicha tillar tezligi" width="100%"></a>
 
 Batafsil: [BENCHMARKS.md](BENCHMARKS.md)
 
-Boshqa yillar: [2016](2016/BENCHMARKS.md)
-
 ## 💡 Qiziq masalalar
 
 | Masala | Asosiy g'oya |
 |---|---|
-| [2015 · 7 — Some Assembly Required](2015/python/day7.py) | Mantiqiy sxemani hisoblash |
-| [2015 · 14 — Reindeer Olympics](2015/python/day14.py) | Simulyatsiya o'rniga formula |
-| [2015 · 18 — Like a GIF For Your Yard](2015/rust/src/days/day18.rs) | Conway'ning «Hayot o'yini» |
-| [2015 · 19 — Medicine for Rudolph](2015/go/days/day19.go) | CYK parsing |
-| [2024 · 5 — Print Queue](2024/java/src/day5/Day5.java) | Topologik saralash |
+| [2026 · 7 — Lava Flows](2026/python/day7.py) | Gauss-Jordan (mod p) |
 | [2026 · 3 — Foggy Forest](2026/rust/src/days/day3.rs) | Qiya kvadratlarni sanash |
+| [2025 · 3 — Lobby](2025/java/src/day3/Day3.java) | Greedy: eng katta k xonali son |
+| [2024 · 5 — Print Queue](2024/java/src/day5/Day5.java) | Topologik saralash |
+| [2016 · 1 — No Time for a Taxicab](2016/go/days/day1.go) | Yo'nalish jadvali va tashriflar to'plami |
+| [2015 · 19 — Medicine for Rudolph](2015/go/days/day19.go) | CYK parsing |
+| [2015 · 18 — Like a GIF For Your Yard](2015/rust/src/days/day18.rs) | Conway'ning «Hayot o'yini» |
+| [2015 · 14 — Reindeer Olympics](2015/python/day14.py) | Simulyatsiya o'rniga formula |
+| [2015 · 7 — Some Assembly Required](2015/python/day7.py) | Mantiqiy sxemani hisoblash |
 
 ## 🗂 Tuzilma
 

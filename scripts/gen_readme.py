@@ -274,18 +274,33 @@ for y in reversed(YEARS):
 md += ["", "## 🗓 Taqvimlar", ""]
 for y in sorted(DAYS, reverse=True):
     md += ["<details" + (" open" if y == 2026 else "") + ">", f"<summary><b>{y}</b> — {stars(y)} ⭐</summary>", "", f'<a href="{y}"><img src="assets/{y}.svg" alt="{y} taqvimi" width="100%"></a>', "", f"➡️ [{y}-yil sahifasi]({y})", "", "</details>", ""]
-if (R / "assets/benchmark.svg").exists():
-    md += ["## ⏱ Tillar tezligi (2015)", "", '<a href="BENCHMARKS.md"><img src="assets/benchmark.svg" alt="2015-yil kunlari bo\'yicha tillar tezligi" width="100%"></a>', "", "Batafsil: [BENCHMARKS.md](BENCHMARKS.md)", ""]
-    extra = [f"[{y}]({y}/BENCHMARKS.md)" for y in YEARS if (R / f"{y}/BENCHMARKS.md").exists()]
-    if extra: md += ["Boshqa yillar: " + " · ".join(extra), ""]
-md += ["## 💡 Qiziq masalalar", "", "| Masala | Asosiy g'oya |", "|---|---|",
- "| [2015 · 7 — Some Assembly Required](2015/python/day7.py) | Mantiqiy sxemani hisoblash |",
- "| [2015 · 14 — Reindeer Olympics](2015/python/day14.py) | Simulyatsiya o'rniga formula |",
- "| [2015 · 18 — Like a GIF For Your Yard](2015/rust/src/days/day18.rs) | Conway'ning «Hayot o'yini» |",
- "| [2015 · 19 — Medicine for Rudolph](2015/go/days/day19.go) | CYK parsing |",
- "| [2024 · 5 — Print Queue](2024/java/src/day5/Day5.java) | Topologik saralash |",
- "| [2026 · 3 — Foggy Forest](2026/rust/src/days/day3.rs) | Qiya kvadratlarni sanash |", "",
- "## 🗂 Tuzilma", "", "```", "<yil>/", "├── README.md          yil sahifasi", "├── maqola/           maqolalar manbasi: day<N>.md", "├── xulosa/           texnik qaydlar: day<N>.md",
+# o'lchangan har bir yil bosh sahifada o'zi paydo bo'ladi (yangisi tepada)
+bench = []
+for y in reversed(YEARS):
+    page, svg = ("BENCHMARKS.md", "assets/benchmark.svg") if y == 2015 else (f"{y}/BENCHMARKS.md", f"assets/benchmark-{y}.svg")
+    if (R / page).exists() and (R / svg).exists():
+        bench += [f"### {y}", "", f'<a href="{page}"><img src="{svg}" alt="{y}-yil kunlari bo\'yicha tillar tezligi" width="100%"></a>', "", f"Batafsil: [{page}]({page})", ""]
+if bench: md += ["## ⏱ Tillar tezligi", ""] + bench
+
+# (yil, kun, fayl, asosiy g'oya): DAYS dagi har bir yildan kamida bittasi bo'lishi shart
+HIGHLIGHTS = [
+ (2026, 7, "2026/python/day7.py", "Gauss-Jordan (mod p)"),
+ (2026, 3, "2026/rust/src/days/day3.rs", "Qiya kvadratlarni sanash"),
+ (2025, 3, "2025/java/src/day3/Day3.java", "Greedy: eng katta k xonali son"),
+ (2024, 5, "2024/java/src/day5/Day5.java", "Topologik saralash"),
+ (2016, 1, "2016/go/days/day1.go", "Yo'nalish jadvali va tashriflar to'plami"),
+ (2015, 19, "2015/go/days/day19.go", "CYK parsing"),
+ (2015, 18, "2015/rust/src/days/day18.rs", "Conway'ning «Hayot o'yini»"),
+ (2015, 14, "2015/python/day14.py", "Simulyatsiya o'rniga formula"),
+ (2015, 7, "2015/python/day7.py", "Mantiqiy sxemani hisoblash"),
+]
+forgotten = set(DAYS) - {y for y, *_ in HIGHLIGHTS}
+assert not forgotten, f"HIGHLIGHTS ga masala qo'shilmagan yillar: {sorted(forgotten)}"
+md += ["## 💡 Qiziq masalalar", "", "| Masala | Asosiy g'oya |", "|---|---|"]
+for y, d, path, idea in HIGHLIGHTS:
+    assert (R / path).exists(), path
+    md.append(f"| [{y} · {d} — {DAYS[y][d-1][0]}]({path}) | {idea} |")
+md += ["", "## 🗂 Tuzilma", "", "```", "<yil>/", "├── README.md          yil sahifasi", "├── maqola/           maqolalar manbasi: day<N>.md", "├── xulosa/           texnik qaydlar: day<N>.md",
  "├── java/src/          Main.java, day<N>/Day<N>.java", "│   └── inputs/        input<N>.txt", "├── python/            main.py, day<N>.py",
  "├── go/                main.go, days/day<N>.go", "├── rust/              src/main.rs, src/days/day<N>.rs", "└── javascript/        day<N>/part_one.js, part_two.js", "docs/                  sayt (GitHub Pages): animatsiyalar va <yil>/maqola/", "scripts/               gen_readme.py, gen_maqola.py, bench.py", "tests/                 shartdagi misollar", "```", "",
  "Har bir yilni ishga tushirish buyruqlari o'sha yil sahifasida. README'larni yangilash: `python3 scripts/gen_readme.py`, maqolalar sahifalarini: `python3 scripts/gen_maqola.py`.", "",

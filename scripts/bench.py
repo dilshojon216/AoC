@@ -24,9 +24,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NAME = sys.argv[1] if len(sys.argv) > 1 else "2015"
 YEAR = ROOT / NAME
-LANGS = ["Rust", "Go", "Java", "Python"]
-if (YEAR / "javascript" / "main.js").exists():
-    LANGS.append("JavaScript")
+# faqat shu yilda ishga tushiruvchisi bor tillar o'lchanadi
+ENTRY = {"Rust": "rust/Cargo.toml", "Go": "go/main.go", "Java": "java/src/Main.java",
+         "Python": "python/main.py", "JavaScript": "javascript/main.js"}
+LANGS = [lang for lang, path in ENTRY.items() if (YEAR / path).exists()]
+# Rust ba'zi kunlarda "x,y" javobini bitta songa jamlaydi: (yil, kun) -> ko'paytiruvchi
+PACKED = {("2026", 6): 1000, ("2026", 7): 1_000_000}
 COLORS = {"Rust": "#dea584", "Go": "#00add8", "Java": "#ed8b00", "Python": "#4b8bbe", "JavaScript": "#f1e05a"}
 RUNS = 3 if NAME == "2015" else 15  # qisqa yechimlarda shovqin ko'p, ko'proq o'lchaymiz
 
@@ -39,21 +42,24 @@ def tool(name: str) -> str:
 
 
 def build(tmp: Path) -> dict:
-    classes = tmp / "java"
-    sources = [str(p) for p in (YEAR / "java" / "src").rglob("*.java")]
-    subprocess.run([tool("javac"), "-d", str(classes), *sources], check=True)
-    subprocess.run([tool("go"), "build", "-o", str(tmp / "go-aoc"), "."], cwd=YEAR / "go", check=True)
-    subprocess.run([tool("cargo"), "build", "-q", "--release", "--target-dir", str(tmp / "rust")],
-                   cwd=YEAR / "rust", check=True)
-    rust_bin = next(p for p in (tmp / "rust" / "release").iterdir()
-                    if p.is_file() and os.access(p, os.X_OK) and not p.suffix)
     # (buyruq, ishchi papka, kun stdin orqali beriladimi)
-    runners = {
-        "Rust": ([str(rust_bin)], YEAR / "rust", False),
-        "Go": ([str(tmp / "go-aoc")], YEAR / "go", False),
-        "Java": ([tool("java"), "-cp", str(classes), "Main"], YEAR / "java", True),
-        "Python": ([sys.executable, "main.py"], YEAR / "python", False),
-    }
+    runners = {}
+    if "Rust" in LANGS:
+        subprocess.run([tool("cargo"), "build", "-q", "--release", "--target-dir", str(tmp / "rust")],
+                       cwd=YEAR / "rust", check=True)
+        rust_bin = next(p for p in (tmp / "rust" / "release").iterdir()
+                        if p.is_file() and os.access(p, os.X_OK) and not p.suffix)
+        runners["Rust"] = ([str(rust_bin)], YEAR / "rust", False)
+    if "Go" in LANGS:
+        subprocess.run([tool("go"), "build", "-o", str(tmp / "go-aoc"), "."], cwd=YEAR / "go", check=True)
+        runners["Go"] = ([str(tmp / "go-aoc")], YEAR / "go", False)
+    if "Java" in LANGS:
+        classes = tmp / "java"
+        sources = [str(p) for p in (YEAR / "java" / "src").rglob("*.java")]
+        subprocess.run([tool("javac"), "-encoding", "UTF-8", "-d", str(classes), *sources], check=True)
+        runners["Java"] = ([tool("java"), "-cp", str(classes), "Main"], YEAR / "java", True)
+    if "Python" in LANGS:
+        runners["Python"] = ([sys.executable, "-B", "main.py"], YEAR / "python", False)
     if "JavaScript" in LANGS:
         runners["JavaScript"] = ([tool("node"), "main.js"], YEAR / "javascript", False)
     return runners
@@ -108,6 +114,8 @@ def chart(results: dict, days: list) -> str:
 
 def main() -> None:
     days = sorted(int(p.stem[3:]) for p in (YEAR / "python").glob("day*.py"))
+    if NAME != "2015":  # yechilgan kun belgisi: xulosa yozilgan (shablon kunlar o'lchanmaydi)
+        days = [d for d in days if (YEAR / "xulosa" / f"day{d}.md").exists()]
     missing = [d for d in days if not (YEAR / "java" / "src" / "inputs" / f"input{d}.txt").exists()]
     if missing:
         sys.exit(f"input yo'q: {missing}")
@@ -119,7 +127,12 @@ def main() -> None:
             answers = {}
             for lang in LANGS:
                 results[lang][day], answers[lang] = measure(runners[lang], day)
-                print(f"day {day:2} {lang:6} {results[lang][day]:9.1f} ms  {answers[lang]}", flush=True)
+                factor = PACKED.get((NAME, day))
+                if factor:
+                    answers[lang] = tuple(
+                        str(int(a.split(",")[0]) * factor + int(a.split(",")[1])) if "," in a else a
+                        for a in answers[lang])
+                print(f"day {day:2} {lang:10} {results[lang][day]:9.1f} ms  {answers[lang]}", flush=True)
             if len(set(answers.values())) != 1 or len(answers["Rust"]) != 2:
                 mismatches.append((day, answers))
     old = NAME == "2015"

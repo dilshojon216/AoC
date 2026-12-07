@@ -198,7 +198,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 
   <section class="algo" aria-label="Algoritm qadamma-qadam">
     <div class="panel">
-      <div class="panel-head"><h2>Python kodi</h2></div>
+      <div class="panel-head"><h2>Kod</h2><div class="seg tabs" role="group" aria-label="Til"><button id="lang-python" type="button" aria-pressed="true">Python</button><button id="lang-java" type="button" aria-pressed="false">Java</button><button id="lang-go" type="button" aria-pressed="false">Go</button><button id="lang-rust" type="button" aria-pressed="false">Rust</button><button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button></div></div>
       <pre class="code" id="code"></pre>
     </div>
     <div class="panel part1">
@@ -325,7 +325,14 @@ const InputViewer = (() => {
 const LABEL = "Demo ma'lumot";
 const EXAMPLE = "R10, R4, R3, R9";
 const INPUT = "R28, R18, L33, R21, R24, L15, L10, R10, R18, L40, R21, R6, L23, R37, R24, R22, L15, L32, R35, R5, L2, R27, L2, L33, R17, L22, L6, R38, R17, R36, R7, R22, L33, R21, L20, L9, L23, L15, L37, L20, R7, L26, R38, R20, R14, R4, L18, R6, R10, R4, R36, L27, L35, R35, R15, L39, R39, R30, R24, R22";
-const CODE = [["MOVES = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # S, Sh, J, G'", "start"], ["x, y, direction = 0, 0, 0", "start"], ["visited = {(0, 0)}", "start"], ["", ""], ["for step in text.split(\", \"):", "turn"], ["    turn, length = step[0], int(step[1:])", "turn"], ["    direction = (direction + (1 if turn == \"R\" else -1)) % 4", "turn"], ["    dx, dy = MOVES[direction]", "turn"], ["    for _ in range(length):", "walk"], ["        x += dx", "walk"], ["        y += dy", "walk"], ["        if (x, y) in visited:      # 2-qism javobi", "hit"], ["            ...  # abs(x) + abs(y)", "hit"], ["        visited.add((x, y))", "walk"], ["", ""], ["part1 = abs(x) + abs(y)             # yo'l oxirida", "end"]];
+const CODE = {"python": [["MOVES = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # S, Sh, J, G'", "start"], ["x, y, direction = 0, 0, 0", "start"], ["visited = {(0, 0)}", "start"], ["", ""], ["for step in text.split(\", \"):", "turn"], ["    turn, length = step[0], int(step[1:])", "turn"], ["    direction = (direction + (1 if turn == \"R\" else -1)) % 4", "turn"], ["    dx, dy = MOVES[direction]", "turn"], ["    for _ in range(length):", "walk"], ["        x += dx", "walk"], ["        y += dy", "walk"], ["        if (x, y) in visited:      # 2-qism javobi", "hit"], ["            ...  # abs(x) + abs(y)", "hit"], ["        visited.add((x, y))", "walk"], ["", ""], ["part1 = abs(x) + abs(y)             # yo'l oxirida", "end"]], "java": [["int[][] MOVES = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}}; // S, Sh, J, G'", "start"], ["int x = 0, y = 0, direction = 0;", "start"], ["Set<Point> visited = new HashSet<>(Set.of(new Point(0, 0)));", "start"], ["", ""], ["for (String step : input.split(\", \")) {", "turn"], ["    direction = (direction + (step.charAt(0) == 'R' ? 1 : 3)) % 4;", "turn"], ["    int length = Integer.parseInt(step.substring(1));", "turn"], ["    for (int i = 0; i < length; i++) {", "walk"], ["        x += MOVES[direction][0];", "walk"], ["        y += MOVES[direction][1];", "walk"], ["        if (!visited.add(new Point(x, y))) {  // 2-qism javobi", "hit"], ["            // Math.abs(x) + Math.abs(y)", "hit"], ["        }", "hit"], ["    }", "walk"], ["}", "walk"], ["", ""], ["int part1 = Math.abs(x) + Math.abs(y);   // yo'l oxirida", "end"]], "go": [["moves := [4]point{{0, 1}, {1, 0}, {0, -1}, {-1, 0}} // S, Sh, J, G'", "start"], ["pos, direction := point{}, 0", "start"], ["visited := map[point]bool{pos: true}", "start"], ["", ""], ["for _, step := range strings.Split(input, \", \") {", "turn"], ["    if step[0] == 'R' {", "turn"], ["        direction = (direction + 1) % 4", "turn"], ["    } else {", "turn"], ["        direction = (direction + 3) % 4", "turn"], ["    }", "turn"], ["    length, _ := strconv.Atoi(step[1:])", "turn"], ["    for range length {", "walk"], ["        pos.x += moves[direction].x", "walk"], ["        pos.y += moves[direction].y", "walk"], ["        if visited[pos] {            // 2-qism javobi", "hit"], ["            // abs(pos.x) + abs(pos.y)", "hit"], ["        }", "hit"], ["        visited[pos] = true", "walk"], ["    }", "walk"], ["}", "walk"], ["", ""], ["part1 := abs(pos.x) + abs(pos.y)     // yo'l oxirida", "end"]], "rust": [["const MOVES: [(i32, i32); 4] = [(0, 1), (1, 0), (0, -1), (-1, 0)];", "start"], ["let (mut x, mut y, mut direction) = (0i32, 0i32, 0usize);", "start"], ["let mut visited = HashSet::from([(0, 0)]);", "start"], ["", ""], ["for step in input.split(\", \") {", "turn"], ["    let (turn, length) = step.split_at(1);", "turn"], ["    direction = (direction + if turn == \"R\" { 1 } else { 3 }) % 4;", "turn"], ["    let (dx, dy) = MOVES[direction];", "turn"], ["    for _ in 0..length.parse::<i32>()? {", "walk"], ["        x += dx;", "walk"], ["        y += dy;", "walk"], ["        if !visited.insert((x, y)) {  // 2-qism javobi", "hit"], ["            // x.abs() + y.abs()", "hit"], ["        }", "hit"], ["    }", "walk"], ["}", "walk"], ["", ""], ["let part1 = x.abs() + y.abs();        // yo'l oxirida", "end"]], "javascript": [["const MOVES = [[0, 1], [1, 0], [0, -1], [-1, 0]]; // S, Sh, J, G'", "start"], ["let x = 0, y = 0, direction = 0;", "start"], ["const visited = new Set([\"0,0\"]);", "start"], ["", ""], ["for (const step of text.split(\", \")) {", "turn"], ["  direction = (direction + (step[0] === \"R\" ? 1 : 3)) % 4;", "turn"], ["  const [dx, dy] = MOVES[direction];", "turn"], ["  for (let i = 0; i < Number(step.slice(1)); i++) {", "walk"], ["    x += dx;", "walk"], ["    y += dy;", "walk"], ["    if (visited.has(`${x},${y}`)) {   // 2-qism javobi", "hit"], ["      // Math.abs(x) + Math.abs(y)", "hit"], ["    }", "hit"], ["    visited.add(`${x},${y}`);", "walk"], ["  }", "walk"], ["}", "walk"], ["", ""], ["const part1 = Math.abs(x) + Math.abs(y); // yo'l oxirida", "end"]]};
+let lang = "python";
+try { const v = localStorage.getItem("aoc16-d1-lang"); if (v && CODE[v]) lang = v; } catch (e) {}
+let codeTag = "start";
+function renderCode() {
+  $("code").innerHTML = CODE[lang].map(([t, g]) => `<div class="${g === codeTag ? "on" + (codeTag === "hit" ? " on2" : "") : ""}">${t.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " "}</div>`).join("");
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === lang);
+}
 
 const $ = (id) => document.getElementById(id);
 const MOVES = [[0, 1], [1, 0], [0, -1], [-1, 0]];
@@ -404,7 +411,8 @@ function render() {
   const top = cur.offsetTop - chips.offsetTop; if (top < chips.scrollTop || top > chips.scrollTop + chips.clientHeight - 24) chips.scrollTop = Math.max(0, top - 30);
   viewer.setCursor(c ? 0 : null, c ? c.col : null);
   const tag = pos === 0 ? "start" : done ? "end" : S.hit && pos === S.hit.at ? "hit" : pos === c.from + 1 ? "turn" : "walk";
-  $("code").innerHTML = CODE.map(([t, g]) => `<div class="${g === tag ? "on" + (tag === "hit" ? " on2" : "") : ""}">${t.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " "}</div>`).join("");
+  codeTag = tag;
+  renderCode();
   $("caption").innerHTML = pos === 0 ? "Startdamiz, Shimolga qarab turibmiz."
     : tag === "hit" ? `<b>(${x}, ${y})</b> nuqtasi allaqachon bosilgan. Bu 2-qism javobi.`
     : done ? `Buyruqlar tugadi. Masofa |${x}| + |${y}| = <b>${S.p1}</b>.`
@@ -453,6 +461,11 @@ new MutationObserver(() => (dirty = true)).observe(document.documentElement, { a
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => (dirty = true));
 load(INPUT, LABEL);
 requestAnimationFrame(frame);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => {
+  lang = k;
+  try { localStorage.setItem("aoc16-d1-lang", k); } catch (e) {}
+  renderCode();
+};
 </script>
 </body>
 </html>

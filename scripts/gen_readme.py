@@ -72,6 +72,8 @@ DAYS = {
   ("Foggy Forest",2,"To'rdagi kvadratlar, vektorni 90° burish"),
   ("Perilous Pier",2,"Joker belgili satrning eng qisqa davri"),
   ("Rhythmic Factory",2,"Holatlar grafida BFS, ekran chegarasi"),
+  ("Obscured Airfield",2,"Setka grafi: burchaklardan BFS va koordinatalash"),
+  ("Lava Flows",2,"Bog'liqliklarni tarqatish va Gauss-Jordan (mod p)"),
  ],
 }
 YEARS = list(range(2015, 2027))

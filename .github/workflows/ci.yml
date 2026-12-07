@@ -21,6 +21,8 @@ jobs:
         working-directory: 2015/go
       - run: go vet ./... && go test ./...
         working-directory: 2016/go
+      - run: go vet ./... && go build ./...
+        working-directory: 2026/go
 
   rust:
     runs-on: ubuntu-latest

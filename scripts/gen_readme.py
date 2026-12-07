@@ -53,6 +53,9 @@ DAYS = {
   ("It Hangs in the Balance",2,"Teng guruhlarga bo'lish: kombinatsiyalar"),
   ("Let It Snow",2,"Diagonal indeks va tez daraja ko'tarish"),
  ],
+ 2016: [
+  ("No Time for a Taxicab",2,"Yo'nalish jadvali, Manhattan masofasi, tashriflar to'plami"),
+ ],
  2024: [
   ("Historian Hysteria",2,"Ikki ro'yxatni saralab solishtirish"),
   ("Red-Nosed Reports",2,"Monotonlik tekshiruvi, bitta elementni olib tashlash"),
@@ -121,10 +124,12 @@ def run_block(y):
     langs = {l for d in range(1, len(DAYS[y]) + 1) for l in files(y, d)}
     n = len(DAYS[y])
     out = ["```bash", f"cd {y}", ""]
-    if "Python" in langs: out += ["# Python", f"python3 python/main.py {n}", ""]
+    runner = f"python3 python/main.py {n}" if f"{y}/python/main.py" in tracked else f"python3 python/day{n}.py"
+    if "Python" in langs: out += ["# Python", runner, ""]
     if "Go" in langs: out += ["# Go", f"(cd go && go run . {n})", ""]
     if "Rust" in langs: out += ["# Rust", f"(cd rust && cargo run --release -- {n})", ""]
-    out += ["# Java" + (" (JDK 21+)" if y != 2024 else ""), "cd java", "javac -d out $(find src -name '*.java')", f"echo {n} | java -cp out Main", "```"]
+    if "Java" in langs: out += ["# Java" + (" (JDK 21+)" if y != 2024 else ""), "cd java", "javac -d out $(find src -name '*.java')", f"echo {n} | java -cp out Main", ""]
+    out[-1] = "```"
     return "\n".join(out)
 
 # ---------- yil bannerlari (taqvim bilan) ----------

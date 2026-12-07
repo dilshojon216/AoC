@@ -14,7 +14,7 @@
 
 ## 📊 Umumiy holat
 
-`██████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` **82 / 548** ⭐
+`██████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` **84 / 548** ⭐
 
 | Yil | Jarayon | ⭐ | Kunlar | Maqolalar | Tillar |
 |:-:|---|:-:|:-:|:-:|---|
@@ -28,7 +28,7 @@
 | [**2019**](2019) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
 | [**2018**](2018) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
 | [**2017**](2017) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
-| [**2016**](2016) | `░░░░░░░░░░░░░░░░░░░░` | 0 / 50 | 0 / 25 | — | 🌱 hali boshlanmagan |
+| [**2016**](2016) | `█░░░░░░░░░░░░░░░░░░░` | 2 / 50 | 1 / 25 | — | Python |
 | [**2015**](2015) | `████████████████████` | 50 / 50 | 25 / 25 | [📖 25](https://dilshojon216.github.io/AoC/2015/maqola/index.html) | Java · Python · Go · Rust · JavaScript |
 
 ## 🗓 Taqvimlar
@@ -57,6 +57,15 @@
 <a href="2024"><img src="assets/2024.svg" alt="2024 taqvimi" width="100%"></a>
 
 ➡️ [2024-yil sahifasi](2024)
+
+</details>
+
+<details>
+<summary><b>2016</b> — 2 ⭐</summary>
+
+<a href="2016"><img src="assets/2016.svg" alt="2016 taqvimi" width="100%"></a>
+
+➡️ [2016-yil sahifasi](2016)
 
 </details>
 

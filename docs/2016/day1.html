@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2016 · Day 1 · No Time for a Taxicab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+
+.map { width: 100%; max-width: 640px; aspect-ratio: 1; display: block; margin: 0 auto; background: var(--bg); border-radius: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 92px; overflow: auto; font: 12.5px var(--mono); }
+.chips button { padding: 1px 6px; font: 12.5px var(--mono); border-radius: 4px; }
+.chips button.done { color: var(--muted); }
+.chips button.cur { background: var(--amber-soft); border-color: var(--amber); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 12px var(--mono); color: var(--muted); justify-content: center; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2016 · Day 1</div>
+    <h1>No Time for a <span>Taxicab</span></h1>
+    <p class="lede">Shahar ko'chalari katak-katak. Shimolga qarab turibmiz, har bir buyruq «<b>o'ngga yoki chapga buril va N blok yur</b>» deydi. <b>1-qism:</b> yo'l oxiri startdan necha blok? <b>2-qism:</b> ikkinchi marta bosilgan birinchi nuqta necha blok?</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button type="button" id="d-main" aria-pressed="true">Demo ma'lumot</button>
+      <button type="button" id="d-ex" aria-pressed="false">Kichik misol</button>
+    </div>
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="one" type="button">1 blok</button>
+    <button id="cmd" type="button">1 buyruq</button>
+    <button id="end" type="button">Oxirigacha</button>
+    <button id="reset" type="button">Boshidan</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="45"> <output id="speed-out"></output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Shahar xaritasi">
+    <div class="stage-head">
+      <h2>Yurilgan yo'l</h2>
+      <div class="stats"><span>buyruq <b id="s-cmd"></b></span><span>blok <b id="s-blk"></b></span><span>nuqta <b id="s-xy"></b></span><span>masofa <b id="s-dist"></b></span></div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <canvas class="map" id="map" role="img" aria-label="Yurilgan yo'l xaritasi, shimol tepada"></canvas>
+    <div class="legend"><span><i style="background:var(--ink)"></i>start</span><span><i style="background:var(--amber)"></i>hozirgi joy</span><span><i style="background:var(--cold)"></i>birinchi takror</span><span>shimol tepada</span></div>
+    <div class="chips" id="chips" aria-label="Buyruqlar"></div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head"><h2>Python kodi</h2></div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1">
+      <div class="panel-head"><h2>Xotira</h2></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>yo'l oxiri</small><span class="pill" id="p1-pill"></span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>birinchi takror nuqta</small><span class="pill" id="p2-pill"></span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>Yo'nalish bu 0 dan 3 gacha son.</b> Shimol, Sharq, Janub, G'arb tartibida: o'ngga burilish <code>+1</code>, chapga <code>-1</code>, <code>% 4</code> esa aylanib qaytaradi. 60 ta buyruqning 36 tasi o'ngga, 24 tasi chapga.</li>
+      <li><b>Manfiy qoldiqqa e'tibor.</b> Python'da <code>-1 % 4 == 3</code>. Java, Go va Rust'da natija <code>-1</code> bo'ladi, u yerda chapga burilish <code>(d + 3) % 4</code> deb yoziladi.</li>
+      <li><b>Jadval <code>if</code> larni almashtiradi.</b> <code>MOVES[d]</code> bir qadamda <code>x</code> va <code>y</code> qanchaga o'zgarishini beradi, to'rt yo'nalish uchun alohida shart kerak emas.</li>
+      <li><b>Manhattan masofasi.</b> Faqat ko'chalar bo'ylab yuriladi, shuning uchun masofa <code>|x| + |y|</code>. Jami 1 293 blok yurilgan bo'lsa ham, oxirgi nuqta (25, 84) startdan atigi <b>109</b> blok.</li>
+      <li><b>2-qismda har bir blokni sanash kerak.</b> Yo'llar bo'laklarning o'rtasida kesishadi. Faqat burilish nuqtalarini eslab qolsak, bu ma'lumotda takror umuman topilmasdi.</li>
+      <li><b>To'plam (<code>set</code>) bilan tekshirish.</b> «Bu yerda bo'lganmanmi?» savoli to'plamda deyarli bir zumda javob oladi. Birinchi takror 410-blokda, (37, -51) nuqtada: masofa <b>88</b>.</li>
+      <li><b>Topilmasa, jim <code>0</code> qaytarmaymiz.</b> <code>raise ValueError</code> xatoni ochiq aytadi.</li>
+    </ol>
+  </section>
+  <footer>Xulosadagi sonlar «Demo ma'lumot» ga tegishli. <kbd>Space</kbd> o'ynatish, <kbd>→</kbd> bitta blok.</footer>
+</div>
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const LABEL = "Demo ma'lumot";
+const EXAMPLE = "R10, R4, R3, R9";
+const INPUT = "R28, R18, L33, R21, R24, L15, L10, R10, R18, L40, R21, R6, L23, R37, R24, R22, L15, L32, R35, R5, L2, R27, L2, L33, R17, L22, L6, R38, R17, R36, R7, R22, L33, R21, L20, L9, L23, L15, L37, L20, R7, L26, R38, R20, R14, R4, L18, R6, R10, R4, R36, L27, L35, R35, R15, L39, R39, R30, R24, R22";
+const CODE = [["MOVES = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # S, Sh, J, G'", "start"], ["x, y, direction = 0, 0, 0", "start"], ["visited = {(0, 0)}", "start"], ["", ""], ["for step in text.split(\", \"):", "turn"], ["    turn, length = step[0], int(step[1:])", "turn"], ["    direction = (direction + (1 if turn == \"R\" else -1)) % 4", "turn"], ["    dx, dy = MOVES[direction]", "turn"], ["    for _ in range(length):", "walk"], ["        x += dx", "walk"], ["        y += dy", "walk"], ["        if (x, y) in visited:      # 2-qism javobi", "hit"], ["            ...  # abs(x) + abs(y)", "hit"], ["        visited.add((x, y))", "walk"], ["", ""], ["part1 = abs(x) + abs(y)             # yo'l oxirida", "end"]];
+
+const $ = (id) => document.getElementById(id);
+const MOVES = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+const DIRS = ["Shimol", "Sharq", "Janub", "G'arb"];
+
+function simulate(text) {
+  const cmds = text.trim().split(", ");
+  let x = 0, y = 0, d = 0, col = 0, hit = null;
+  const pts = [[0, 0]], info = [], seen = new Set(["0,0"]), uniq = [1];
+  cmds.forEach((c, i) => {
+    d = (d + (c[0] === "R" ? 1 : -1) + 4) % 4;
+    const len = Number(c.slice(1)), from = pts.length - 1;
+    for (let k = 0; k < len; k++) {
+      x += MOVES[d][0]; y += MOVES[d][1]; pts.push([x, y]);
+      const key = x + "," + y;
+      if (!hit && seen.has(key)) hit = { at: pts.length - 1, x, y, cmd: i };
+      seen.add(key); uniq.push(seen.size);
+    }
+    info.push({ text: c, dir: d, from, to: pts.length - 1, col });
+    col += c.length + 2;
+  });
+  return { text, cmds, pts, info, uniq, hit, N: pts.length - 1, p1: Math.abs(x) + Math.abs(y), p2: hit ? Math.abs(hit.x) + Math.abs(hit.y) : null };
+}
+
+let S, pos = 0, acc = 0, playing = false, last = 0, dirty = true;
+const viewer = InputViewer.create($("inview"), { stats: (t) => t.trim().split(", ").length + " ta buyruq" });
+
+function load(text, label) {
+  S = simulate(text); pos = 0; acc = 0; setPlaying(false);
+  viewer.setText(text, label);
+  $("chips").innerHTML = S.info.map((c, i) => `<button type="button" data-i="${i}">${c.text}</button>`).join("");
+  dirty = true;
+}
+// joriy buyruq: hozirgina yurilgan blok tegishli bo'lgan buyruq
+const cmdAt = (p) => S.info.findIndex((c) => p <= c.to);
+function seek(p) { pos = Math.max(0, Math.min(S.N, p)); dirty = true; }
+function setPlaying(v) { playing = v; $("play").textContent = v ? "To'xtatish" : "O'ynatish"; }
+const rate = () => Math.round(2 * Math.pow(10, $("speed").value / 33));
+
+function draw() {
+  const cv = $("map"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth;
+  if (cv.width !== Math.round(W * dpr)) cv.width = cv.height = Math.round(W * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, W);
+  const css = getComputedStyle(document.documentElement), C = (n) => css.getPropertyValue(n).trim();
+  const xs = S.pts.map((p) => p[0]), ys = S.pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const span = Math.max(x1 - x0, y1 - y0, 1), k = (W - 40) / span;
+  const X = (x) => W / 2 + (x - (x0 + x1) / 2) * k, Y = (y) => W / 2 - (y - (y0 + y1) / 2) * k;
+  const grid = span <= 30 ? 1 : Math.ceil(span / 20);
+  g.strokeStyle = C("--line"); g.lineWidth = .5;
+  for (let v = Math.floor(x0 / grid) * grid; v <= x1; v += grid) { g.beginPath(); g.moveTo(X(v), 0); g.lineTo(X(v), W); g.stroke(); }
+  for (let v = Math.floor(y0 / grid) * grid; v <= y1; v += grid) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); }
+  const line = (a, b, color, w) => { g.strokeStyle = color; g.lineWidth = w; g.lineJoin = "round"; g.beginPath(); g.moveTo(X(S.pts[a][0]), Y(S.pts[a][1])); for (let i = a + 1; i <= b; i++) g.lineTo(X(S.pts[i][0]), Y(S.pts[i][1])); g.stroke(); };
+  line(0, S.N, C("--bar") + "55", 1);
+  line(0, pos, C("--muted"), 2);
+  const c = S.info[Math.max(0, cmdAt(pos))];
+  if (pos) line(c.from, pos, C("--amber"), 3.5);
+  const [x, y] = S.pts[pos];
+  // Manhattan yo'li: avval gorizontal, keyin vertikal
+  g.setLineDash([5, 5]); g.strokeStyle = C("--amber"); g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(x), Y(0)); g.lineTo(X(x), Y(y)); g.stroke(); g.setLineDash([]);
+  const dot = (px, py, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(X(px), Y(py), r, 0, 7); g.fill(); };
+  dot(0, 0, 6, C("--ink"));
+  if (S.hit && pos >= S.hit.at) { g.strokeStyle = C("--cold"); g.lineWidth = 3; g.beginPath(); g.arc(X(S.hit.x), Y(S.hit.y), 11, 0, 7); g.stroke(); dot(S.hit.x, S.hit.y, 5, C("--cold")); }
+  dot(x, y, 6, C("--amber"));
+}
+
+function render() {
+  const [x, y] = S.pts[pos], i = pos ? cmdAt(pos) : -1, c = i >= 0 ? S.info[i] : null;
+  const found = S.hit && pos >= S.hit.at, done = pos === S.N;
+  $("s-cmd").textContent = `${i + 1} / ${S.cmds.length}`; $("s-blk").textContent = `${pos} / ${S.N}`;
+  $("s-xy").textContent = `(${x}, ${y})`; $("s-dist").textContent = Math.abs(x) + Math.abs(y);
+  $("bar").style.width = (pos / S.N * 100) + "%";
+  [...$("chips").children].forEach((b, j) => { b.classList.toggle("cur", j === i); b.classList.toggle("done", j < i); });
+  const chips = $("chips"), cur = chips.children[Math.max(0, i)];
+  const top = cur.offsetTop - chips.offsetTop; if (top < chips.scrollTop || top > chips.scrollTop + chips.clientHeight - 24) chips.scrollTop = Math.max(0, top - 30);
+  viewer.setCursor(c ? 0 : null, c ? c.col : null);
+  const tag = pos === 0 ? "start" : done ? "end" : S.hit && pos === S.hit.at ? "hit" : pos === c.from + 1 ? "turn" : "walk";
+  $("code").innerHTML = CODE.map(([t, g]) => `<div class="${g === tag ? "on" + (tag === "hit" ? " on2" : "") : ""}">${t.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " "}</div>`).join("");
+  $("caption").innerHTML = pos === 0 ? "Startdamiz, Shimolga qarab turibmiz."
+    : tag === "hit" ? `<b>(${x}, ${y})</b> nuqtasi allaqachon bosilgan. Bu 2-qism javobi.`
+    : done ? `Buyruqlar tugadi. Masofa |${x}| + |${y}| = <b>${S.p1}</b>.`
+    : `<b>${c.text}</b>: ${c.text[0] === "R" ? "o'ngga" : "chapga"} burildik, endi ${DIRS[c.dir]} tomonga ${pos - c.from} / ${c.to - c.from} blok yurildi.`;
+  const v = (n, val, note) => `<div class="var"><span>${n}</span><span>${val}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+  $("mem").innerHTML = v("direction", c ? c.dir : 0, DIRS[c ? c.dir : 0]) + v("x, y", `${x}, ${y}`) +
+    v("MOVES[d]", c ? `(${MOVES[c.dir]})` : "(0,1)") + v("visited", S.uniq[pos] + " ta nuqta");
+  const ans = (n, ok, val, sub) => { $(n + "-val").textContent = ok ? val : "—"; $(n + "-val").classList.toggle("wait", !ok); $(n + "-pill").textContent = ok ? "tayyor" : "jarayonda"; $(n + "-sub").textContent = ok ? sub : ""; };
+  ans("p1", done, S.p1, `|${x}| + |${y}|`);
+  ans("p2", found, S.p2, S.hit ? `(${S.hit.x}, ${S.hit.y}) · ${S.hit.at}-blok · ${S.hit.cmd + 1}-buyruq` : "");
+  draw();
+}
+
+function frame(t) {
+  const dt = Math.min(.1, (t - last) / 1000 || 0); last = t;
+  if (playing) {
+    acc += dt * rate();
+    if (acc >= 1) {
+      const before = pos; seek(pos + Math.floor(acc)); acc %= 1;
+      // birinchi takrorda to'xtab, ko'rsatib o'tamiz
+      if (S.hit && before < S.hit.at && pos >= S.hit.at) { seek(S.hit.at); setPlaying(false); }
+      if (pos === S.N) setPlaying(false);
+    }
+  }
+  if (dirty) { dirty = false; render(); }
+  requestAnimationFrame(frame);
+}
+
+$("play").onclick = () => { if (pos === S.N) seek(0); setPlaying(!playing); };
+$("one").onclick = () => { setPlaying(false); seek(pos + 1); };
+$("cmd").onclick = () => { setPlaying(false); const c = S.info[cmdAt(pos + 1)]; seek(c ? c.to : S.N); };
+$("end").onclick = () => { setPlaying(false); seek(S.N); };
+$("reset").onclick = () => { setPlaying(false); seek(0); };
+$("chips").onclick = (e) => { const i = e.target.dataset.i; if (i !== undefined) { setPlaying(false); seek(S.info[i].to); } };
+const speed = () => ($("speed-out").textContent = rate() + " blok/s");
+$("speed").oninput = speed; speed();
+for (const [id, text, label] of [["d-main", INPUT, LABEL], ["d-ex", EXAMPLE, "Kichik misol"]])
+  $(id).onclick = () => { $("d-main").setAttribute("aria-pressed", id === "d-main"); $("d-ex").setAttribute("aria-pressed", id === "d-ex"); load(text, label); };
+addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary")) return;
+  if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("one").click(); }
+});
+addEventListener("resize", () => (dirty = true));
+new MutationObserver(() => (dirty = true)).observe(document.documentElement, { attributes: true });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => (dirty = true));
+load(INPUT, LABEL);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

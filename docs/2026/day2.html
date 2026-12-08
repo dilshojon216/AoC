@@ -201,7 +201,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
 
   <div class="rail" role="toolbar" aria-label="Boshqaruv">
     <div class="seg" role="group" aria-label="Ma'lumot">
-      <button id="ds-example" type="button" aria-pressed="false">Misol (obbvb · rybryb)</button>
+      <button id="ds-example" type="button" aria-pressed="false">Misol (gyrbo · ggoorr)</button>
       <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
     </div>
     <button id="play" class="primary" type="button">O'ynatish</button>
@@ -274,12 +274,12 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); 
   <section class="lessons" aria-label="Xulosa">
     <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
     <ol>
-      <li><b>Masofa = davriy farq, nol bo'lsa 6.</b> Nuqtalar 6 ta rangdan iborat halqa. Robot <code>cur</code> o'rinda, keyingi kerakli rang <code>next</code> o'rinda bo'lsa, masofa <code>(next − cur) mod 6</code>. Natija 0 chiqsa, bu «shu rangga o'tish» emas, balki «shu rangning <i>keyingi</i> nuqtasiga» o'tish, ya'ni to'liq sikl: 6. <code>vvvvvv</code> misoli buni ko'rsatadi: birinchi <code>v</code> qizildan 5 qadam, qolgan beshtasi 6 dan: 5 + 5 × 6 = 35. Demo ma'lumotdagi 1 000 ta sakrashning 184 tasi (18,4%) aynan 6 masofali, ya'ni shunday, ya'ni ketma-ket ikki marta bir xil rang.</li>
+      <li><b>Masofa = davriy farq, nol bo'lsa 6.</b> Nuqtalar 6 ta rangdan iborat halqa. Robot <code>cur</code> o'rinda, keyingi kerakli rang <code>next</code> o'rinda bo'lsa, masofa <code>(next − cur) mod 6</code>. Natija 0 chiqsa, bu «shu rangga o'tish» emas, balki «shu rangning <i>keyingi</i> nuqtasiga» o'tish, ya'ni to'liq sikl: 6. <code>bbbbb</code> misoli buni ko'rsatadi: birinchi <code>b</code> qizildan 4 qadam, qolgan to'rttasi 6 dan: 4 + 4 × 6 = 28. Demo ma'lumotdagi 1 000 ta sakrashning 184 tasi (18,4%) aynan 6 masofali, ya'ni shunday, ya'ni ketma-ket ikki marta bir xil rang.</li>
       <li><b>Modulo har tilda o'z tuzog'i bilan.</b> Python'da <code>%</code> doim manfiy bo'lmagan natija beradi, shuning uchun <code>(next − cur) % 6 or 6</code> yetadi. Java'da <code>%</code> manfiy bo'lishi mumkin (<code>−1 % 6 = −1</code>), shuning uchun <code>Math.floorMod</code> ishlatilgan. Rust'da indekslar <code>usize</code>, <code>next − cur</code> manfiy bo'lsa dastur panic qiladi, shuning uchun avval <code>n</code> qo'shiladi: <code>(next + n − cur) % n</code>. Go va JavaScript'da ham manfiy qoldiq chiqadi, u yerda <code>(next − cur + 6) % 6</code> yozilgan.</li>
       <li><b>1-qismdagi sakrashlar taqsimoti.</b> Demo ma'lumotda masofa 1 dan 6 gacha: 177, 138, 158, 167, 176, 184 marta. O'rtacha 3579 / 1000 ≈ 3,58. Masofa 6 faqat bir xil rang ketma-ket kelganda chiqadi.</li>
       <li><b>Nega «eng uzoqni tanlash» noaniqlikka olib kelmaydi.</b> Istalgan joydan 6 ta rangning masofalari aynan 1, 2, 3, 4, 5, 6 bo'ladi, har biri bir martadan. Shuning uchun qolgan ranglar orasida eng katta masofa doim <b>bitta</b> rangda bo'ladi: durang yo'q, tanlov yagona. Kod ham shunday: Python'da <code>max(left, key=…)</code>, Java'da <code>d &gt; bestDist</code>, Rust'da <code>max_by_key</code>.</li>
       <li><b>Tartiblangan dasturning shakli: deyarli hammasi 6.</b> Demo ma'lumotda ranglar soni: r 217, o 204, y 182, v 177, g 140, b 80. Greedy tartibda 995 ta sakrash 6 masofali, 5 ta sakrash 5 masofali. Jami 5 995. Har bir sakrash ko'pi bilan 6 bo'lgani uchun mutlaq yuqori chegara 1000 × 6 = 6 000. O'rtacha 6,00 qadam, 1-qismdagi 3,58 ga nisbatan +2 416 (+67,5%).</li>
-      <li><b>2-qismda tartib kerak emas, faqat sonlar kerak.</b> Buyruqlarni qayta tartiblash mumkin ekan, dasturning o'zi emas, har rang necha marta uchrashi muhim. Shuning uchun Python <code>Counter</code>, Java, Go va Rust esa 6 elementli massiv, JavaScript <code>Map</code> ishlatadi. Har qadamda 6 ta rangni ko'rib chiqamiz: jami 1 000 × 6 = 6 000 amal atrofida, bir zumda tugaydi. Hamma misollar to'rtala natija bilan mos: <code>obbvb</code> 16, <code>roygbv</code> 11, <code>vbgyor</code> 30, <code>vvvvvv</code> 35 (1-qism) va <code>rybryb</code> 32, <code>vrvbvg</code> 33, <code>groovyyoyo</code> 55, <code>roygbvroygbvroygbv</code> 103 (2-qism).</li>
+      <li><b>2-qismda tartib kerak emas, faqat sonlar kerak.</b> Buyruqlarni qayta tartiblash mumkin ekan, dasturning o'zi emas, har rang necha marta uchrashi muhim. Shuning uchun Python <code>Counter</code>, Java, Go va Rust esa 6 elementli massiv, JavaScript <code>Map</code> ishlatadi. Har qadamda 6 ta rangni ko'rib chiqamiz: jami 1 000 × 6 = 6 000 amal atrofida, bir zumda tugaydi. Sinov misollari: <code>gyrbo</code> 19, <code>ooggbb</code> 22, <code>bryvgo</code> 19, <code>bbbbb</code> 28 (1-qism) va <code>ggoorr</code> 31, <code>yvyoyr</code> 31, <code>vbbrgggyr</code> 50, <code>ooyyggbbvvrr</code> 67 (2-qism).</li>
     </ol>
   </section>
 
@@ -374,9 +374,9 @@ const InputViewer = (() => {
 </script>
 <script>
 const INPUT_TEXT = "rvboyygbrrbobrygrvvrryvororroyrrryorbygrvvroggvobgoyvvyyroboryggooybyoyrrgvyoryvbyvryvyyoyvrbbvgbyyorvyryyooygyyrrryvbbbovgrrrgorgorryrogyoyroorrvyrybrrrgrggyrvbyrgoyogrovvovovgoorvrbvyrvvgyoorgorrgoyovvrrovborgbvovgyvrgrrvrgyvooovyvvryrrrvbboyboyrrovyvyobbrgrrvrrvorrogrvovvooyrgrrvoyyorvvvrryvyggoyoorovyggvoooovvooyyyororyrrgobyvrybrvrbvboryvovrvrovbvvggrorggorvbyyvyooorgoyrorrobooyrryygoggryyroyvvogrryvrbvogvoggyvvvyrorygrggoyrgrvbgovvrbvggyvvobororvvryoroogrrorgybroyoyogbbvyyvbyoorbrgyvbvryyoyoyryyoobgygorroyvbyvybogvorgyorooovygvgyggggoggvbvbbyoogvyrbyyrygoogryvgogyrrvorbyoygrggboyryrbvorvgvrvgoobbrgrvyvgyoyrrgogoggoroyrrryvrrgbvyobrgroyorrbyyrgoyvvrbvooyvovgrvrrgrorybvrrvrorrrgggvgogvgorvyoyyyroorvogggggovrvvvrrbyovryyrogvryrbrrogorbbvoooyoobvyrgyvgbgyvboroyroyrbgoooogyyrvoorvyvvvbvvbryyvbggovgoyvyrrgyvrogrryorogyrrvgrvrovgovyvvogyvbgbvorgbyyovbyrvyrogrrovgvyyyyybvogooyyyvrgvgyoovvgvvvoybogyoyroorrovyovoyggobygyvgrrvrroyvogbryvyyovvryogrooybvbgrogoyvrvrovryovvoyvyrgoyrvgvvoyygvrog";
-const EXAMPLE_TEXT = "obbvb\nrybryb"; // 1-qism: obbvb → 16, 2-qism: rybryb → 32
+const EXAMPLE_TEXT = "gyrbo\nggoorr"; // 1-qism: gyrbo → 19, 2-qism: ggoorr → 31
 const DATASETS = {
-  example: { p1: "obbvb", p2: "rybryb", text: EXAMPLE_TEXT, speed: 2, title: "Misol: obbvb (1-qism) va rybryb (2-qism)" },
+  example: { p1: "gyrbo", p2: "ggoorr", text: EXAMPLE_TEXT, speed: 2, title: "Misol: gyrbo (1-qism) va ggoorr (2-qism)" },
   input:   { p1: INPUT_TEXT.trim(), p2: INPUT_TEXT.trim(), text: INPUT_TEXT, speed: 60, title: "Demo ma'lumot" },
 };
 const MAXS = 3000, LS_KEY = "aoc26-d2-lang";

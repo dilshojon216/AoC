@@ -77,6 +77,7 @@ DAYS = {
   ("Rhythmic Factory",2,"Holatlar grafida BFS, ekran chegarasi"),
   ("Obscured Airfield",2,"Setka grafi: burchaklardan BFS va koordinatalash"),
   ("Lava Flows",2,"Bog'liqliklarni tarqatish va Gauss-Jordan (mod p)"),
+  ("Word Pass",2,"Uchburchak sonlar: harfni qurmasdan orqaga kuzatish"),
  ],
 }
 YEARS = list(range(2015, 2027))

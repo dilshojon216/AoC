@@ -8,23 +8,24 @@
 
 | Til | Jami vaqt | Eng tez tilga nisbatan |
 |---|--:|--:|
-| Go | 60 ms | 1.0× |
-| Rust | 103 ms | 1.7× |
-| Python | 419 ms | 7.0× |
-| JavaScript | 446 ms | 7.5× |
-| Java | 465 ms | 7.8× |
+| Go | 104 ms | 1.0× |
+| Rust | 188 ms | 1.8× |
+| Python | 991 ms | 9.6× |
+| JavaScript | 1,053 ms | 10.2× |
+| Java | 2,898 ms | 27.9× |
 
 ## Kunlar bo'yicha (ms)
 
 | Kun | Rust | Go | Java | Python | JavaScript |
 |:-:|--:|--:|--:|--:|--:|
-| [1](xulosa/day1.md) | **5** | 7 | 52 | 26 | 40 |
-| [2](xulosa/day2.md) | **3** | 10 | 60 | 26 | 40 |
-| [3](xulosa/day3.md) | 70 | **12** | 73 | 221 | 163 |
-| [4](xulosa/day4.md) | **4** | 5 | 50 | 33 | 42 |
-| [5](xulosa/day5.md) | 8 | **8** | 80 | 43 | 52 |
-| [6](xulosa/day6.md) | **6** | 7 | 80 | 32 | 47 |
-| [7](xulosa/day7.md) | **8** | 11 | 70 | 38 | 63 |
+| [1](xulosa/day1.md) | **7** | 9 | 149 | 49 | 73 |
+| [2](xulosa/day2.md) | 7 | **5** | 84 | 55 | 69 |
+| [3](xulosa/day3.md) | 102 | **19** | 138 | 359 | 342 |
+| [4](xulosa/day4.md) | **12** | 18 | 244 | 104 | 106 |
+| [5](xulosa/day5.md) | 16 | **13** | 213 | 117 | 125 |
+| [6](xulosa/day6.md) | 20 | **9** | 1,658 | 147 | 115 |
+| [7](xulosa/day7.md) | **14** | 17 | 277 | 92 | 143 |
+| [8](xulosa/day8.md) | **9** | 12 | 134 | 68 | 80 |
 
 ## Qanday o'lchandi
 

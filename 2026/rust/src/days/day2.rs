@@ -61,13 +61,15 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(solution1(&["obbvb"]), 16);
-        assert_eq!(solution1(&["roygbv"]), 11);
-        assert_eq!(solution1(&["vbgyor"]), 30);
-        assert_eq!(solution1(&["vvvvvv"]), 35);
-        assert_eq!(solution2(&["rybryb"]), 32);
-        assert_eq!(solution2(&["vrvbvg"]), 33);
-        assert_eq!(solution2(&["groovyyoyo"]), 55);
-        assert_eq!(solution2(&["roygbvroygbvroygbv"]), 103);
+        // o'zimiz tuzgan misollar
+        assert_eq!(solution1(&["gyrbo"]), 19);
+        assert_eq!(solution1(&["ooggbb"]), 22);
+        assert_eq!(solution1(&["bryvgo"]), 19);
+        assert_eq!(solution1(&["bbbbb"]), 28);
+        assert_eq!(solution2(&["ggoorr"]), 31);
+        assert_eq!(solution2(&["yvyoyr"]), 31);
+        assert_eq!(solution2(&["vbbrgggyr"]), 50);
+        assert_eq!(solution2(&["ooyyggbbvvrr"]), 67);
+
     }
 }

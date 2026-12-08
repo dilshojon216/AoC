@@ -49,8 +49,8 @@ class Examples2015(unittest.TestCase):
 class Examples2026(unittest.TestCase):
     def test_day2(self):
         day = load(2026, 2)
-        self.assertEqual(day.solution1(["obbvb"]), 16)
-        self.assertEqual(day.solution2(["rybryb"]), 32)
+        self.assertEqual(day.solution1(["gyrbo"]), 19)
+        self.assertEqual(day.solution2(["ggoorr"]), 31)
 
     def test_day3(self):
         grid = ["#.###", ".##.#", "##.##", ".#.#.", ".##.#"]

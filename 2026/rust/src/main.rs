@@ -17,22 +17,32 @@ use std::io::{self, BufRead};
 use std::path::PathBuf;
 use std::time::Instant;
 
-type Solver = fn(&[&str]) -> i64;
+type Solver = fn(&[&str]) -> String;
+
+// Ko'p kunlarning javobi son: matnga o'giramiz
+macro_rules! numeric {
+    ($day:ident) => {
+        (
+            |data| days::$day::solution1(data).to_string(),
+            |data| days::$day::solution2(data).to_string(),
+        )
+    };
+}
 
 fn solvers(day: u32) -> Option<(Solver, Solver)> {
     Some(match day {
-        1 => (days::day1::solution1, days::day1::solution2),
-        2 => (days::day2::solution1, days::day2::solution2),
-        3 => (days::day3::solution1, days::day3::solution2),
-        4 => (days::day4::solution1, days::day4::solution2),
-        5 => (days::day5::solution1, days::day5::solution2),
-        6 => (days::day6::solution1, days::day6::solution2),
-        7 => (days::day7::solution1, days::day7::solution2),
+        1 => numeric!(day1),
+        2 => numeric!(day2),
+        3 => numeric!(day3),
+        4 => numeric!(day4),
+        5 => numeric!(day5),
+        6 => numeric!(day6),
+        7 => numeric!(day7),
         8 => (days::day8::solution1, days::day8::solution2),
-        9 => (days::day9::solution1, days::day9::solution2),
-        10 => (days::day10::solution1, days::day10::solution2),
-        11 => (days::day11::solution1, days::day11::solution2),
-        12 => (days::day12::solution1, days::day12::solution2),
+        9 => numeric!(day9),
+        10 => numeric!(day10),
+        11 => numeric!(day11),
+        12 => numeric!(day12),
         _ => return None,
     })
 }

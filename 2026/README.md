@@ -1,8 +1,8 @@
 <p align="center"><a href="../2025">⬅️ 2025</a> &nbsp;·&nbsp; <a href="../README.md">🏠 Bosh sahifa</a></p>
 
-<p align="center"><img src="../assets/2026.svg" alt="Advent of Code 2026: 14 / 24 yulduz" width="100%"></p>
+<p align="center"><img src="../assets/2026.svg" alt="Advent of Code 2026: 16 / 24 yulduz" width="100%"></p>
 
-<p align="center"><img src="https://img.shields.io/badge/⭐_Yulduzlar-14%2F24-FFC107?style=for-the-badge" alt="Yulduzlar"> <img src="https://img.shields.io/badge/To%27liq_kunlar-7-16a34a?style=for-the-badge" alt="To'liq kunlar"> <img src="https://img.shields.io/badge/Tillar-5-2563eb?style=for-the-badge" alt="Tillar"></p>
+<p align="center"><img src="https://img.shields.io/badge/⭐_Yulduzlar-16%2F24-FFC107?style=for-the-badge" alt="Yulduzlar"> <img src="https://img.shields.io/badge/To%27liq_kunlar-8-16a34a?style=for-the-badge" alt="To'liq kunlar"> <img src="https://img.shields.io/badge/Tillar-5-2563eb?style=for-the-badge" alt="Tillar"></p>
 
 ## 🎁 Yechimlar
 
@@ -15,6 +15,7 @@
 | **05** | **[Rhythmic Factory](https://adventofcode.com/2026/day/5)**<br><sub>Holatlar grafida BFS, ekran chegarasi</sub> | ⭐⭐ | <a href="java/src/day5/Day5.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day5.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day5.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day5.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> <a href="javascript/day5"><img src="https://img.shields.io/badge/JavaScript-B8A000?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript"></a> | [📝 O‘qish](xulosa/day5.md) | — | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2026/day5.html) |
 | **06** | **[Obscured Airfield](https://adventofcode.com/2026/day/6)**<br><sub>Setka grafi: burchaklardan BFS va koordinatalash</sub> | ⭐⭐ | <a href="java/src/day6/Day6.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day6.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day6.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day6.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> <a href="javascript/day6"><img src="https://img.shields.io/badge/JavaScript-B8A000?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript"></a> | [📝 O‘qish](xulosa/day6.md) | — | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2026/day6.html) |
 | **07** | **[Lava Flows](https://adventofcode.com/2026/day/7)**<br><sub>Bog'liqliklarni tarqatish va Gauss-Jordan (mod p)</sub> | ⭐⭐ | <a href="java/src/day7/Day7.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day7.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day7.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day7.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> <a href="javascript/day7"><img src="https://img.shields.io/badge/JavaScript-B8A000?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript"></a> | [📝 O‘qish](xulosa/day7.md) | — | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2026/day7.html) |
+| **08** | **[Word Pass](https://adventofcode.com/2026/day/8)**<br><sub>Uchburchak sonlar: harfni qurmasdan orqaga kuzatish</sub> | ⭐⭐ | <a href="java/src/day8/Day8.java"><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"></a> <a href="python/day8.py"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a> <a href="go/days/day8.go"><img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go"></a> <a href="rust/src/days/day8.rs"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a> <a href="javascript/day8"><img src="https://img.shields.io/badge/JavaScript-B8A000?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript"></a> | [📝 O‘qish](xulosa/day8.md) | — | [▶️ Ko‘rish](https://dilshojon216.github.io/AoC/2026/day8.html) |
 
 ## 🚀 Ishga tushirish
 
@@ -25,22 +26,22 @@
 cd 2026
 
 # Python
-python3 python/main.py 7
+python3 python/main.py 8
 
 # Go
-(cd go && go run . 7)
+(cd go && go run . 8)
 
 # Rust
-(cd rust && cargo run --release -- 7)
+(cd rust && cargo run --release -- 8)
 
 # JavaScript (Node.js)
-node javascript/day7/part_one.js
-node javascript/day7/part_two.js
+node javascript/day8/part_one.js
+node javascript/day8/part_two.js
 
 # Java (JDK 21+)
 cd java
 javac -d out $(find src -name '*.java')
-echo 7 | java -cp out Main
+echo 8 | java -cp out Main
 ```
 
 </details>

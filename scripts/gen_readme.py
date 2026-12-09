@@ -78,6 +78,7 @@ DAYS = {
   ("Obscured Airfield",2,"Setka grafi: burchaklardan BFS va koordinatalash"),
   ("Lava Flows",2,"Bog'liqliklarni tarqatish va Gauss-Jordan (mod p)"),
   ("Word Pass",2,"Uchburchak sonlar: harfni qurmasdan orqaga kuzatish"),
+  ("Peaceful Parlor",2,"Cheklovlarni tarqatish: simlarni yagona halqaga tiklash"),
  ],
 }
 YEARS = list(range(2015, 2027))

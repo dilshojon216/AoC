@@ -58,6 +58,12 @@ class Examples2026(unittest.TestCase):
         self.assertEqual(day.solution1(grid), 1)
         self.assertEqual(day.solution2(grid), 5)
 
+    def test_day9(self):
+        board = ["..-.F.", "..7||.", "...J||", "..--.|", ".----J"]
+        day = load(2026, 9)
+        self.assertEqual(day.solution1(board), 374404)
+        self.assertEqual(day.solution2(board), 392482)
+
 
 if __name__ == "__main__":
     unittest.main()

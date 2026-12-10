@@ -16,6 +16,7 @@ type solver func(string) string
 
 var solvers = map[int][2]solver{
 	1: {days.Day1Part1, days.Day1Part2},
+	2: {days.Day2Part1, days.Day2Part2},
 }
 
 func main() {

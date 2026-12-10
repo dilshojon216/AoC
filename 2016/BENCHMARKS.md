@@ -8,17 +8,18 @@
 
 | Til | Jami vaqt | Eng tez tilga nisbatan |
 |---|--:|--:|
-| Rust | 4 ms | 1.0× |
-| Go | 5 ms | 1.2× |
-| Python | 25 ms | 5.7× |
-| JavaScript | 38 ms | 8.6× |
-| Java | 56 ms | 12.6× |
+| Rust | 11 ms | 1.0× |
+| Go | 13 ms | 1.2× |
+| Python | 103 ms | 9.4× |
+| JavaScript | 124 ms | 11.4× |
+| Java | 218 ms | 20.0× |
 
 ## Kunlar bo'yicha (ms)
 
 | Kun | Rust | Go | Java | Python | JavaScript |
 |:-:|--:|--:|--:|--:|--:|
-| [1](xulosa/day1.md) | **4** | 5 | 56 | 25 | 38 |
+| [1](xulosa/day1.md) | **5** | 7 | 112 | 53 | 61 |
+| [2](xulosa/day2.md) | **5** | 6 | 106 | 49 | 64 |
 
 ## Qanday o'lchandi
 

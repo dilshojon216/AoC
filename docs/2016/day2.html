@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2016 · Day 2 · Bathroom Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 9ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; letter-spacing: .06em; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+pre.code div.on.onbad { background: var(--bad-soft); box-shadow: inset 3px 0 0 var(--bad); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 11ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.ok { border-color: var(--good); background: var(--good-soft); }
+.kv span.no { border-color: var(--bad); background: var(--bad-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+
+/* joriy qator lentasi: joriy harf doim o'rtada */
+.strip { display: flex; justify-content: center; overflow: hidden; font: 600 16px/1 var(--mono); padding: 4px 0; background: var(--bg); border-radius: 6px; }
+.strip span { flex: none; width: 1.35em; text-align: center; padding: 6px 0 5px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--ink); }
+.strip span.done { color: var(--muted); }
+.strip span.cur { background: var(--amber); color: var(--bg); border-radius: 3px; }
+.strip span.b1 { border-bottom-color: var(--amber); }
+.strip span.b2 { border-top-color: var(--cold); }
+.strip span.end { color: var(--good); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 12px var(--mono); color: var(--muted); justify-content: center; }
+.legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
+
+.pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.padcard { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 8px; padding: 12px 14px; display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.padcard-head { justify-self: stretch; display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; align-items: baseline; }
+.padcard-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--c); letter-spacing: .02em; }
+.padcard-head .stats { font-size: 12.5px; }
+.pad {
+  --k: clamp(36px, 10vw, 50px); --g: 6px; --t: 160ms;
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), var(--k)); grid-auto-rows: var(--k); gap: var(--g); padding: 10px;
+}
+.key { display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font: 600 18px var(--mono); color: var(--muted); }
+.key.gap { border-style: dashed; background: transparent; opacity: .55; }
+.key.cur { color: var(--ink); background: var(--soft); border-color: var(--c); }
+.finger {
+  position: absolute; left: 10px; top: 10px; width: var(--k); height: var(--k); pointer-events: none;
+  transform: translate(calc(var(--c0) * (var(--k) + var(--g))), calc(var(--r0) * (var(--k) + var(--g))));
+  transition: transform var(--t) ease-out;
+}
+.finger i { display: block; width: 100%; height: 100%; border: 3px solid var(--c); border-radius: 8px; box-shadow: 0 0 0 3px var(--soft); }
+.finger.bump i { animation: bump .32s ease-out; }
+@keyframes bump {
+  0% { transform: none; border-color: var(--bad); }
+  35% { transform: translate(var(--bx), var(--by)); border-color: var(--bad); box-shadow: 0 0 0 5px var(--bad-soft); }
+  100% { transform: none; }
+}
+.wall { position: absolute; background: var(--bad); border-radius: 2px; opacity: 0; }
+.wall.U { top: 0; left: 10px; right: 10px; height: 4px; }
+.wall.D { bottom: 0; left: 10px; right: 10px; height: 4px; }
+.wall.L { left: 0; top: 10px; bottom: 10px; width: 4px; }
+.wall.R { right: 0; top: 10px; bottom: 10px; width: 4px; }
+.wall.flash, .key.flash { animation: flash .5s ease-out; }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.key.gap.flash { animation: gapflash .5s ease-out; }
+@keyframes gapflash { 0% { opacity: 1; border-color: var(--bad); background: var(--bad-soft); } 100% { opacity: .55; } }
+.check { justify-self: stretch; font: 12.5px/1.5 var(--mono); padding: 6px 10px; border-radius: 6px; background: var(--bg); min-height: 3.1em; overflow-wrap: anywhere; }
+.check.no { box-shadow: inset 3px 0 0 var(--bad); }
+.check.yes { box-shadow: inset 3px 0 0 var(--good); }
+.check.app { box-shadow: inset 3px 0 0 var(--c); }
+.digits { justify-self: stretch; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 34px; font: 600 16px var(--mono); }
+.digits > small { font: 12px var(--mono); color: var(--muted); margin-right: 4px; }
+.digits b { display: grid; place-items: center; min-width: 28px; height: 30px; padding: 0 4px; border: 1px solid var(--c); border-radius: 5px; background: var(--soft); color: var(--ink); }
+.digits b.pop { animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { 0% { transform: scale(.2) translateY(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.digits em { font-style: normal; color: var(--muted); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) {
+  .finger { transition: none; }
+  .finger.bump i, .wall.flash, .key.flash, .key.gap.flash, .digits b.pop { animation-duration: .01s; }
+}
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2016 · Day 2</div>
+    <h1>Bathroom <span>Security</span></h1>
+    <p class="lede">Har bir qator <b>U/D/L/R</b> harflaridan iborat. Barmoq <b>5</b> tugmasidan boshlab har harfda bitta tugma yuradi; paneldan chiqib ketadigan yoki tugmasi yo'q joyga olib boradigan harf <b>e'tiborsiz qoladi</b>. Qator tugaganda barmoq turgan tugma kodga yoziladi. <b>1-qism:</b> oddiy 3×3 panel. <b>2-qism:</b> romb shaklidagi panel.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button type="button" id="d-main" aria-pressed="true">Demo ma'lumot</button>
+      <button type="button" id="d-ex" aria-pressed="false">Kichik misol</button>
+    </div>
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="one" type="button">1 harf</button>
+    <button id="line" type="button">Qator oxiri</button>
+    <button id="end" type="button">Oxirigacha</button>
+    <button id="reset" type="button">Boshidan</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="30"> <output id="speed-out"></output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage" aria-label="Tugmalar paneli">
+    <div class="stage-head">
+      <h2>Barmoq yo'li</h2>
+      <div class="stats"><span>qator <b id="s-line"></b></span><span>harf <b id="s-let"></b></span><span>jami harf <b id="s-done"></b></span></div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="strip" id="strip" aria-label="Joriy qator, joriy harf o'rtada"></div>
+    <div class="legend"><span><i style="background:var(--amber)"></i>1-qismda e'tiborsiz</span><span><i style="background:var(--cold)"></i>2-qismda e'tiborsiz</span><span style="color:var(--good)">⏎ qator oxiri</span></div>
+    <div class="pads" id="pads"></div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head"><h2>Kod</h2><div class="seg tabs" role="group" aria-label="Til"><button id="lang-python" type="button" aria-pressed="true">Python</button><button id="lang-java" type="button" aria-pressed="false">Java</button><button id="lang-go" type="button" aria-pressed="false">Go</button><button id="lang-rust" type="button" aria-pressed="false">Rust</button><button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button></div></div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel" id="mempanel">
+      <div class="panel-head"><h2>Xotira</h2><div class="seg tabs" role="group" aria-label="Qaysi panel"><button id="f-0" type="button" aria-pressed="true">1-qism</button><button id="f-1" type="button" aria-pressed="false">2-qism</button></div></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="mem" id="mem"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>3×3 panel kodi</small><span class="pill" id="p1-pill"></span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>romb panel kodi</small><span class="pill" id="p2-pill"></span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol>
+      <li><b>Panelni rasm ko'rinishida saqlaymiz.</b> Qatorlar ro'yxati, bo'sh joy (<code>' '</code>) esa «tugma yo'q». Shunda ikkala qism uchun bitta <code>press(text, pad)</code> yetadi, faqat boshqa panel beriladi.</li>
+      <li><b>Harf → (qator, ustun) o'zgarishi.</b> <code>STEP</code> jadvali <code>U</code>, <code>D</code>, <code>L</code>, <code>R</code> ni <code>(-1, 0)</code>, <code>(1, 0)</code>, <code>(0, -1)</code>, <code>(0, 1)</code> ga aylantiradi. Java va Go'da xuddi shu narsa <code>switch</code> bilan yozilgan.</li>
+      <li><b>Avval yangi joyni hisoblab, keyin tekshiramiz.</b> Shart uch bo'g'indan iborat va tartib muhim: qator chegarasi, ustun chegarasi, so'ng <code>pad[r][c] != ' '</code>. Birinchi ikkisi o'tmasa uchinchisi umuman bajarilmaydi, shuning uchun indeks xatosi bo'lmaydi.</li>
+      <li><b>Manfiy indeks tuzog'i.</b> Python'da <code>pad[-1]</code> xato bermaydi, oxirgi qatorni qaytaradi. Shuning uchun <code>0 &lt;= new_row</code> tekshiruvi shart. JavaScript'da <code>pad[-1]</code> <code>undefined</code> beradi, Rust'da esa <code>usize</code> manfiy bo'lolmaydi: <code>wrapping_sub(1)</code> juda katta son qiladi va <code>pad.get()</code> uni <code>None</code> deb qaytaradi.</li>
+      <li><b>E'tiborsiz harflar ko'p.</b> 617 ta harfning 193 tasi (31%) 3×3 panelda, 233 tasi (38%) rombda joyida qoldi. 3×3 da hammasi chekkaga urilish; rombda 39 tasi chekka, 194 tasi bo'sh burchak.</li>
+      <li><b>Keyingi qator 5 dan emas, to'xtagan joydan boshlanadi.</b> <code>row, col</code> qatorlar orasida saqlanadi. 5 ta qator (64 dan 183 gacha harf), demak kod ham 5 belgili: <b>96871</b> va <b>C8B62</b>.</li>
+      <li><b>Javob son emas, satr.</b> Romb panelda <code>A</code>–<code>D</code> harflari bor, shuning uchun kodni satr sifatida yig'amiz (<code>StringBuilder</code>, <code>strings.Builder</code>, <code>String</code>).</li>
+    </ol>
+  </section>
+  <footer>Xulosadagi sonlar «Demo ma'lumot» ga tegishli. <kbd>Space</kbd> o'ynatish, <kbd>→</kbd> bitta harf, <kbd>Shift</kbd>+<kbd>→</kbd> qator oxiri.</footer>
+</div>
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}`
+        : `qator ${want.line + 1} / ${rows.length}` + (ci != null ? ` · harf ${Math.min(ci + 1, rows[ri].text.length)} / ${rows[ri].text.length}` : "");
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+        // uzun qatorlarda belgilangan harfni gorizontal ham ko'rinishda ushlaymiz
+        const m = el.querySelector("mark");
+        if (m) {
+          const br = box.getBoundingClientRect(), mr = m.getBoundingClientRect();
+          if (mr.left < br.left + 80 || mr.right > br.right - 24) box.scrollLeft += mr.left - br.left - br.width / 2;
+        }
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const LABEL = "Demo ma'lumot";
+const EXAMPLE = "RRDD\nLLUUL\nDRDRDR\nUUULD";
+const INPUT = "RDULRRULULRUULRRRRDDLRDLLDRULDDRRUDLDLUUULUDURDLULRLRRDDUDRLLRRR\nLDUDDULDLDDUUUUULRULRRRULRURUULULULULRUDDRRLUDLRRUUDLRDRRUUDURUDRUUDUURRDLRULULRRLRLUUDLURDUDDLRRUUDRURLRUDDUULRRDRDUUDURLRULDRLDRUUUDURRDULULDRDULRRDURDLDUUDLDDDLLRLDDLLDDLDRULDULRRR\nURDRLURUDDDRLRUUUURDDDRDDLRRRRUDRRRLRDDLRURLLDUDRULRULRRDDULDRULDUUDLRURUURURLURRDRRRDLLDLDDRRUDL\nDLUDRRLLDDLUURUDRUUDLDRUUDULRULRDDRLULDDLDLLRDLUDDDUUULDRDLLDUDLDRDDUDDUDRUULDLDLLRRRDDLRDRUUUDLLLUUULUUURDLURDDDDUDURDLULDUURDRDDULUURURDULRLLURULUDDL\nLLDULRRDUDUDRLRLULURRDLRRDULDUDDULDLRLLDULDULRRLRUDULDDRLRRUURDURDLLDUUURLDDDDUULRLDLLDDUULRUDLRDDLRRDULDLURUDDLLLLUDLUUDU";
+const MAX_RATE = 600; // slayder o'ng chetidagi tezlik, harf/s
+const CODE = {"python": [["STEP = {\"U\": (-1, 0), \"D\": (1, 0), \"L\": (0, -1), \"R\": (0, 1)}", "start"], ["", ""], ["def press(text: str, pad: list[str]) -> str:", "start"], ["    # 5 tugmasidan boshlaymiz", "start"], ["    row = next(r for r, line in enumerate(pad) if \"5\" in line)", "start"], ["    col = pad[row].index(\"5\")", "start"], ["    code = \"\"", "start"], ["    for line in text.split():", "line"], ["        for letter in line:", "step"], ["            dr, dc = STEP[letter]", "step"], ["            new_row, new_col = row + dr, col + dc", "step"], ["            # panel ichida va u yerda tugma bo'lsagina yuramiz, aks holda joyida qolamiz", "check"], ["            if 0 <= new_row < len(pad) and 0 <= new_col < len(pad[new_row]) and pad[new_row][new_col] != \" \":", "check"], ["                row, col = new_row, new_col", "ok"], ["        # qator tugadi: shu tugmani yozamiz", "append"], ["        code += pad[row][col]", "append"], ["    return code", "ret"]], "java": [["static String press(String input, String[] pad) {", "start"], ["    // 5 tugmasidan boshlaymiz", "start"], ["    int row = 0;", "start"], ["    while (pad[row].indexOf('5') < 0) row++;", "start"], ["    int col = pad[row].indexOf('5');", "start"], ["    StringBuilder code = new StringBuilder();", "start"], ["    for (String line : input.split(\"\\\\s+\")) {", "line"], ["        for (char letter : line.toCharArray()) {", "step"], ["            int r = row, c = col;", "step"], ["            switch (letter) {", "step"], ["                case 'U' -> r--;", "step"], ["                case 'D' -> r++;", "step"], ["                case 'L' -> c--;", "step"], ["                case 'R' -> c++;", "step"], ["                default -> throw new IllegalArgumentException(\"noma'lum harf: \" + letter);", "step"], ["            }", "step"], ["            // panel ichida va u yerda tugma bo'lsagina yuramiz, aks holda joyida qolamiz", "check"], ["            if (r >= 0 && r < pad.length && c >= 0 && c < pad[r].length() && pad[r].charAt(c) != ' ') {", "check"], ["                row = r;", "ok"], ["                col = c;", "ok"], ["            }", "check"], ["        }", "step"], ["        // qator tugadi: shu tugmani yozamiz", "append"], ["        code.append(pad[row].charAt(col));", "append"], ["    }", "line"], ["    return code.toString();", "ret"], ["}", "ret"]], "go": [["func press(input string, pad []string) string {", "start"], ["\t// 5 tugmasidan boshlaymiz", "start"], ["\trow := 0", "start"], ["\tfor !strings.Contains(pad[row], \"5\") {", "start"], ["\t\trow++", "start"], ["\t}", "start"], ["\tcol := strings.IndexByte(pad[row], '5')", "start"], ["\tvar code strings.Builder", "start"], ["\tfor _, line := range strings.Fields(input) {", "line"], ["\t\tfor _, letter := range line {", "step"], ["\t\t\tr, c := row, col", "step"], ["\t\t\tswitch letter {", "step"], ["\t\t\tcase 'U':", "step"], ["\t\t\t\tr--", "step"], ["\t\t\tcase 'D':", "step"], ["\t\t\t\tr++", "step"], ["\t\t\tcase 'L':", "step"], ["\t\t\t\tc--", "step"], ["\t\t\tcase 'R':", "step"], ["\t\t\t\tc++", "step"], ["\t\t\t}", "step"], ["\t\t\t// panel ichida va u yerda tugma bo'lsagina yuramiz, aks holda joyida qolamiz", "check"], ["\t\t\tif r >= 0 && r < len(pad) && c >= 0 && c < len(pad[r]) && pad[r][c] != ' ' {", "check"], ["\t\t\t\trow, col = r, c", "ok"], ["\t\t\t}", "check"], ["\t\t}", "step"], ["\t\t// qator tugadi: shu tugmani yozamiz", "append"], ["\t\tcode.WriteByte(pad[row][col])", "append"], ["\t}", "line"], ["\treturn code.String()", "ret"], ["}", "ret"]], "rust": [["fn press(input: &str, pad: &[&str]) -> String {", "start"], ["    let pad: Vec<&[u8]> = pad.iter().map(|line| line.as_bytes()).collect();", "start"], ["    // 5 tugmasidan boshlaymiz", "start"], ["    let mut row = pad.iter().position(|line| line.contains(&b'5')).expect(\"5 yo'q\");", "start"], ["    let mut col = pad[row].iter().position(|&b| b == b'5').unwrap();", "start"], ["    let mut code = String::new();", "start"], ["    for line in input.split_whitespace() {", "line"], ["        for letter in line.bytes() {", "step"], ["            // usize manfiy bo'lolmaydi: 0 dan chiqib ketsa wrapping juda katta son beradi", "step"], ["            let (r, c) = match letter {", "step"], ["                b'U' => (row.wrapping_sub(1), col),", "step"], ["                b'D' => (row + 1, col),", "step"], ["                b'L' => (row, col.wrapping_sub(1)),", "step"], ["                b'R' => (row, col + 1),", "step"], ["                _ => panic!(\"noma'lum harf\"),", "step"], ["            };", "step"], ["            // panel ichida va u yerda tugma bo'lsagina yuramiz, aks holda joyida qolamiz", "check"], ["            if pad.get(r).and_then(|line| line.get(c)).is_some_and(|&b| b != b' ') {", "check"], ["                (row, col) = (r, c);", "ok"], ["            }", "check"], ["        }", "step"], ["        // qator tugadi: shu tugmani yozamiz", "append"], ["        code.push(pad[row][col] as char);", "append"], ["    }", "line"], ["    code", "ret"], ["}", "ret"]], "javascript": [["const STEP = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };", "start"], ["", ""], ["function press(text, pad) {", "start"], ["  // 5 tugmasidan boshlaymiz", "start"], ["  let row = pad.findIndex((line) => line.includes(\"5\"));", "start"], ["  let col = pad[row].indexOf(\"5\");", "start"], ["  let code = \"\";", "start"], ["  for (const line of text.trim().split(/\\s+/)) {", "line"], ["    for (const letter of line) {", "step"], ["      const [dr, dc] = STEP[letter];", "step"], ["      const r = row + dr;", "step"], ["      const c = col + dc;", "step"], ["      // panel ichida va u yerda tugma bo'lsagina yuramiz (pad[-1] → undefined)", "check"], ["      const key = pad[r]?.[c];", "check"], ["      if (key !== undefined && key !== \" \") [row, col] = [r, c];", "check"], ["    }", "step"], ["    // qator tugadi: shu tugmani yozamiz", "append"], ["    code += pad[row][col];", "append"], ["  }", "line"], ["  return code;", "ret"], ["}", "ret"]]};
+let lang = "python";
+try { const v = localStorage.getItem("aoc16-d2-lang"); if (v && CODE[v]) lang = v; } catch (e) {}
+// faol teglar: kod satrlari shu teglarga qarab yoritiladi
+let codeOn = new Set(["start"]), codeBad = false;
+function renderCode() {
+  $("code").innerHTML = CODE[lang].map(([t, g]) => {
+    const on = codeOn.has(g), cm = /^\s*(#|\/\/)/.test(t);
+    const cls = [cm ? "cm" : "", on ? "on" : "", on && g === "check" && codeBad ? "onbad" : "", on && g === "append" ? "on2" : ""].filter(Boolean).join(" ");
+    return `<div class="${cls}">${t.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " "}</div>`;
+  }).join("");
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === lang);
+}
+
+const $ = (id) => document.getElementById(id);
+const STEP = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+const WORD = { U: "yuqoriga", D: "pastga", L: "chapga", R: "o'ngga" };
+// panellar rasm ko'rinishida: bo'sh joy (" ") — tugma yo'q
+const PADS = [
+  { name: "1-qism", sub: "3×3 panel", cls: "part1", rows: ["123", "456", "789"] },
+  { name: "2-qism", sub: "romb panel", cls: "part2", rows: ["  1  ", " 234 ", "56789", " ABC ", "  D  "] },
+];
+
+// Butun yo'lni oldindan hisoblaymiz: har qadam = bitta harf yoki qator oxiri (kodga yozish)
+function simulate(text) {
+  const lines = text.trim().split(/\s+/);
+  const steps = [{ t: "S", li: 0, ci: 0 }];
+  const sims = PADS.map((P) => {
+    const r = P.rows.findIndex((l) => l.includes("5")), c = P.rows[r].indexOf("5");
+    return { r, c, code: "", ign: 0, st: [{ r, c, code: "", ign: 0 }] };
+  });
+  let letters = 0;
+  lines.forEach((line, li) => {
+    for (let ci = 0; ci < line.length; ci++) {
+      const L = line[ci], [dr, dc] = STEP[L];
+      steps.push({ t: "L", li, ci, L, n: ++letters });
+      PADS.forEach((P, k) => {
+        const s = sims[k], nr = s.r + dr, nc = s.c + dc;
+        const inR = nr >= 0 && nr < P.rows.length;
+        const inC = inR && nc >= 0 && nc < P.rows[nr].length;
+        const key = inC ? P.rows[nr][nc] : null;
+        const ok = inC && key !== " ";
+        const fr = s.r, fc = s.c;
+        if (ok) { s.r = nr; s.c = nc; } else s.ign++;
+        s.st.push({ r: s.r, c: s.c, fr, fc, nr, nc, inR, inC, ok, why: ok ? null : inC ? "gap" : "edge", code: s.code, ign: s.ign });
+      });
+    }
+    steps.push({ t: "E", li, ci: line.length, n: letters });
+    PADS.forEach((P, k) => {
+      const s = sims[k];
+      s.code += P.rows[s.r][s.c];
+      s.st.push({ r: s.r, c: s.c, code: s.code, ign: s.ign });
+    });
+  });
+  return { text, lines, steps, sims, T: steps.length - 1, letters, p: sims.map((s) => s.code) };
+}
+
+let S, pos = 0, acc = 0, playing = false, last = 0, dirty = true, focus = 0;
+const shownCode = ["", ""], flashed = [-1, -1];
+const viewer = InputViewer.create($("inview"), { stats: (t) => t.replace(/\s/g, "").length + " ta harf" });
+
+function buildPads() {
+  $("pads").innerHTML = PADS.map((P, k) => `
+    <div class="padcard ${P.cls}" id="pc${k}">
+      <div class="padcard-head"><h3>${P.name}</h3><div class="stats"><span>(qator, ustun) <b id="xy${k}"></b></span><span>e'tiborsiz <b id="ign${k}"></b></span></div></div>
+      <div class="pad" id="pad${k}" style="--n:${P.rows[0].length}">
+        ${P.rows.map((row, r) => [...row].map((ch, c) => ch === " " ? `<div class="key gap" data-rc="${r},${c}"></div>` : `<div class="key" data-rc="${r},${c}">${ch}</div>`).join("")).join("")}
+        <div class="wall U"></div><div class="wall D"></div><div class="wall L"></div><div class="wall R"></div>
+        <div class="finger" id="fg${k}"><i></i></div>
+      </div>
+      <div class="check" id="ck${k}"></div>
+      <div class="digits" id="dg${k}"></div>
+    </div>`).join("");
+}
+
+function load(text, label) {
+  S = simulate(text); pos = 0; acc = 0; setPlaying(false);
+  shownCode[0] = shownCode[1] = null; flashed[0] = flashed[1] = -1;
+  viewer.setText(text, label);
+  dirty = true;
+}
+function seek(p) { pos = Math.max(0, Math.min(S.T, p)); dirty = true; }
+function setPlaying(v) { playing = v; $("play").textContent = v ? "To'xtatish" : "O'ynatish"; }
+const rate = () => Math.max(1, Math.round(Math.pow(MAX_RATE, $("speed").value / 100)));
+const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+function checkHtml(x, H) {
+  // Python'dagi shart tartibi: qator chegarasi → ustun chegarasi → bo'sh joy emas
+  const it = (txt, v) => `<span class="${v == null ? "dim" : v ? "ok" : "no"}">${txt} ${v == null ? "—" : v ? "✓" : "✗"}</span>`;
+  return `<div class="kv">${it(`0 ≤ ${x.nr} < ${H}`, x.inR)}${it(`0 ≤ ${x.nc} < ${x.inR ? PADS[focus].rows[x.nr].length : "?"}`, x.inR ? x.inC : null)}${it(`pad[${x.nr}][${x.nc}] ≠ ' '`, x.inC ? x.ok : null)}</div>`;
+}
+
+function render() {
+  const st = S.steps[pos], done = pos === S.T;
+  const line = S.lines[st.li];
+  $("s-line").textContent = `${st.li + 1} / ${S.lines.length}`;
+  $("s-let").textContent = st.t === "E" ? "⏎ oxiri" : `${st.t === "S" ? 0 : st.ci + 1} / ${line.length}`;
+  $("s-done").textContent = `${st.t === "S" ? 0 : st.n} / ${S.letters}`;
+  $("bar").style.width = (pos / S.T * 100) + "%";
+  viewer.setCursor(st.li, st.t === "S" ? 0 : st.ci);
+
+  // lenta: joriy harf o'rtada, chap va o'ngda 24 tadan
+  const W = 24, cur = st.t === "S" ? -1 : st.ci;
+  let h = "";
+  for (let i = cur - W; i <= cur + W; i++) {
+    if (i < 0 || i > line.length) { h += "<span></span>"; continue; }
+    if (i === line.length) { h += `<span class="end${i === cur ? " cur" : ""}">⏎</span>`; continue; }
+    let cls = i < cur ? "done" : i === cur ? "cur" : "";
+    if (i <= cur && st.t !== "S") {
+      // shu harf qaysi qadamga tegishli: pos - (cur - i)
+      const p = pos - (cur - i);
+      if (!S.sims[0].st[p].ok) cls += " b1";
+      if (!S.sims[1].st[p].ok) cls += " b2";
+    }
+    h += `<span class="${cls}">${line[i]}</span>`;
+  }
+  $("strip").innerHTML = h;
+
+  const fast = playing && rate() > 30;
+  PADS.forEach((P, k) => {
+    const x = S.sims[k].st[pos], pad = $("pad" + k), fg = $("fg" + k);
+    pad.style.setProperty("--t", fast ? "0ms" : Math.min(160, Math.round(800 / rate())) + "ms");
+    fg.style.setProperty("--r0", x.r); fg.style.setProperty("--c0", x.c);
+    pad.querySelectorAll(".key.cur").forEach((e) => e.classList.remove("cur"));
+    pad.querySelector(`[data-rc="${x.r},${x.c}"]`).classList.add("cur");
+    $("xy" + k).textContent = `(${x.r}, ${x.c})`;
+    $("ign" + k).textContent = x.ign;
+    const ck = $("ck" + k), key = P.rows[x.r][x.c];
+    ck.className = "check";
+    if (st.t === "S") ck.innerHTML = `Start: <b>5</b> tugmasi, (${x.r}, ${x.c}).`;
+    else if (st.t === "E") { ck.classList.add("app"); ck.innerHTML = `${st.li + 1}-qator tugadi → kodga <b>${key}</b> yozildi.`; }
+    else if (x.ok) { ck.classList.add("yes"); ck.innerHTML = `<b>${st.L}</b> ${WORD[st.L]}: (${x.fr}, ${x.fc}) → (${x.nr}, ${x.nc}) · tugma <b>${key}</b> ✓`; }
+    else {
+      ck.classList.add("no");
+      ck.innerHTML = `<b>${st.L}</b> ${WORD[st.L]}: (${x.nr}, ${x.nc}) ` + (x.why === "edge" ? "panel tashqarisida ✗" : "bo'sh joy, tugma yo'q ✗") + ` → <b>${key}</b> da qoldik`;
+      if (flashed[k] !== pos && !fast) {
+        flashed[k] = pos;
+        const [dr, dc] = STEP[st.L];
+        fg.style.setProperty("--bx", dc * 8 + "px"); fg.style.setProperty("--by", dr * 8 + "px");
+        restart(fg, "bump");
+        if (x.why === "edge") restart(pad.querySelector(".wall." + st.L), "flash");
+        else restart(pad.querySelector(`[data-rc="${x.nr},${x.nc}"]`), "flash");
+      }
+    }
+    // kod qutichalari: yangi qo'shilgan belgi "sakraydi"
+    if (shownCode[k] !== x.code) {
+      const grew = shownCode[k] != null && x.code.length === shownCode[k].length + 1 && x.code.startsWith(shownCode[k]);
+      $("dg" + k).innerHTML = "<small>kod</small>" + ([...x.code].map((ch, i) => `<b class="${grew && i === x.code.length - 1 ? "pop" : ""}">${ch}</b>`).join("") || "<em>hali bo'sh</em>");
+      shownCode[k] = x.code;
+    }
+  });
+
+  // kod paneli va xotira: tanlangan panel bo'yicha
+  const x = S.sims[focus].st[pos], P = PADS[focus];
+  codeBad = st.t === "L" && !x.ok;
+  codeOn = new Set(st.t === "S" ? ["start"] : st.t === "E" ? (done ? ["append", "ret"] : ["append"]) : x.ok ? ["step", "check", "ok"] : ["step", "check"]);
+  renderCode();
+  const key = P.rows[x.r][x.c];
+  $("caption").innerHTML = st.t === "S" ? `Barmoq <b>5</b> tugmasida. Birinchi qatorni o'qiymiz.`
+    : st.t === "E" ? (done ? `Hamma qator tugadi. Kod: <b>${x.code}</b>.` : `${st.li + 1}-qator tugadi: <b>${key}</b> kodga yozildi. Keyingi qator shu joydan davom etadi.`)
+    : x.ok ? `<b>${st.L}</b>: (${x.nr}, ${x.nc}) panel ichida va u yerda <b>${key}</b> tugmasi bor, yurdik.`
+    : x.why === "edge" ? `<b>${st.L}</b>: (${x.nr}, ${x.nc}) panel chegarasidan tashqarida. Harf e'tiborsiz, barmoq <b>${key}</b> da qoldi.`
+    : `<b>${st.L}</b>: (${x.nr}, ${x.nc}) panel ichida, lekin u yer bo'sh (<code>' '</code>). Harf e'tiborsiz, barmoq <b>${key}</b> da qoldi.`;
+  const v = (n, val, note) => `<div class="var"><span>${n}</span><span>${val}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+  let m = v("row, col", `${x.r}, ${x.c}`, `tugma ${key}`);
+  if (st.t === "L") m += v("letter", st.L, WORD[st.L]) + v("new_row, new_col", `${x.nr}, ${x.nc}`) + `<div class="var"><span>tekshiruv</span>${checkHtml(x, P.rows.length)}</div>`;
+  m += v("code", x.code ? `"${x.code}"` : `""`) + v("e'tiborsiz", x.ign, "harf joyida qoldi");
+  $("mem").innerHTML = m;
+  $("mempanel").className = "panel " + P.cls;
+
+  const ans = (n, k, sub) => { const ok = done, val = S.p[k]; $(n + "-val").textContent = ok ? val : S.sims[k].st[pos].code || "—"; $(n + "-val").classList.toggle("wait", !ok); $(n + "-pill").textContent = ok ? "tayyor" : "jarayonda"; $(n + "-sub").textContent = ok ? sub : ""; };
+  ans("p1", 0, `${S.lines.length} qator · ${S.sims[0].ign} harf e'tiborsiz`);
+  ans("p2", 1, `${S.lines.length} qator · ${S.sims[1].ign} harf e'tiborsiz`);
+}
+
+function frame(t) {
+  const dt = Math.min(.1, (t - last) / 1000 || 0); last = t;
+  if (playing) {
+    acc += dt * rate();
+    if (acc >= 1) { seek(pos + Math.floor(acc)); acc %= 1; if (pos === S.T) setPlaying(false); }
+  }
+  if (dirty) { dirty = false; render(); }
+  requestAnimationFrame(frame);
+}
+
+// keyingi qator oxiri qadami (E)
+const nextEnd = (p) => { for (let i = p + 1; i <= S.T; i++) if (S.steps[i].t === "E") return i; return S.T; };
+$("play").onclick = () => { if (pos === S.T) seek(0); setPlaying(!playing); };
+$("one").onclick = () => { setPlaying(false); seek(pos + 1); };
+$("line").onclick = () => { setPlaying(false); seek(nextEnd(pos)); };
+$("end").onclick = () => { setPlaying(false); seek(S.T); };
+$("reset").onclick = () => { setPlaying(false); seek(0); };
+const speed = () => { $("speed-out").textContent = rate() + " harf/s"; dirty = true; };
+$("speed").value = Math.round(Math.log(6) / Math.log(MAX_RATE) * 100);
+$("speed").oninput = speed; speed();
+for (const [id, text, label] of [["d-main", INPUT, LABEL], ["d-ex", EXAMPLE, "Kichik misol"]])
+  $(id).onclick = () => { $("d-main").setAttribute("aria-pressed", id === "d-main"); $("d-ex").setAttribute("aria-pressed", id === "d-ex"); load(text, label); };
+for (const k of [0, 1]) $("f-" + k).onclick = () => { focus = k; $("f-0").setAttribute("aria-pressed", k === 0); $("f-1").setAttribute("aria-pressed", k === 1); dirty = true; };
+addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary")) return;
+  if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); (e.shiftKey ? $("line") : $("one")).click(); }
+});
+buildPads();
+load(INPUT, LABEL);
+requestAnimationFrame(frame);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => {
+  lang = k;
+  try { localStorage.setItem("aoc16-d2-lang", k); } catch (e) {}
+  renderCode();
+};
+</script>
+</body>
+</html>

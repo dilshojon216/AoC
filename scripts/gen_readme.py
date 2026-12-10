@@ -55,6 +55,7 @@ DAYS = {
  ],
  2016: [
   ("No Time for a Taxicab",2,"Yo'nalish jadvali, Manhattan masofasi, tashriflar to'plami"),
+  ("Bathroom Security",2,"Panelni rasm qilib yozish, chegara tekshiruvi"),
  ],
  2024: [
   ("Historian Hysteria",2,"Ikki ro'yxatni saralab solishtirish"),

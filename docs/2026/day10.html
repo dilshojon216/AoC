@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 · Day 10 · Icy Expanse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+
+/* Layout: sarlavha → boshqaruv → input → satr yoki sakrashlar + qadam paneli → kod → javoblar → xulosa */
+.stage.p1 { --c: var(--amber); --soft: var(--amber-soft); }
+.stage.p2 { --c: var(--cold); --soft: var(--cold-soft); }
+.board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .board { grid-template-columns: minmax(0, 1fr); } }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
+.tape { position: relative; font: 13px/1.75 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 0; max-height: 380px; min-height: 140px; overflow: auto; }
+.tape div { display: grid; grid-template-columns: 6ch max-content; gap: 10px; padding: 0 10px; white-space: pre; }
+.tape div > span:first-child { color: var(--muted); text-align: right; user-select: none; }
+.tape i { font-style: normal; }
+.tape i.seed { color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tape i.src { background: var(--amber-soft); }
+.tape i.new { background: var(--amber); color: var(--bg); }
+.tape i.pw { background: var(--good-soft); box-shadow: inset 0 -2px 0 var(--good); }
+.tape i.pw.new { background: var(--good); }
+.mirror { font: 13px/1.7 var(--mono); overflow-wrap: anywhere; color: var(--muted); }
+.mirror b { color: var(--ink); }
+.axis { width: 100%; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.axis text { font: 15px var(--mono); fill: var(--muted); }
+.hops { overflow-x: auto; }
+.hops table { border-collapse: collapse; width: 100%; font: 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+.hops th, .hops td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.hops th { color: var(--muted); font-weight: 600; }
+.hops tr.cur td { background: var(--cold-soft); }
+.cells { display: flex; flex-wrap: wrap; gap: 4px; font: 600 17px var(--mono); }
+.cells span { width: 1.7em; text-align: center; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 2px 0; }
+.cells span.got { border-color: var(--cold); }
+.cells span.cur { background: var(--cold); border-color: var(--cold); color: var(--bg); }
+.steps { font: 600 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; display: flex; gap: 6px; flex-wrap: wrap; }
+.steps span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); }
+.steps span.on { border-color: var(--c); background: var(--soft); color: var(--ink); }
+.steps span.done { color: var(--ink); }
+.say { font-size: 14.5px; padding: 12px 14px; border-radius: 6px; background: var(--bg); min-height: 6.4em; overflow-wrap: anywhere; }
+.say b { color: var(--ink); }
+.say code { font-family: var(--mono); font-size: 13px; }
+.legend { display: flex; align-items: center; gap: 10px 14px; font: 12px var(--mono); color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.find { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font: 13px var(--mono); }
+.find input { width: 18ch; max-width: 100%; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.found { font: 13px var(--mono); color: var(--muted); min-height: 2.9em; overflow-wrap: anywhere; }
+.sub b { color: var(--ink); }
+.big { text-transform: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+pre.code { position: relative; }
+.lede code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+/* 10-kun: muz maydoni */
+.boardwrap { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow: hidden; }
+.boardwrap canvas { display: block; margin: 0 auto; cursor: crosshair; max-width: 100%; }
+.cmd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cmd .arrow { font: 800 40px/1 var(--display); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: 8px; background: var(--soft); color: var(--c); border: 2px solid var(--c); }
+.cmd .arrow.idle { color: var(--muted); border-color: var(--line); background: var(--bg); }
+.tape2 { display: flex; flex-wrap: wrap; gap: 3px; font: 600 14px var(--mono); }
+.tape2 span { min-width: 1.6em; text-align: center; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 1px 2px; }
+.tape2 span.got { border-color: var(--cold); color: var(--cold); }
+.tape2 span.cur { background: var(--cold); border-color: var(--cold); color: var(--bg); }
+.tape2 span.more { border-style: dashed; color: var(--muted); }
+.kv span.good { border-color: var(--good); background: var(--good-soft); font-weight: 600; }
+.kv span.bad { border-color: var(--bad); background: var(--bad-soft); font-weight: 600; }
+.hops td.pick { background: var(--amber-soft); font-weight: 600; color: var(--ink); }
+.hops td.inf { color: var(--muted); }
+.factors b.now { color: var(--c); }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2026 · Day 10</div>
+    <h1>Icy <span>Expanse</span></h1>
+    <p class="lede">Muz maydoni bir nechta <b>hududga</b> bo'lingan. Har bir hududda robotlar (<code>@</code>) bor, har biri kristall devorlar (<code>#</code>) bilan o'ralgan alohida bo'lmada, bo'lmada esa bitta panoh (<code>S</code>). <b>1-qism:</b> robotlarni bittalab boshqaramiz: har bir qadam bitta buyruq. Hammasini panohga kiritish uchun eng kam buyruq kerak. <b>2-qism:</b> endi har bir buyruq (↑ ↓ ← →) hamma robotga birdan boradi. Devorga tiralgan robot joyida qoladi, panohdagi robot ham yuraveradi. Hamma robot bir vaqtda panohda bo'lishi uchun eng kam buyruq kerak. Ikkala qismda ham javob hududlar qiymatlarining ko'paytmasi.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Kichik misol</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <div class="seg" role="group" aria-label="Hudud" id="regions"></div>
+    <div class="seg" role="group" aria-label="Qism">
+      <button id="part-1" type="button" aria-pressed="true">1-qism</button>
+      <button id="part-2" type="button" aria-pressed="false">2-qism</button>
+    </div>
+  </div>
+  <div class="rail" role="toolbar" aria-label="Animatsiya">
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="layer" type="button">+1 bosqich</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="40"> <output id="speed-out">5/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage p1" id="stage" aria-label="Animatsiya">
+    <div class="stage-head">
+      <h2 id="stage-title">Hudud</h2>
+      <div class="stats">
+        <span>qism: <b id="st-part">1</b></span>
+        <span>qadam: <b id="st-i">0</b> / <b id="st-n">0</b></span>
+        <span>buyruqlar: <b id="st-k">0</b></span>
+      </div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="board">
+      <div class="side">
+        <div class="boardwrap"><canvas id="board" role="img" aria-label="Hudud xaritasi: devorlar, robotlar va panohlar"></canvas></div>
+        <div class="legend">
+          <span><i style="background:var(--bar)"></i>kristall (#)</span><span><i style="background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--good)"></i>panoh (S)</span>
+          <span><i style="background:var(--ink);border-radius:50%"></i>robot</span><span><i style="background:var(--cold-soft)"></i>BFS yetgan</span>
+          <span><i class="ln" style="background:var(--amber)"></i>yo'l</span><span><i style="background:var(--bad);border-radius:50%"></i>devorga tiraldi</span>
+          <span><i style="background:var(--good);border-radius:50%"></i>panohda</span>
+        </div>
+        <div class="found" id="found" aria-live="polite"></div>
+      </div>
+      <div class="side">
+        <div class="steps" id="steps" aria-hidden="true"></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="mem" id="mem"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+          <button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Hisob-kitob</h2><span class="pill" id="phase">boshlash</span></div>
+      <div class="mem" id="calc"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>robotlar alohida</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub factors" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>umumiy buyruq</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub factors" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol id="lessons-list"></ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Xaritadagi katakni bosib, undagi narsa va robotgacha BFS masofasini ko'rish mumkin.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const DATASETS = {"example":{"regions":[["###########","#.@.#.#.S.#","#.#.#.#.#.#","#..S..#@..#","###########"]],"title":"Kichik misol","demo":true},"input":{"regions":[["#########################","#.#...S.#.#.....#.#.....#","#.###.#.#.#.###S#.###.#.#","#.....#.#.....#.#.#@....#","#.#.#.#.#.#@###.#.#.###S#","#@..#...#.........#.....#","#########################"],["#######################","#.......S...#.#.......#","#.#####.#.#.#.#.#.#S#.#","#.#.....#...#...#.....#","#.#######.#.#.#####.#.#","#.....#...#.#.....#.#.#","#.#.#.#.###.#####.###.#","#.@.#...#...#.....@...#","#######################"],["#############################","#@....#...#..@#S#...#...#.S.#","#.###.#.#.#.#.#.#.#.#.#.#.###","#...#S#.#...#.#...#.#@#.#...#","#.###.#.###.###.#.###.#.#.#.#","#.....#..S....#....@#.#.....#","#############################"]],"title":"Demo ma'lumot","demo":true}};
+const CODE = {"python":[["def regions(data: list[str]) -> list[list[str]]:","reg"],["    \"\"\"Bo'sh qatorlar bilan ajratilgan hududlar.\"\"\"","reg"],["    result, block = [], []","reg"],["    for line in data + [\"\"]:","reg"],["        if line.strip():","reg"],["            block.append(line)","reg"],["        elif block:","reg"],["            result.append(block)","reg"],["            block = []","reg"],["    return result","reg"],["",""],["",""],["def distances(grid: list[str], start: tuple[int, int]) -> dict[tuple[int, int], int]:","bfs"],["    \"\"\"BFS: robotdan har bir yo'lgacha qadamlar soni (# — kristall, o'tib bo'lmaydi).\"\"\"","bfs"],["    dist = {start: 0}","bfs"],["    queue = deque([start])","bfs"],["    while queue:","bfs"],["        r, c = queue.popleft()","bfs"],["        for nr, nc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):","bfs"],["            if grid[nr][nc] != \"#\" and (nr, nc) not in dist:","bfs"],["                dist[(nr, nc)] = dist[(r, c)] + 1","bfs"],["                queue.append((nr, nc))","bfs"],["    return dist","bfs"],["",""],["",""],["def fewest_moves(grid: list[str]) -> int:","cost"],["    \"\"\"Har bir robotni alohida panohga: eng arzon juftlash (bitmask DP).","cost"],["",""],["    Robotlar bir-birini to'sib qo'yishi mumkin, lekin topilgan yo'llarni navbat bilan","cost"],["    bajarish har doim mumkin bo'ldi — demak juftlash narxi aniq javob.","cost"],["    \"\"\"","cost"],["    cells = [(r, c, ch) for r, row in enumerate(grid) for c, ch in enumerate(row)]","cost"],["    robots = [(r, c) for r, c, ch in cells if ch == \"@\"]","cost"],["    shelters = [(r, c) for r, c, ch in cells if ch == \"S\"]","cost"],["    far = 10**9","cost"],["    cost = []","cost"],["    for robot in robots:","cost"],["        dist = distances(grid, robot)","cost"],["        cost.append([dist.get(s, far) for s in shelters])","cost"],["",""],["    # best[mask] — birinchi popcount(mask) ta robot mask'dagi panohlarni egallagandagi eng kam qadam","dp"],["    best = [far] * (1 << len(shelters))","dp"],["    best[0] = 0","dp"],["    for mask in range(1 << len(shelters)):","dp"],["        i = mask.bit_count()","dp"],["        if best[mask] == far or i == len(robots):","dp"],["            continue","dp"],["        for j in range(len(shelters)):","dp"],["            if not mask >> j & 1:","dp"],["                best[mask | 1 << j] = min(best[mask | 1 << j], best[mask] + cost[i][j])","dp"],["    # panoh robotlardan ko'p bo'lishi ham mumkin: barcha robotlar joylashgan holatlardan eng kichigi","dp"],["    return min(best[m] for m in range(1 << len(shelters)) if m.bit_count() == len(robots))","dp"],["",""],["",""],["def solution1(data: list[str]) -> int:","prod"],["    result = 1","prod"],["    for grid in regions(data):","prod"],["        result *= fewest_moves(grid)","prod"],["    return result","prod"],["",""],["",""],["# ---------- 2-qism: umumiy buyruq (broadcast) ----------","room"],["# Har bir robot o'z bo'lmasida yuradi, bo'lmalar bir-biridan ajralgan.","room"],["# Bo'lma = kichik avtomat: katak -> 4 yo'nalishdagi keyingi katak (devor bo'lsa joyida qoladi).","room"],["STEPS = ((-1, 0), (1, 0), (0, -1), (0, 1))","room"],["",""],["",""],["def chamber(grid: list[str], robot: tuple[int, int]) -> tuple[list[list[int]], list[bool], int]:","room"],["    cells = sorted(distances(grid, robot))","room"],["    index = {cell: i for i, cell in enumerate(cells)}","room"],["    moves = [[index.get((r + dr, c + dc), i) for i, (r, c) in enumerate(cells)] for dr, dc in STEPS]","room"],["    shelter = [grid[r][c] == \"S\" for r, c in cells]","room"],["    return moves, shelter, index[robot]","room"],["",""],["",""],["def pair_distance(a, b) -> list[int]:","pair"],["    \"\"\"Ikki robot birga: (x, y) holatdan ikkalasi ham panohda bo'lguncha eng kam buyruq.","pair"],["    Maqsaddan orqaga BFS — har bir yo'nalish uchun 'qayerdan kelish mumkin' ro'yxati.\"\"\"","pair"],["    (moves_a, shelter_a, _), (moves_b, shelter_b, _) = a, b","pair"],["    na, nb = len(shelter_a), len(shelter_b)","pair"],["    back = []","pair"],["    for d in range(4):","pair"],["        from_a = [[] for _ in range(na)]","pair"],["        from_b = [[] for _ in range(nb)]","pair"],["        for x in range(na):","pair"],["            from_a[moves_a[d][x]].append(x)","pair"],["        for y in range(nb):","pair"],["            from_b[moves_b[d][y]].append(y)","pair"],["        back.append((from_a, from_b))","pair"],["    dist = [-1] * (na * nb)","pair"],["    queue = deque()","pair"],["    for x in range(na):","pair"],["        for y in range(nb):","pair"],["            if shelter_a[x] and shelter_b[y]:","pair"],["                dist[x * nb + y] = 0","pair"],["                queue.append(x * nb + y)","pair"],["    while queue:","pair"],["        state = queue.popleft()","pair"],["        x, y = divmod(state, nb)","pair"],["        for from_a, from_b in back:","pair"],["            for px in from_a[x]:","pair"],["                for py in from_b[y]:","pair"],["                    prev = px * nb + py","pair"],["                    if dist[prev] < 0:","pair"],["                        dist[prev] = dist[state] + 1","pair"],["                        queue.append(prev)","pair"],["    return dist","pair"],["",""],["",""],["def broadcast_moves(grid: list[str]) -> int:","astar"],["    \"\"\"A*: holat — barcha robotlar o'rni; baho — juftliklar masofasining eng kattasi","astar"],["    (har bir juftlik alohida ham shuncha buyruqsiz panohga kira olmaydi).\"\"\"","astar"],["    robots = [(r, c) for r, row in enumerate(grid) for c, ch in enumerate(row) if ch == \"@\"]","astar"],["    rooms = [chamber(grid, robot) for robot in robots]","astar"],["    k = len(rooms)","astar"],["    pairs = [(i, j) for i in range(k) for j in range(i + 1, k)] or [(0, 0)]","astar"],["    tables = [(i, j, len(rooms[j][1]), pair_distance(rooms[i], rooms[j])) for i, j in pairs]","astar"],["",""],["    def estimate(state: tuple[int, ...]) -> int:","astar"],["        return max(dist[state[i] * nb + state[j]] for i, j, nb, dist in tables)","astar"],["",""],["    start = tuple(room[2] for room in rooms)","astar"],["    cost = {start: 0}","astar"],["    # baho izchil, shuning uchun f kamaymaydi: navbat o'rniga f bo'yicha \"chelaklar\"","astar"],["    buckets = [[] for _ in range(estimate(start) + 1)]","astar"],["    buckets[-1].append(start)","astar"],["    f = estimate(start)","astar"],["    while True:","astar"],["        while not buckets[f]:","pop"],["            f += 1","pop"],["        state = buckets[f].pop()","pop"],["        g = cost[state]","pop"],["        h = f - g","pop"],["        if g + estimate(state) != f:","pop"],["            continue  # eskirgan yozuv","pop"],["        if h == 0:","goal"],["            return g  # barcha juftliklar panohda — demak hamma panohda","goal"],["        for d in range(4):","expand"],["            nxt = tuple(rooms[i][0][d][x] for i, x in enumerate(state))","expand"],["            if g + 1 < cost.get(nxt, 1 << 30):","expand"],["                cost[nxt] = g + 1","expand"],["                nf = g + 1 + estimate(nxt)","expand"],["                while len(buckets) <= nf:","expand"],["                    buckets.append([])","expand"],["                buckets[nf].append(nxt)","expand"],["",""],["",""],["def solution2(data: list[str]) -> int:","prod"],["    result = 1","prod"],["    for grid in regions(data):","prod"],["        result *= broadcast_moves(grid)","prod"],["    return result","prod"]],"java":[["    // bo'sh qatorlar bilan ajratilgan hududlar","reg"],["    static List<List<String>> regions(List<String> data) {","reg"],["        List<List<String>> result = new ArrayList<>();","reg"],["        List<String> block = new ArrayList<>();","reg"],["        for (String line : data) {","reg"],["            if (!line.isBlank()) {","reg"],["                block.add(line);","reg"],["            } else if (!block.isEmpty()) {","reg"],["                result.add(block);","reg"],["                block = new ArrayList<>();","reg"],["            }","reg"],["        }","reg"],["        if (!block.isEmpty()) result.add(block);","reg"],["        return result;","reg"],["    }","reg"],["",""],["    static final int FAR = 1_000_000_000;","bfs"],["",""],["    // BFS: robotdan har bir katakkacha qadamlar (# — kristall)","bfs"],["    static int[] distances(List<String> grid, int width, int start) {","bfs"],["        int[] dist = new int[grid.size() * width];","bfs"],["        Arrays.fill(dist, FAR);","bfs"],["        dist[start] = 0;","bfs"],["        ArrayDeque<Integer> queue = new ArrayDeque<>();","bfs"],["        queue.add(start);","bfs"],["        int[] steps = {-width, width, -1, 1};","bfs"],["        while (!queue.isEmpty()) {","bfs"],["            int cur = queue.poll();","bfs"],["            for (int s : steps) {","bfs"],["                int next = cur + s;","bfs"],["                if (grid.get(next / width).charAt(next % width) != '#' && dist[next] == FAR) {","bfs"],["                    dist[next] = dist[cur] + 1;","bfs"],["                    queue.add(next);","bfs"],["                }","bfs"],["            }","bfs"],["        }","bfs"],["        return dist;","bfs"],["    }","bfs"],["",""],["    // har bir robotni alohida panohga: eng arzon juftlash (bitmask DP)","cost"],["    static long fewestMoves(List<String> grid) {","cost"],["        int width = grid.get(0).length();","cost"],["        List<Integer> robots = new ArrayList<>(), shelters = new ArrayList<>();","cost"],["        for (int r = 0; r < grid.size(); r++) {","cost"],["            for (int c = 0; c < width; c++) {","cost"],["                char ch = grid.get(r).charAt(c);","cost"],["                if (ch == '@') robots.add(r * width + c);","cost"],["                if (ch == 'S') shelters.add(r * width + c);","cost"],["            }","cost"],["        }","cost"],["        int n = shelters.size();","cost"],["        int[][] cost = new int[robots.size()][n];","cost"],["        for (int i = 0; i < robots.size(); i++) {","cost"],["            int[] dist = distances(grid, width, robots.get(i));","cost"],["            for (int j = 0; j < n; j++) cost[i][j] = dist[shelters.get(j)];","cost"],["        }","cost"],["        int[] best = new int[1 << n];","dp"],["        Arrays.fill(best, FAR);","dp"],["        best[0] = 0;","dp"],["        int answer = FAR;","dp"],["        for (int mask = 0; mask < 1 << n; mask++) {","dp"],["            int i = Integer.bitCount(mask);","dp"],["            if (best[mask] == FAR) continue;","dp"],["            if (i == robots.size()) {","dp"],["                answer = Math.min(answer, best[mask]);","dp"],["                continue;","dp"],["            }","dp"],["            for (int j = 0; j < n; j++) {","dp"],["                if ((mask >> j & 1) == 0) {","dp"],["                    best[mask | 1 << j] = Math.min(best[mask | 1 << j], best[mask] + cost[i][j]);","dp"],["                }","dp"],["            }","dp"],["        }","dp"],["        return answer;","dp"],["    }","dp"],["",""],["    static void solution1(ArrayList<String> data) {","prod"],["        long result = 1;","prod"],["        for (List<String> grid : regions(data)) result *= fewestMoves(grid);","prod"],["        System.out.println(\"PART-1:\" + result);","prod"],["    }","prod"],["",""],["    // ---------- 2-qism: umumiy buyruq (broadcast) ----------","room"],["    // Bo'lma: katak -> 4 yo'nalishdagi keyingi katak (devor bo'lsa joyida qoladi)","room"],["    record Room(int[][] moves, boolean[] shelter, int start) {}","room"],["",""],["    static Room room(List<String> grid, int width, int robot) {","room"],["        int[] dist = distances(grid, width, robot);","room"],["        int[] index = new int[dist.length];","room"],["        List<Integer> cells = new ArrayList<>();","room"],["        for (int i = 0; i < dist.length; i++) {","room"],["            if (dist[i] < FAR) {","room"],["                index[i] = cells.size();","room"],["                cells.add(i);","room"],["            }","room"],["        }","room"],["        int n = cells.size();","room"],["        int[] steps = {-width, width, -1, 1};","room"],["        int[][] moves = new int[4][n];","room"],["        boolean[] shelter = new boolean[n];","room"],["        for (int i = 0; i < n; i++) {","room"],["            int cell = cells.get(i);","room"],["            shelter[i] = grid.get(cell / width).charAt(cell % width) == 'S';","room"],["            for (int d = 0; d < 4; d++) {","room"],["                int next = cell + steps[d];","room"],["                moves[d][i] = dist[next] < FAR ? index[next] : i;","room"],["            }","room"],["        }","room"],["        return new Room(moves, shelter, index[robot]);","room"],["    }","room"],["",""],["    // ikki robot birga: (x, y) dan ikkalasi panohda bo'lguncha eng kam buyruq (maqsaddan orqaga BFS)","pair"],["    static int[] pairDistance(Room a, Room b) {","pair"],["        int na = a.shelter.length, nb = b.shelter.length;","pair"],["        List<List<List<Integer>>> fromA = new ArrayList<>(), fromB = new ArrayList<>();","pair"],["        for (int d = 0; d < 4; d++) {","pair"],["            List<List<Integer>> la = new ArrayList<>(), lb = new ArrayList<>();","pair"],["            for (int x = 0; x < na; x++) la.add(new ArrayList<>());","pair"],["            for (int y = 0; y < nb; y++) lb.add(new ArrayList<>());","pair"],["            for (int x = 0; x < na; x++) la.get(a.moves[d][x]).add(x);","pair"],["            for (int y = 0; y < nb; y++) lb.get(b.moves[d][y]).add(y);","pair"],["            fromA.add(la);","pair"],["            fromB.add(lb);","pair"],["        }","pair"],["        int[] dist = new int[na * nb];","pair"],["        Arrays.fill(dist, -1);","pair"],["        ArrayDeque<Integer> queue = new ArrayDeque<>();","pair"],["        for (int x = 0; x < na; x++) {","pair"],["            for (int y = 0; y < nb; y++) {","pair"],["                if (a.shelter[x] && b.shelter[y]) {","pair"],["                    dist[x * nb + y] = 0;","pair"],["                    queue.add(x * nb + y);","pair"],["                }","pair"],["            }","pair"],["        }","pair"],["        while (!queue.isEmpty()) {","pair"],["            int state = queue.poll();","pair"],["            int x = state / nb, y = state % nb;","pair"],["            for (int d = 0; d < 4; d++) {","pair"],["                for (int px : fromA.get(d).get(x)) {","pair"],["                    for (int py : fromB.get(d).get(y)) {","pair"],["                        int prev = px * nb + py;","pair"],["                        if (dist[prev] < 0) {","pair"],["                            dist[prev] = dist[state] + 1;","pair"],["                            queue.add(prev);","pair"],["                        }","pair"],["                    }","pair"],["                }","pair"],["            }","pair"],["        }","pair"],["        return dist;","pair"],["    }","pair"],["",""],["    // A*: holat — robotlar o'rni (aralash asosli son); baho — juftliklar masofasining eng kattasi","astar"],["    static int broadcastMoves(List<String> grid) {","astar"],["        int width = grid.get(0).length();","astar"],["        List<Room> rooms = new ArrayList<>();","astar"],["        for (int r = 0; r < grid.size(); r++) {","astar"],["            for (int c = 0; c < width; c++) {","astar"],["                if (grid.get(r).charAt(c) == '@') rooms.add(room(grid, width, r * width + c));","astar"],["            }","astar"],["        }","astar"],["        int k = rooms.size();","astar"],["        List<int[]> pairs = new ArrayList<>();","astar"],["        for (int i = 0; i < k; i++) for (int j = i + 1; j < k; j++) pairs.add(new int[]{i, j});","astar"],["        if (pairs.isEmpty()) pairs.add(new int[]{0, 0});","astar"],["        List<int[]> tables = new ArrayList<>();","astar"],["        for (int[] p : pairs) tables.add(pairDistance(rooms.get(p[0]), rooms.get(p[1])));","astar"],["        long[] radix = new long[k];","astar"],["        long mul = 1;","astar"],["        for (int i = 0; i < k; i++) {","astar"],["            radix[i] = mul;","astar"],["            mul *= rooms.get(i).shelter.length;","astar"],["        }","astar"],["",""],["        int[] state = new int[k];","astar"],["        java.util.function.ToIntFunction<int[]> estimate = st -> {","astar"],["            int best = 0;","astar"],["            for (int t = 0; t < pairs.size(); t++) {","astar"],["                int i = pairs.get(t)[0], j = pairs.get(t)[1];","astar"],["                best = Math.max(best, tables.get(t)[st[i] * rooms.get(j).shelter.length + st[j]]);","astar"],["            }","astar"],["            return best;","astar"],["        };","astar"],["        HashMap<Long, Integer> cost = new HashMap<>();","astar"],["        List<List<Long>> buckets = new ArrayList<>();","astar"],["        long startKey = 0;","astar"],["        for (int i = 0; i < k; i++) {","astar"],["            state[i] = rooms.get(i).start;","astar"],["            startKey += state[i] * radix[i];","astar"],["        }","astar"],["        int f = estimate.applyAsInt(state);","astar"],["        for (int i = 0; i <= f; i++) buckets.add(new ArrayList<>());","astar"],["        buckets.get(f).add(startKey);","astar"],["        cost.put(startKey, 0);","astar"],["        int[] next = new int[k];","astar"],["        while (true) {","astar"],["            while (buckets.get(f).isEmpty()) f++;","pop"],["            List<Long> bucket = buckets.get(f);","pop"],["            long key = bucket.remove(bucket.size() - 1);","pop"],["            for (int i = 0; i < k; i++) state[i] = (int) (key / radix[i] % rooms.get(i).shelter.length);","pop"],["            int g = cost.get(key), h = estimate.applyAsInt(state);","pop"],["            if (g + h != f) continue; // eskirgan yozuv","pop"],["            if (h == 0) return g;","goal"],["            for (int d = 0; d < 4; d++) {","expand"],["                long nextKey = 0;","expand"],["                for (int i = 0; i < k; i++) {","expand"],["                    next[i] = rooms.get(i).moves[d][state[i]];","expand"],["                    nextKey += next[i] * radix[i];","expand"],["                }","expand"],["                if (g + 1 < cost.getOrDefault(nextKey, Integer.MAX_VALUE)) {","expand"],["                    cost.put(nextKey, g + 1);","expand"],["                    int nf = g + 1 + estimate.applyAsInt(next);","expand"],["                    while (buckets.size() <= nf) buckets.add(new ArrayList<>());","expand"],["                    buckets.get(nf).add(nextKey);","expand"],["                }","expand"],["            }","expand"],["        }","expand"],["    }","expand"],["",""],["    static void solution2(ArrayList<String> data) {","prod"],["        long result = 1;","prod"],["        for (List<String> grid : regions(data)) result *= broadcastMoves(grid);","prod"],["        System.out.println(\"PART-2:\" + result);","prod"],["    }","prod"]],"go":[["const d10Far = 1_000_000_000","bfs"],["",""],["// d10Regions — bo'sh qatorlar bilan ajratilgan hududlar","reg"],["func d10Regions(data []string) [][]string {","reg"],["\tvar result [][]string","reg"],["\tvar block []string","reg"],["\tfor _, line := range append(data, \"\") {","reg"],["\t\tif strings.TrimSpace(line) != \"\" {","reg"],["\t\t\tblock = append(block, line)","reg"],["\t\t} else if len(block) > 0 {","reg"],["\t\t\tresult = append(result, block)","reg"],["\t\t\tblock = nil","reg"],["\t\t}","reg"],["\t}","reg"],["\treturn result","reg"],["}","reg"],["",""],["// d10Distances — BFS: robotdan har bir katakkacha qadamlar (# — kristall)","bfs"],["func d10Distances(grid []string, width, start int) []int {","bfs"],["\tdist := make([]int, len(grid)*width)","bfs"],["\tfor i := range dist {","bfs"],["\t\tdist[i] = d10Far","bfs"],["\t}","bfs"],["\tdist[start] = 0","bfs"],["\tqueue := []int{start}","bfs"],["\tsteps := [4]int{-width, width, -1, 1}","bfs"],["\tfor len(queue) > 0 {","bfs"],["\t\tcur := queue[0]","bfs"],["\t\tqueue = queue[1:]","bfs"],["\t\tfor _, s := range steps {","bfs"],["\t\t\tnext := cur + s","bfs"],["\t\t\tif grid[next/width][next%width] != '#' && dist[next] == d10Far {","bfs"],["\t\t\t\tdist[next] = dist[cur] + 1","bfs"],["\t\t\t\tqueue = append(queue, next)","bfs"],["\t\t\t}","bfs"],["\t\t}","bfs"],["\t}","bfs"],["\treturn dist","bfs"],["}","bfs"],["",""],["// d10FewestMoves — har bir robotni alohida panohga: eng arzon juftlash (bitmask DP)","cost"],["func d10FewestMoves(grid []string) int {","cost"],["\twidth := len(grid[0])","cost"],["\tvar robots, shelters []int","cost"],["\tfor r, row := range grid {","cost"],["\t\tfor c := 0; c < len(row); c++ {","cost"],["\t\t\tswitch row[c] {","cost"],["\t\t\tcase '@':","cost"],["\t\t\t\trobots = append(robots, r*width+c)","cost"],["\t\t\tcase 'S':","cost"],["\t\t\t\tshelters = append(shelters, r*width+c)","cost"],["\t\t\t}","cost"],["\t\t}","cost"],["\t}","cost"],["\tn := len(shelters)","cost"],["\tcost := make([][]int, len(robots))","cost"],["\tfor i, robot := range robots {","cost"],["\t\tdist := d10Distances(grid, width, robot)","cost"],["\t\tcost[i] = make([]int, n)","cost"],["\t\tfor j, s := range shelters {","cost"],["\t\t\tcost[i][j] = dist[s]","cost"],["\t\t}","cost"],["\t}","cost"],["\tbest := make([]int, 1<<n)","dp"],["\tfor i := range best {","dp"],["\t\tbest[i] = d10Far","dp"],["\t}","dp"],["\tbest[0] = 0","dp"],["\tanswer := d10Far","dp"],["\tfor mask := range best {","dp"],["\t\tif best[mask] == d10Far {","dp"],["\t\t\tcontinue","dp"],["\t\t}","dp"],["\t\ti := bits.OnesCount(uint(mask))","dp"],["\t\tif i == len(robots) {","dp"],["\t\t\tanswer = min(answer, best[mask])","dp"],["\t\t\tcontinue","dp"],["\t\t}","dp"],["\t\tfor j := 0; j < n; j++ {","dp"],["\t\t\tif mask>>j&1 == 0 {","dp"],["\t\t\t\tbest[mask|1<<j] = min(best[mask|1<<j], best[mask]+cost[i][j])","dp"],["\t\t\t}","dp"],["\t\t}","dp"],["\t}","dp"],["\treturn answer","dp"],["}","dp"],["",""],["func Day10Part1(data []string) string {","prod"],["\tresult := int64(1)","prod"],["\tfor _, grid := range d10Regions(data) {","prod"],["\t\tresult *= int64(d10FewestMoves(grid))","prod"],["\t}","prod"],["\treturn strconv.FormatInt(result, 10)","prod"],["}","prod"],["",""],["// ---------- 2-qism: umumiy buyruq (broadcast) ----------","room"],["",""],["// d10Room — bo'lma: katak -> 4 yo'nalishdagi keyingi katak (devor bo'lsa joyida qoladi)","room"],["type d10Room struct {","room"],["\tmoves   [4][]int","room"],["\tshelter []bool","room"],["\tstart   int","room"],["}","room"],["",""],["func d10MakeRoom(grid []string, width, robot int) d10Room {","room"],["\tdist := d10Distances(grid, width, robot)","room"],["\tindex := make([]int, len(dist))","room"],["\tvar cells []int","room"],["\tfor i, d := range dist {","room"],["\t\tif d < d10Far {","room"],["\t\t\tindex[i] = len(cells)","room"],["\t\t\tcells = append(cells, i)","room"],["\t\t}","room"],["\t}","room"],["\tsteps := [4]int{-width, width, -1, 1}","room"],["\troom := d10Room{shelter: make([]bool, len(cells)), start: index[robot]}","room"],["\tfor d := range room.moves {","room"],["\t\troom.moves[d] = make([]int, len(cells))","room"],["\t}","room"],["\tfor i, cell := range cells {","room"],["\t\troom.shelter[i] = grid[cell/width][cell%width] == 'S'","room"],["\t\tfor d, s := range steps {","room"],["\t\t\tif next := cell + s; dist[next] < d10Far {","room"],["\t\t\t\troom.moves[d][i] = index[next]","room"],["\t\t\t} else {","room"],["\t\t\t\troom.moves[d][i] = i","room"],["\t\t\t}","room"],["\t\t}","room"],["\t}","room"],["\treturn room","room"],["}","room"],["",""],["// d10PairDistance — ikki robot birga: ikkalasi panohda bo'lguncha eng kam buyruq (orqaga BFS)","pair"],["func d10PairDistance(a, b d10Room) []int {","pair"],["\tna, nb := len(a.shelter), len(b.shelter)","pair"],["\tvar fromA, fromB [4][][]int","pair"],["\tfor d := 0; d < 4; d++ {","pair"],["\t\tfromA[d] = make([][]int, na)","pair"],["\t\tfromB[d] = make([][]int, nb)","pair"],["\t\tfor x := 0; x < na; x++ {","pair"],["\t\t\tfromA[d][a.moves[d][x]] = append(fromA[d][a.moves[d][x]], x)","pair"],["\t\t}","pair"],["\t\tfor y := 0; y < nb; y++ {","pair"],["\t\t\tfromB[d][b.moves[d][y]] = append(fromB[d][b.moves[d][y]], y)","pair"],["\t\t}","pair"],["\t}","pair"],["\tdist := make([]int, na*nb)","pair"],["\tvar queue []int","pair"],["\tfor i := range dist {","pair"],["\t\tdist[i] = -1","pair"],["\t\tif a.shelter[i/nb] && b.shelter[i%nb] {","pair"],["\t\t\tdist[i] = 0","pair"],["\t\t\tqueue = append(queue, i)","pair"],["\t\t}","pair"],["\t}","pair"],["\tfor head := 0; head < len(queue); head++ {","pair"],["\t\tstate := queue[head]","pair"],["\t\tx, y := state/nb, state%nb","pair"],["\t\tfor d := 0; d < 4; d++ {","pair"],["\t\t\tfor _, px := range fromA[d][x] {","pair"],["\t\t\t\tfor _, py := range fromB[d][y] {","pair"],["\t\t\t\t\tif prev := px*nb + py; dist[prev] < 0 {","pair"],["\t\t\t\t\t\tdist[prev] = dist[state] + 1","pair"],["\t\t\t\t\t\tqueue = append(queue, prev)","pair"],["\t\t\t\t\t}","pair"],["\t\t\t\t}","pair"],["\t\t\t}","pair"],["\t\t}","pair"],["\t}","pair"],["\treturn dist","pair"],["}","pair"],["",""],["// d10BroadcastMoves — A*: baho = juftliklar masofasining eng kattasi; f bo'yicha chelaklar","astar"],["func d10BroadcastMoves(grid []string) int {","astar"],["\twidth := len(grid[0])","astar"],["\tvar rooms []d10Room","astar"],["\tfor r, row := range grid {","astar"],["\t\tfor c := 0; c < len(row); c++ {","astar"],["\t\t\tif row[c] == '@' {","astar"],["\t\t\t\trooms = append(rooms, d10MakeRoom(grid, width, r*width+c))","astar"],["\t\t\t}","astar"],["\t\t}","astar"],["\t}","astar"],["\tk := len(rooms)","astar"],["\tvar pairs [][2]int","astar"],["\tfor i := 0; i < k; i++ {","astar"],["\t\tfor j := i + 1; j < k; j++ {","astar"],["\t\t\tpairs = append(pairs, [2]int{i, j})","astar"],["\t\t}","astar"],["\t}","astar"],["\tif len(pairs) == 0 {","astar"],["\t\tpairs = append(pairs, [2]int{0, 0})","astar"],["\t}","astar"],["\ttables := make([][]int, len(pairs))","astar"],["\tfor t, p := range pairs {","astar"],["\t\ttables[t] = d10PairDistance(rooms[p[0]], rooms[p[1]])","astar"],["\t}","astar"],["\tradix := make([]uint64, k)","astar"],["\tmul := uint64(1)","astar"],["\tfor i, room := range rooms {","astar"],["\t\tradix[i] = mul","astar"],["\t\tmul *= uint64(len(room.shelter))","astar"],["\t}","astar"],["\testimate := func(st []int) int {","astar"],["\t\tbest := 0","astar"],["\t\tfor t, p := range pairs {","astar"],["\t\t\tbest = max(best, tables[t][st[p[0]]*len(rooms[p[1]].shelter)+st[p[1]]])","astar"],["\t\t}","astar"],["\t\treturn best","astar"],["\t}","astar"],["\tstate, next := make([]int, k), make([]int, k)","astar"],["\tvar startKey uint64","astar"],["\tfor i, room := range rooms {","astar"],["\t\tstate[i] = room.start","astar"],["\t\tstartKey += uint64(room.start) * radix[i]","astar"],["\t}","astar"],["\tcost := map[uint64]int{startKey: 0}","astar"],["\tf := estimate(state)","astar"],["\tbuckets := make([][]uint64, f+1)","astar"],["\tbuckets[f] = append(buckets[f], startKey)","astar"],["\tfor {","astar"],["\t\tfor len(buckets[f]) == 0 {","pop"],["\t\t\tf++","pop"],["\t\t}","pop"],["\t\tkey := buckets[f][len(buckets[f])-1]","pop"],["\t\tbuckets[f] = buckets[f][:len(buckets[f])-1]","pop"],["\t\tfor i, room := range rooms {","pop"],["\t\t\tstate[i] = int(key / radix[i] % uint64(len(room.shelter)))","pop"],["\t\t}","pop"],["\t\tg, h := cost[key], estimate(state)","pop"],["\t\tif g+h != f {","pop"],["\t\t\tcontinue // eskirgan yozuv","pop"],["\t\t}","pop"],["\t\tif h == 0 {","goal"],["\t\t\treturn g","goal"],["\t\t}","goal"],["\t\tfor d := 0; d < 4; d++ {","expand"],["\t\t\tvar nextKey uint64","expand"],["\t\t\tfor i, room := range rooms {","expand"],["\t\t\t\tnext[i] = room.moves[d][state[i]]","expand"],["\t\t\t\tnextKey += uint64(next[i]) * radix[i]","expand"],["\t\t\t}","expand"],["\t\t\tif old, ok := cost[nextKey]; !ok || g+1 < old {","expand"],["\t\t\t\tcost[nextKey] = g + 1","expand"],["\t\t\t\tnf := g + 1 + estimate(next)","expand"],["\t\t\t\tfor len(buckets) <= nf {","expand"],["\t\t\t\t\tbuckets = append(buckets, nil)","expand"],["\t\t\t\t}","expand"],["\t\t\t\tbuckets[nf] = append(buckets[nf], nextKey)","expand"],["\t\t\t}","expand"],["\t\t}","expand"],["\t}","expand"],["}","expand"],["",""],["func Day10Part2(data []string) string {","prod"],["\tresult := int64(1)","prod"],["\tfor _, grid := range d10Regions(data) {","prod"],["\t\tresult *= int64(d10BroadcastMoves(grid))","prod"],["\t}","prod"],["\treturn strconv.FormatInt(result, 10)","prod"],["}","prod"]],"rust":[["const FAR: u32 = 1_000_000_000;","bfs"],["",""],["/// Bo'sh qatorlar bilan ajratilgan hududlar","reg"],["fn regions<'a>(data: &[&'a str]) -> Vec<Vec<&'a [u8]>> {","reg"],["    let mut result = Vec::new();","reg"],["    let mut block: Vec<&[u8]> = Vec::new();","reg"],["    for line in data.iter().chain(std::iter::once(&\"\")) {","reg"],["        if !line.trim().is_empty() {","reg"],["            block.push(line.as_bytes());","reg"],["        } else if !block.is_empty() {","reg"],["            result.push(std::mem::take(&mut block));","reg"],["        }","reg"],["    }","reg"],["    result","reg"],["}","reg"],["",""],["/// BFS: robotdan har bir katakkacha qadamlar (# — kristall)","bfs"],["fn distances(grid: &[&[u8]], width: usize, start: usize) -> Vec<u32> {","bfs"],["    let mut dist = vec![FAR; grid.len() * width];","bfs"],["    dist[start] = 0;","bfs"],["    let mut queue = VecDeque::from([start]);","bfs"],["    while let Some(cur) = queue.pop_front() {","bfs"],["        for next in [cur - width, cur + width, cur - 1, cur + 1] {","bfs"],["            if grid[next / width][next % width] != b'#' && dist[next] == FAR {","bfs"],["                dist[next] = dist[cur] + 1;","bfs"],["                queue.push_back(next);","bfs"],["            }","bfs"],["        }","bfs"],["    }","bfs"],["    dist","bfs"],["}","bfs"],["",""],["/// Har bir robotni alohida panohga: eng arzon juftlash (bitmask DP)","cost"],["fn fewest_moves(grid: &[&[u8]]) -> u32 {","cost"],["    let width = grid[0].len();","cost"],["    let (mut robots, mut shelters) = (Vec::new(), Vec::new());","cost"],["    for (r, row) in grid.iter().enumerate() {","cost"],["        for (c, &ch) in row.iter().enumerate() {","cost"],["            match ch {","cost"],["                b'@' => robots.push(r * width + c),","cost"],["                b'S' => shelters.push(r * width + c),","cost"],["                _ => {}","cost"],["            }","cost"],["        }","cost"],["    }","cost"],["    let n = shelters.len();","cost"],["    let cost: Vec<Vec<u32>> = robots","cost"],["        .iter()","cost"],["        .map(|&robot| {","cost"],["            let dist = distances(grid, width, robot);","cost"],["            shelters.iter().map(|&s| dist[s]).collect()","cost"],["        })","cost"],["        .collect();","cost"],["    let mut best = vec![FAR; 1 << n];","dp"],["    best[0] = 0;","dp"],["    let mut answer = FAR;","dp"],["    for mask in 0..1usize << n {","dp"],["        if best[mask] == FAR {","dp"],["            continue;","dp"],["        }","dp"],["        let i = mask.count_ones() as usize;","dp"],["        if i == robots.len() {","dp"],["            answer = answer.min(best[mask]);","dp"],["            continue;","dp"],["        }","dp"],["        for j in 0..n {","dp"],["            if mask >> j & 1 == 0 {","dp"],["                best[mask | 1 << j] = best[mask | 1 << j].min(best[mask] + cost[i][j]);","dp"],["            }","dp"],["        }","dp"],["    }","dp"],["    answer","dp"],["}","dp"],["",""],["pub fn solution1(data: &[&str]) -> i64 {","prod"],["    regions(data).iter().map(|grid| fewest_moves(grid) as i64).product()","prod"],["}","prod"],["",""],["// ---------- 2-qism: umumiy buyruq (broadcast) ----------","room"],["",""],["/// Bo'lma: katak -> 4 yo'nalishdagi keyingi katak (devor bo'lsa joyida qoladi)","room"],["struct Room {","room"],["    moves: [Vec<usize>; 4],","room"],["    shelter: Vec<bool>,","room"],["    start: usize,","room"],["}","room"],["",""],["fn room(grid: &[&[u8]], width: usize, robot: usize) -> Room {","room"],["    let dist = distances(grid, width, robot);","room"],["    let mut index = vec![0; dist.len()];","room"],["    let mut cells = Vec::new();","room"],["    for (i, &d) in dist.iter().enumerate() {","room"],["        if d < FAR {","room"],["            index[i] = cells.len();","room"],["            cells.push(i);","room"],["        }","room"],["    }","room"],["    let steps = [cell_step(-(width as isize)), cell_step(width as isize), cell_step(-1), cell_step(1)];","room"],["    let moves = steps.map(|step| {","room"],["        cells","room"],["            .iter()","room"],["            .enumerate()","room"],["            .map(|(i, &cell)| {","room"],["                let next = step(cell);","room"],["                if dist[next] < FAR { index[next] } else { i }","room"],["            })","room"],["            .collect()","room"],["    });","room"],["    let shelter = cells.iter().map(|&cell| grid[cell / width][cell % width] == b'S').collect();","room"],["    Room { moves, shelter, start: index[robot] }","room"],["}","room"],["",""],["fn cell_step(delta: isize) -> impl Fn(usize) -> usize {","room"],["    move |cell| cell.wrapping_add_signed(delta)","room"],["}","room"],["",""],["/// Ikki robot birga: ikkalasi panohda bo'lguncha eng kam buyruq (maqsaddan orqaga BFS)","pair"],["fn pair_distance(a: &Room, b: &Room) -> Vec<i32> {","pair"],["    let (na, nb) = (a.shelter.len(), b.shelter.len());","pair"],["    let back = |room: &Room, n: usize, d: usize| {","pair"],["        let mut from = vec![Vec::new(); n];","pair"],["        for x in 0..n {","pair"],["            from[room.moves[d][x]].push(x);","pair"],["        }","pair"],["        from","pair"],["    };","pair"],["    let from_a: Vec<Vec<Vec<usize>>> = (0..4).map(|d| back(a, na, d)).collect();","pair"],["    let from_b: Vec<Vec<Vec<usize>>> = (0..4).map(|d| back(b, nb, d)).collect();","pair"],["    let mut dist = vec![-1; na * nb];","pair"],["    let mut queue = VecDeque::new();","pair"],["    for (i, slot) in dist.iter_mut().enumerate() {","pair"],["        if a.shelter[i / nb] && b.shelter[i % nb] {","pair"],["            *slot = 0;","pair"],["            queue.push_back(i);","pair"],["        }","pair"],["    }","pair"],["    while let Some(state) = queue.pop_front() {","pair"],["        let (x, y) = (state / nb, state % nb);","pair"],["        for d in 0..4 {","pair"],["            for &px in &from_a[d][x] {","pair"],["                for &py in &from_b[d][y] {","pair"],["                    let prev = px * nb + py;","pair"],["                    if dist[prev] < 0 {","pair"],["                        dist[prev] = dist[state] + 1;","pair"],["                        queue.push_back(prev);","pair"],["                    }","pair"],["                }","pair"],["            }","pair"],["        }","pair"],["    }","pair"],["    dist","pair"],["}","pair"],["",""],["/// A*: baho — juftliklar masofasining eng kattasi; navbat o'rniga f bo'yicha chelaklar","astar"],["fn broadcast_moves(grid: &[&[u8]]) -> i64 {","astar"],["    let width = grid[0].len();","astar"],["    let mut rooms = Vec::new();","astar"],["    for (r, row) in grid.iter().enumerate() {","astar"],["        for (c, &ch) in row.iter().enumerate() {","astar"],["            if ch == b'@' {","astar"],["                rooms.push(room(grid, width, r * width + c));","astar"],["            }","astar"],["        }","astar"],["    }","astar"],["    let k = rooms.len();","astar"],["    let mut pairs: Vec<(usize, usize)> = (0..k).flat_map(|i| (i + 1..k).map(move |j| (i, j))).collect();","astar"],["    if pairs.is_empty() {","astar"],["        pairs.push((0, 0));","astar"],["    }","astar"],["    let tables: Vec<Vec<i32>> = pairs.iter().map(|&(i, j)| pair_distance(&rooms[i], &rooms[j])).collect();","astar"],["    let mut radix = vec![0u64; k];","astar"],["    let mut mul = 1u64;","astar"],["    for (i, room) in rooms.iter().enumerate() {","astar"],["        radix[i] = mul;","astar"],["        mul *= room.shelter.len() as u64;","astar"],["    }","astar"],["    let estimate = |st: &[usize]| -> usize {","astar"],["        pairs","astar"],["            .iter()","astar"],["            .zip(&tables)","astar"],["            .map(|(&(i, j), table)| table[st[i] * rooms[j].shelter.len() + st[j]] as usize)","astar"],["            .max()","astar"],["            .unwrap()","astar"],["    };","astar"],["    let mut state: Vec<usize> = rooms.iter().map(|room| room.start).collect();","astar"],["    let mut next = vec![0; k];","astar"],["    let start_key: u64 = state.iter().zip(&radix).map(|(&s, &m)| s as u64 * m).sum();","astar"],["    let mut cost: HashMap<u64, usize> = HashMap::from([(start_key, 0)]);","astar"],["    let mut f = estimate(&state);","astar"],["    let mut buckets: Vec<Vec<u64>> = vec![Vec::new(); f + 1];","astar"],["    buckets[f].push(start_key);","astar"],["    loop {","astar"],["        while buckets[f].is_empty() {","pop"],["            f += 1;","pop"],["        }","pop"],["        let key = buckets[f].pop().unwrap();","pop"],["        for (i, room) in rooms.iter().enumerate() {","pop"],["            state[i] = (key / radix[i] % room.shelter.len() as u64) as usize;","pop"],["        }","pop"],["        let (g, h) = (cost[&key], estimate(&state));","pop"],["        if g + h != f {","pop"],["            continue; // eskirgan yozuv","pop"],["        }","pop"],["        if h == 0 {","goal"],["            return g as i64;","goal"],["        }","goal"],["        for d in 0..4 {","expand"],["            let mut next_key = 0;","expand"],["            for (i, room) in rooms.iter().enumerate() {","expand"],["                next[i] = room.moves[d][state[i]];","expand"],["                next_key += next[i] as u64 * radix[i];","expand"],["            }","expand"],["            if cost.get(&next_key).map_or(true, |&old| g + 1 < old) {","expand"],["                cost.insert(next_key, g + 1);","expand"],["                let nf = g + 1 + estimate(&next);","expand"],["                if buckets.len() <= nf {","expand"],["                    buckets.resize(nf + 1, Vec::new());","expand"],["                }","expand"],["                buckets[nf].push(next_key);","expand"],["            }","expand"],["        }","expand"],["    }","expand"],["}","expand"],["",""],["pub fn solution2(data: &[&str]) -> i64 {","prod"],["    regions(data).iter().map(|grid| broadcast_moves(grid)).product()","prod"],["}","prod"]],"javascript":[["const FAR = 1e9;","bfs"],["",""],["// bo'sh qatorlar bilan ajratilgan hududlar","reg"],["const regions = (lines) => {","reg"],["  const result = [];","reg"],["  let block = [];","reg"],["  for (const line of [...lines, \"\"]) {","reg"],["    if (line.trim()) block.push(line);","reg"],["    else if (block.length) {","reg"],["      result.push(block);","reg"],["      block = [];","reg"],["    }","reg"],["  }","reg"],["  return result;","reg"],["};","reg"],["",""],["// BFS: robotdan har bir katakkacha qadamlar (# — kristall)","bfs"],["const distances = (grid, width, start) => {","bfs"],["  const dist = new Array(grid.length * width).fill(FAR);","bfs"],["  dist[start] = 0;","bfs"],["  const queue = [start];","bfs"],["  for (let head = 0; head < queue.length; head++) {","bfs"],["    const cur = queue[head];","bfs"],["    for (const next of [cur - width, cur + width, cur - 1, cur + 1]) {","bfs"],["      if (grid[Math.floor(next / width)][next % width] !== \"#\" && dist[next] === FAR) {","bfs"],["        dist[next] = dist[cur] + 1;","bfs"],["        queue.push(next);","bfs"],["      }","bfs"],["    }","bfs"],["  }","bfs"],["  return dist;","bfs"],["};","bfs"],["",""],["const popcount = (x) => {","dp"],["  let n = 0;","dp"],["  for (; x; x &= x - 1) n++;","dp"],["  return n;","dp"],["};","dp"],["",""],["// har bir robotni alohida panohga: eng arzon juftlash (bitmask DP)","cost"],["const fewestMoves = (grid) => {","cost"],["  const width = grid[0].length;","cost"],["  const robots = [];","cost"],["  const shelters = [];","cost"],["  grid.forEach((row, r) =>","cost"],["    [...row].forEach((ch, c) => {","cost"],["      if (ch === \"@\") robots.push(r * width + c);","cost"],["      if (ch === \"S\") shelters.push(r * width + c);","cost"],["    }),","cost"],["  );","cost"],["  const n = shelters.length;","cost"],["  const cost = robots.map((robot) => {","cost"],["    const dist = distances(grid, width, robot);","cost"],["    return shelters.map((s) => dist[s]);","cost"],["  });","cost"],["  const best = new Array(1 << n).fill(FAR);","dp"],["  best[0] = 0;","dp"],["  let answer = FAR;","dp"],["  for (let mask = 0; mask < 1 << n; mask++) {","dp"],["    if (best[mask] === FAR) continue;","dp"],["    const i = popcount(mask);","dp"],["    if (i === robots.length) {","dp"],["      answer = Math.min(answer, best[mask]);","dp"],["      continue;","dp"],["    }","dp"],["    for (let j = 0; j < n; j++) {","dp"],["      if (!((mask >> j) & 1)) best[mask | (1 << j)] = Math.min(best[mask | (1 << j)], best[mask] + cost[i][j]);","dp"],["    }","dp"],["  }","dp"],["  return answer;","dp"],["};","dp"],["",""],["// ---------- 2-qism: umumiy buyruq (broadcast) ----------","room"],["",""],["// bo'lma: katak -> 4 yo'nalishdagi keyingi katak (devor bo'lsa joyida qoladi)","room"],["const makeRoom = (grid, width, robot) => {","room"],["  const dist = distances(grid, width, robot);","room"],["  const index = new Map();","room"],["  const cells = [];","room"],["  dist.forEach((d, i) => {","room"],["    if (d < FAR) {","room"],["      index.set(i, cells.length);","room"],["      cells.push(i);","room"],["    }","room"],["  });","room"],["  const moves = [-width, width, -1, 1].map((step) =>","room"],["    cells.map((cell, i) => (dist[cell + step] < FAR ? index.get(cell + step) : i)),","room"],["  );","room"],["  const shelter = cells.map((cell) => grid[Math.floor(cell / width)][cell % width] === \"S\");","room"],["  return { moves, shelter, start: index.get(robot) };","room"],["};","room"],["",""],["// ikki robot birga: ikkalasi panohda bo'lguncha eng kam buyruq (maqsaddan orqaga BFS)","pair"],["const pairDistance = (a, b) => {","pair"],["  const na = a.shelter.length;","pair"],["  const nb = b.shelter.length;","pair"],["  const back = (room, n, d) => {","pair"],["    const from = Array.from({ length: n }, () => []);","pair"],["    for (let x = 0; x < n; x++) from[room.moves[d][x]].push(x);","pair"],["    return from;","pair"],["  };","pair"],["  const fromA = [0, 1, 2, 3].map((d) => back(a, na, d));","pair"],["  const fromB = [0, 1, 2, 3].map((d) => back(b, nb, d));","pair"],["  const dist = new Int32Array(na * nb).fill(-1);","pair"],["  const queue = [];","pair"],["  for (let i = 0; i < na * nb; i++) {","pair"],["    if (a.shelter[Math.floor(i / nb)] && b.shelter[i % nb]) {","pair"],["      dist[i] = 0;","pair"],["      queue.push(i);","pair"],["    }","pair"],["  }","pair"],["  for (let head = 0; head < queue.length; head++) {","pair"],["    const state = queue[head];","pair"],["    const x = Math.floor(state / nb);","pair"],["    const y = state % nb;","pair"],["    for (let d = 0; d < 4; d++) {","pair"],["      for (const px of fromA[d][x]) {","pair"],["        for (const py of fromB[d][y]) {","pair"],["          const prev = px * nb + py;","pair"],["          if (dist[prev] < 0) {","pair"],["            dist[prev] = dist[state] + 1;","pair"],["            queue.push(prev);","pair"],["          }","pair"],["        }","pair"],["      }","pair"],["    }","pair"],["  }","pair"],["  return dist;","pair"],["};","pair"],["",""],["// A*: baho — juftliklar masofasining eng kattasi; navbat o'rniga f bo'yicha chelaklar","astar"],["const broadcastMoves = (grid) => {","astar"],["  const width = grid[0].length;","astar"],["  const rooms = [];","astar"],["  grid.forEach((row, r) =>","astar"],["    [...row].forEach((ch, c) => {","astar"],["      if (ch === \"@\") rooms.push(makeRoom(grid, width, r * width + c));","astar"],["    }),","astar"],["  );","astar"],["  const k = rooms.length;","astar"],["  const pairs = [];","astar"],["  for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) pairs.push([i, j]);","astar"],["  if (!pairs.length) pairs.push([0, 0]);","astar"],["  const tables = pairs.map(([i, j]) => pairDistance(rooms[i], rooms[j]));","astar"],["  // holat kaliti — aralash asosli son (bu kirishda 2^53 dan kichik)","astar"],["  const radix = [];","astar"],["  let mul = 1;","astar"],["  for (const room of rooms) {","astar"],["    radix.push(mul);","astar"],["    mul *= room.shelter.length;","astar"],["  }","astar"],["  const estimate = (st) =>","astar"],["    pairs.reduce((best, [i, j], t) => Math.max(best, tables[t][st[i] * rooms[j].shelter.length + st[j]]), 0);","astar"],["  const encode = (st) => st.reduce((key, s, i) => key + s * radix[i], 0);","astar"],["",""],["  const state = rooms.map((room) => room.start);","astar"],["  const cost = new Map([[encode(state), 0]]);","astar"],["  let f = estimate(state);","astar"],["  const buckets = Array.from({ length: f + 1 }, () => []);","astar"],["  buckets[f].push(encode(state));","astar"],["  for (;;) {","astar"],["    while (!buckets[f].length) f++;","pop"],["    const key = buckets[f].pop();","pop"],["    rooms.forEach((room, i) => (state[i] = Math.floor(key / radix[i]) % room.shelter.length));","pop"],["    const g = cost.get(key);","pop"],["    const h = estimate(state);","pop"],["    if (g + h !== f) continue; // eskirgan yozuv","pop"],["    if (h === 0) return g;","goal"],["    for (let d = 0; d < 4; d++) {","expand"],["      const next = state.map((s, i) => rooms[i].moves[d][s]);","expand"],["      const nextKey = encode(next);","expand"],["      if (!(cost.get(nextKey) <= g + 1)) {","expand"],["        cost.set(nextKey, g + 1);","expand"],["        const nf = g + 1 + estimate(next);","expand"],["        while (buckets.length <= nf) buckets.push([]);","expand"],["        buckets[nf].push(nextKey);","expand"],["      }","expand"],["    }","expand"],["  }","expand"],["};","expand"],["",""],["const partOne = (lines) => regions(lines).reduce((product, grid) => product * fewestMoves(grid), 1);","prod"],["",""],["const partTwo = (lines) => regions(lines).reduce((product, grid) => product * broadcastMoves(grid), 1);","prod"]]};
+</script>
+<script>
+// ---------- algoritm ----------
+const ARROW = ["↑", "↓", "←", "→"], LETTER = ["U", "D", "L", "R"];
+const FAR = 1e9;
+
+// BFS: robotdan har bir katakkacha qadamlar (# — kristall); prev — yo'lni tiklash uchun
+function bfsGrid(rows, W, start) {
+  const H = rows.length, N = H * W, dist = new Int32Array(N).fill(-1), prev = new Int32Array(N).fill(-1);
+  const order = [start];
+  dist[start] = 0;
+  for (let head = 0; head < order.length; head++) {
+    const cur = order[head], r = (cur / W) | 0, c = cur % W;
+    const near = [r > 0 ? cur - W : -1, r < H - 1 ? cur + W : -1, c > 0 ? cur - 1 : -1, c < W - 1 ? cur + 1 : -1];
+    for (const n of near) {
+      if (n < 0 || dist[n] >= 0 || rows[(n / W) | 0][n % W] === "#") continue;
+      dist[n] = dist[cur] + 1; prev[n] = cur; order.push(n);
+    }
+  }
+  return { dist, prev, order };
+}
+
+const popcount = (x) => { let n = 0; for (; x; x &= x - 1) n++; return n; };
+
+// 1-qism: har bir robot alohida; robot → panoh eng arzon juftlash (bitmask DP)
+function solvePart1(rows) {
+  const H = rows.length, W = rows[0].length, robots = [], shelters = [];
+  rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (ch === "@") robots.push(r * W + c);
+    if (ch === "S") shelters.push(r * W + c);
+  }));
+  const k = robots.length, n = shelters.length;
+  const bfs = robots.map((rb) => bfsGrid(rows, W, rb));
+  const cost = bfs.map((b) => shelters.map((s) => (b.dist[s] < 0 ? FAR : b.dist[s])));
+  const best = new Array(1 << n).fill(FAR), from = new Int32Array(1 << n).fill(-1), pick = new Int32Array(1 << n).fill(-1);
+  best[0] = 0;
+  let answer = FAR, endMask = -1;
+  for (let mask = 0; mask < 1 << n; mask++) {
+    if (best[mask] === FAR) continue;
+    const i = popcount(mask);
+    if (i === k) { if (best[mask] < answer) { answer = best[mask]; endMask = mask; } continue; }
+    for (let j = 0; j < n; j++) {
+      if ((mask >> j) & 1) continue;
+      const nm = mask | (1 << j), v = best[mask] + cost[i][j];
+      if (v < best[nm]) { best[nm] = v; from[nm] = mask; pick[nm] = j; }
+    }
+  }
+  if (answer >= FAR) throw new Error("panohga yetib bo'lmaydi");
+  const assign = new Array(k);
+  for (let m = endMask; m > 0; m = from[m]) assign[popcount(m) - 1] = pick[m];
+  // har bir robotning eng qisqa yo'li (robot → o'z panohi)
+  const paths = robots.map((rb, i) => {
+    const p = [];
+    for (let x = shelters[assign[i]]; x >= 0; x = bfs[i].prev[x]) p.push(x);
+    return p.reverse();
+  });
+  const layers = bfs.map((b) => { let m = 0; for (const x of b.order) if (b.dist[x] > m) m = b.dist[x]; return m; });
+  return { H, W, robots, shelters, bfs, cost, assign, paths, layers, value: answer };
+}
+
+// 2-qism: bo'lma = kichik avtomat (katak → 4 yo'nalishdagi keyingi katak, devor bo'lsa joyida)
+function makeRoom(rows, W, robot) {
+  const { dist } = bfsGrid(rows, W, robot);
+  const cells = [], index = new Int32Array(dist.length).fill(-1);
+  for (let i = 0; i < dist.length; i++) if (dist[i] >= 0) { index[i] = cells.length; cells.push(i); }
+  const n = cells.length, steps = [-W, W, -1, 1];
+  const moves = steps.map((s) => { const m = new Int32Array(n); cells.forEach((cell, i) => { const j = cell + s; m[i] = j >= 0 && j < dist.length && index[j] >= 0 ? index[j] : i; }); return m; });
+  const shelter = Uint8Array.from(cells, (cell) => (rows[(cell / W) | 0][cell % W] === "S" ? 1 : 0));
+  return { cells, moves, shelter, start: index[robot], n };
+}
+
+// ikki robot birga: (x, y) dan ikkalasi panohda bo'lguncha eng kam buyruq — maqsaddan orqaga BFS
+function pairDistance(a, b) {
+  const na = a.n, nb = b.n;
+  const back = (room) => room.moves.map((m) => {
+    const off = new Int32Array(room.n + 1), list = new Int32Array(room.n);
+    for (let x = 0; x < room.n; x++) off[m[x] + 1]++;
+    for (let x = 0; x < room.n; x++) off[x + 1] += off[x];
+    const fill = off.slice(0, room.n);
+    for (let x = 0; x < room.n; x++) list[fill[m[x]]++] = x;
+    return { off, list };
+  });
+  const fa = back(a), fb = back(b);
+  const dist = new Int32Array(na * nb).fill(-1), queue = new Int32Array(na * nb);
+  let tail = 0;
+  for (let x = 0; x < na; x++) if (a.shelter[x]) for (let y = 0; y < nb; y++) if (b.shelter[y]) { dist[x * nb + y] = 0; queue[tail++] = x * nb + y; }
+  for (let head = 0; head < tail; head++) {
+    const state = queue[head], x = (state / nb) | 0, y = state % nb, nd = dist[state] + 1;
+    for (let d = 0; d < 4; d++) {
+      const A = fa[d], B = fb[d];
+      for (let p = A.off[x]; p < A.off[x + 1]; p++) {
+        const base = A.list[p] * nb;
+        for (let q = B.off[y]; q < B.off[y + 1]; q++) {
+          const prev = base + B.list[q];
+          if (dist[prev] < 0) { dist[prev] = nd; queue[tail++] = prev; }
+        }
+      }
+    }
+  }
+  return dist;
+}
+
+// A*: holat — robotlar o'rni (aralash asosli son); baho — juftliklar masofasining eng kattasi; f bo'yicha chelaklar
+function solvePart2(rows) {
+  const W = rows[0].length, rooms = [];
+  rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "@") rooms.push(makeRoom(rows, W, r * W + c)); }));
+  const k = rooms.length, pairs = [];
+  for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) pairs.push([i, j]);
+  if (!pairs.length) pairs.push([0, 0]);
+  const tables = pairs.map(([i, j]) => pairDistance(rooms[i], rooms[j]));
+  const radix = []; let mul = 1;
+  for (const room of rooms) { radix.push(mul); mul *= room.n; }
+  const estimate = (st) => { let best = 0; for (let t = 0; t < pairs.length; t++) { const [i, j] = pairs[t], v = tables[t][st[i] * rooms[j].n + st[j]]; if (v < 0) return FAR; if (v > best) best = v; } return best; };
+  const encode = (st) => { let key = 0; for (let i = 0; i < k; i++) key += st[i] * radix[i]; return key; };
+  const decode = (key, st) => { for (let i = 0; i < k; i++) st[i] = Math.floor(key / radix[i]) % rooms[i].n; return st; };
+  const start = rooms.map((room) => room.start), startKey = encode(start), h0 = estimate(start);
+  if (h0 >= FAR) throw new Error("hamma robotni bir vaqtda panohga kiritib bo'lmaydi");
+  const cost = new Map([[startKey, 0]]), parent = new Map([[startKey, -1]]), pdir = new Map();
+  const buckets = Array.from({ length: h0 + 1 }, () => []);
+  buckets[h0].push(startKey);
+  let f = h0, expanded = 0, goalKey = -1;
+  const state = new Array(k), next = new Array(k);
+  for (;;) {
+    while (f < buckets.length && !buckets[f].length) f++;
+    if (f >= buckets.length) throw new Error("yechim yo'q");
+    const key = buckets[f].pop();
+    decode(key, state);
+    const g = cost.get(key), h = estimate(state);
+    if (g + h !== f) continue; // eskirgan yozuv
+    expanded++;
+    if (h === 0) { goalKey = key; break; }
+    for (let d = 0; d < 4; d++) {
+      for (let i = 0; i < k; i++) next[i] = rooms[i].moves[d][state[i]];
+      const nextKey = encode(next), old = cost.get(nextKey);
+      if (old === undefined || g + 1 < old) {
+        const nh = estimate(next);
+        if (nh >= FAR) continue;
+        cost.set(nextKey, g + 1); parent.set(nextKey, key); pdir.set(nextKey, d);
+        const nf = g + 1 + nh;
+        while (buckets.length <= nf) buckets.push([]);
+        buckets[nf].push(nextKey);
+      }
+    }
+  }
+  const dirs = [];
+  for (let key = goalKey; parent.get(key) !== -1; key = parent.get(key)) dirs.push(pdir.get(key));
+  dirs.reverse();
+  // yo'l bo'ylab holatlar va har qadamda baho
+  const states = [start.slice()], hs = [h0];
+  let cur = start.slice();
+  for (const d of dirs) { cur = cur.map((s, i) => rooms[i].moves[d][s]); states.push(cur); hs.push(estimate(cur)); }
+  return { rooms, pairs, tables, value: dirs.length, dirs, states, hs, h0, expanded, seen: cost.size, space: mul };
+}
+if (typeof module !== "undefined") module.exports = { bfsGrid, solvePart1, solvePart2, pairDistance, makeRoom, ARROW, LETTER };
+
+
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const LS_KEY = "aoc26-d10-lang";
+let speed = 5, MAXS = 60;
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.min(100, Math.round(Math.log(s) / Math.log(MAXS) * 100));
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s"; }
+
+// ---------- ma'lumotni yechish (bir marta) ----------
+function prepare(ds) {
+  if (ds.solved) return;
+  ds.solved = ds.regions.map((rows) => ({ rows, a: solvePart1(rows), b: solvePart2(rows) }));
+  ds.p1 = ds.solved.reduce((p, x) => p * x.a.value, 1);
+  ds.p2 = ds.solved.reduce((p, x) => p * x.b.value, 1);
+  let off = 0;
+  ds.lineOff = ds.regions.map((r) => { const o = off; off += r.length + 1; return o; });
+}
+
+// ---------- vaqt chizig'i ----------
+// 0 hudud · 1 BFS to'lqini · 2 BFS tugadi · 3 juftlash (DP) · 4 robot yuradi · 5 1-qism tayyor
+// 6 2-qism boshlandi (bo'lmalar, juftlik jadvallari, A*) · 7 umumiy buyruq · 8 2-qism tayyor
+function build(ds, ri) {
+  const R = ds.solved[ri], a = R.a, b = R.b;
+  const TL = [[0]];
+  a.robots.forEach((_, i) => { for (let L = 1; L <= a.layers[i]; L++) TL.push([1, i, L]); TL.push([2, i]); });
+  TL.push([3]);
+  a.paths.forEach((p, i) => { for (let s = 1; s < p.length; s++) TL.push([4, i, s]); });
+  const d1 = TL.length; TL.push([5]);
+  const s2 = TL.length; TL.push([6]);
+  for (let t = 1; t <= b.value; t++) TL.push([7, t]);
+  const d2 = TL.length; TL.push([8]);
+  const marks = [0];
+  for (let i = 1; i < TL.length; i++) {
+    const x = TL[i], y = TL[i - 1];
+    if (x[0] !== y[0] || ((x[0] === 1 || x[0] === 4) && x[1] !== y[1])) marks.push(i);
+  }
+  const walked = [0];
+  a.paths.forEach((p) => walked.push(walked[walked.length - 1] + p.length - 1));
+  return { ds, ri, R, a, b, rows: R.rows, H: a.H, W: a.W, TL, d1, s2, d2, marks, walked, k: a.robots.length };
+}
+
+// ---------- holat ----------
+let DS = null, T = null, I = 0, playing = false, acc = 0, last = 0, dirty = true;
+const atEnd = () => I >= T.TL.length - 1;
+function step() { if (atEnd()) return false; I++; return true; }
+function jumpTo(n) { I = Math.max(0, Math.min(n, T.TL.length - 1)); }
+function stepGroup() { if (atEnd()) return; const m = T.marks.find((x) => x > I); jumpTo(m === undefined ? T.TL.length - 1 : m); }
+const partOf = (i) => (i < T.s2 ? 1 : 2);
+
+// joriy hodisadagi robotlar o'rni (katak indeksi) va 2-qism holati
+function positions(e) {
+  const k = e[0], a = T.a, b = T.b;
+  if (k <= 3) return a.robots.slice();
+  if (k === 4) return a.robots.map((rb, i) => (i < e[1] ? a.paths[i][a.paths[i].length - 1] : i === e[1] ? a.paths[i][e[2]] : rb));
+  if (k === 5) return a.paths.map((p) => p[p.length - 1]);
+  const t = k === 6 ? 0 : k === 7 ? e[1] : b.value;
+  return b.states[t].map((s, i) => b.rooms[i].cells[s]);
+}
+function moveInfo(t) {
+  // t-buyruqdan keyin: kim tiraldi, kim panohda
+  const b = T.b, prev = b.states[t - 1], cur = b.states[t], d = b.dirs[t - 1];
+  return cur.map((s, i) => ({ blocked: prev[i] === s, shelter: !!b.rooms[i].shelter[s], d }));
+}
+function commands(e) {
+  const k = e[0];
+  if (k === 4) return T.walked[e[1]] + e[2];
+  if (k === 5) return T.a.value;
+  if (k === 7) return e[1];
+  if (k === 8) return T.b.value;
+  return 0;
+}
+
+// ---------- kod paneli ----------
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  codeSig = ""; renderCode();
+}
+let codeSig = "";
+const KEYS = { 0: ["reg"], 1: ["bfs"], 2: ["bfs", "cost"], 3: ["dp"], 4: ["dp"], 5: ["prod"], 6: ["room", "pair", "astar"], 7: ["pop", "goal", "expand"], 8: ["goal", "prod"] };
+function renderCode() {
+  const keys = KEYS[T.TL[I][0]], part = partOf(I), sig = lang + keys.join(",") + part;
+  if (sig === codeSig) return;
+  codeSig = sig;
+  $("code").innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && keys.includes(k);
+    return `<div class="${on ? (part === 2 ? "on on2" : "on") : ""}">${esc(t) || " "}</div>`;
+  }).join("");
+  const first = $("code").querySelector(".on");
+  if (first) $("code").scrollTop = Math.max(0, first.offsetTop - 40);
+}
+
+// ---------- xarita (canvas) ----------
+const cssv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let geom = { cs: 10 };
+function renderBoard() {
+  const cv = $("board"), box = cv.parentNode, ctx = cv.getContext("2d");
+  const avail = Math.max(200, box.clientWidth - 18), cs = Math.min(avail / T.W, 44), dpr = window.devicePixelRatio || 1;
+  const cw = cs * T.W, chh = cs * T.H;
+  cv.style.width = cw + "px"; cv.style.height = chh + "px";
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr);
+  geom = { cs };
+  ctx.setTransform(cv.width / cw, 0, 0, cv.height / chh, 0, 0);
+  const col = { ink: cssv("--ink"), amber: cssv("--amber"), amberSoft: cssv("--amber-soft"), cold: cssv("--cold"), coldSoft: cssv("--cold-soft"), good: cssv("--good"), goodSoft: cssv("--good-soft"), bad: cssv("--bad"), bar: cssv("--bar"), line: cssv("--line"), bg: cssv("--bg"), muted: cssv("--muted") };
+  const e = T.TL[I], k = e[0], a = T.a, b = T.b, W = T.W;
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, cw, chh);
+  // BFS to'lqini
+  let wave = null, L = -1;
+  if (k === 1 || k === 2) { wave = a.bfs[e[1]].dist; L = k === 1 ? e[2] : a.layers[e[1]]; }
+  const showNum = cs >= 18;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let r = 0; r < T.H; r++) {
+    const row = T.rows[r];
+    for (let c = 0; c < W; c++) {
+      const ch = row[c], x = c * cs, y = r * cs, i = r * W + c;
+      if (ch === "#") { ctx.fillStyle = col.bar; ctx.fillRect(x, y, cs + 0.5, cs + 0.5); continue; }
+      if (ch === "S") {
+        ctx.fillStyle = col.goodSoft; ctx.fillRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
+        ctx.strokeStyle = col.good; ctx.lineWidth = Math.max(1, cs * 0.08); ctx.strokeRect(x + cs * 0.12, y + cs * 0.12, cs * 0.76, cs * 0.76);
+      }
+      if (wave && wave[i] >= 0 && wave[i] <= L) {
+        if (ch !== "S") { ctx.fillStyle = wave[i] === L && k === 1 ? col.amberSoft : col.coldSoft; ctx.fillRect(x + 0.5, y + 0.5, cs - 1, cs - 1); }
+        if (showNum) { ctx.fillStyle = col.muted; ctx.font = `${Math.round(cs * 0.36)}px ${cssv("--mono")}`; ctx.fillText(wave[i], x + cs / 2, y + cs / 2 + 0.5); }
+      }
+    }
+  }
+  // yo'llar
+  const line = (cells, color, width, dash) => {
+    if (cells.length < 2) return;
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    cells.forEach((p, j) => { const x = (p % W + 0.5) * cs, y = (((p / W) | 0) + 0.5) * cs; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  const lw = Math.max(1.5, cs * 0.16);
+  if (k === 3) a.paths.forEach((p) => line(p, col.amber, lw * 0.8, [cs * 0.25, cs * 0.25]));
+  if (k === 4 || k === 5) a.paths.forEach((p, i) => {
+    if (k === 5 || i < e[1]) line(p, col.amber, lw * 0.7);
+    else if (i === e[1]) { line(p, col.line, lw * 0.6, [cs * 0.2, cs * 0.25]); line(p.slice(0, e[2] + 1), col.amber, lw); }
+  });
+  if (k >= 6) {
+    const t = k === 6 ? 0 : k === 7 ? e[1] : b.value;
+    b.rooms.forEach((room, i) => {
+      const trail = [];
+      for (let s = 0; s <= t; s++) { const p = room.cells[b.states[s][i]]; if (trail[trail.length - 1] !== p) trail.push(p); }
+      line(trail, col.cold, lw * 0.7);
+    });
+  }
+  // robotlar
+  const pos = positions(e), info = k === 7 ? moveInfo(e[1]) : null;
+  pos.forEach((p, i) => {
+    const x = (p % W + 0.5) * cs, y = (((p / W) | 0) + 0.5) * cs, rad = Math.max(2, cs * 0.34);
+    let ring = null;
+    if (k >= 6) { if (info && info[i].blocked) ring = col.bad; if (b.rooms[i].shelter[b.rooms[i].cells.indexOf(p)]) ring = col.good; }
+    else if ((k === 1 || k === 2) && i === e[1]) ring = col.amber;
+    else if (k === 4 && i === e[1]) ring = col.amber;
+    else if (k === 5) ring = col.good;
+    ctx.fillStyle = col.ink; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.3); ctx.fill();
+    if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = Math.max(1.8, cs * 0.12); ctx.beginPath(); ctx.arc(x, y, rad + ctx.lineWidth / 2 + 0.5, 0, 6.3); ctx.stroke(); }
+    if (cs >= 16) { ctx.fillStyle = col.bg; ctx.font = `600 ${Math.round(cs * 0.4)}px ${cssv("--mono")}`; ctx.fillText(i + 1, x, y + 0.5); }
+    else if (ring && cs < 8) { ctx.strokeStyle = ring; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.3); ctx.stroke(); }
+  });
+}
+
+// ---------- matn va panellar ----------
+const rc = (p) => `(${(p / T.W) | 0}, ${p % T.W})`;
+const v = (n, val, note) => `<div class="var"><span>${n}</span><span>${val}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+const listAnd = (xs) => (xs.length ? xs.join(", ") : "hech kim");
+function say(e) {
+  const k = e[0], a = T.a, b = T.b, n = T.ri + 1;
+  if (k === 0) return `<b>${n}-hudud</b>: ${T.W}×${T.H} xarita, <b>${T.k}</b> ta robot (@) va <b>${a.shelters.length}</b> ta panoh (S). Har bir robot o'z bo'lmasida: bo'lmalar bir-biriga ulanmagan, shuning uchun robotlar bir-birini to'sa olmaydi.`;
+  if (k === 1) return `<b>${e[1] + 1}-robot</b>dan BFS: <b>${e[2]}</b> qadamda yetiladigan kataklar (sariq — eng yangi to'lqin). Navbat qatlamma-qatlam kengayadi, kristall (#) o'tkazmaydi.`;
+  if (k === 2) {
+    const d = a.cost[e[1]].map((x) => (x >= 1e9 ? "∞" : x));
+    return `<b>${e[1] + 1}-robot</b> uchun BFS tugadi: bo'lmasidagi kataklarga masofa ma'lum. Panohlargacha masofalar: <code>${d.join(" ")}</code> (∞ — boshqa bo'lmadagi panoh).`;
+  }
+  if (k === 3) return `<b>Bitmask DP:</b> robotlarni panohlarga juftlaymiz, har bir panohga bitta robot. <code>best[mask]</code> — birinchi robotlar <code>mask</code>dagi panohlarni egallagandagi eng kam qadam. Eng arzon juftlash: <b>${a.assign.map((j, i) => a.cost[i][j]).join(" + ")} = ${fmt(a.value)}</b>.`;
+  if (k === 4) { const p = a.paths[e[1]]; return `<b>${e[1] + 1}-robot</b> eng qisqa yo'l bo'ylab o'z panohiga ketyapti: <b>${e[2]} / ${p.length - 1}</b> qadam. Jami buyruqlar: <b>${fmt(T.walked[e[1]] + e[2])}</b>.`; }
+  if (k === 5) return `Hamma robot panohda. <b>${n}-hudud, 1-qism: ${fmt(a.value)}</b> buyruq. Umumiy javob — barcha hududlar qiymatlarining ko'paytmasi.`;
+  if (k === 6) return `<b>2-qism:</b> endi har bir buyruq <b>hamma robotga birdan</b> boradi. Holat — barcha robotlar o'rni (${T.k} ta son). Juftlik jadvallaridan boshlang'ich baho <b>h = ${b.h0}</b>. A* ${fmt(b.expanded)} ta holatni ochib, eng qisqa ketma-ketlikni topdi: <b>${fmt(b.value)}</b> ta buyruq.`;
+  if (k === 7) {
+    const t = e[1], inf = moveInfo(t), d = inf[0].d;
+    const moved = [], blocked = [], safe = [];
+    inf.forEach((x, i) => { (x.blocked ? blocked : moved).push(i + 1); if (x.shelter) safe.push(i + 1); });
+    return `<b>${t}-buyruq: ${ARROW[d]} ${LETTER[d]}</b>. Yurdi: ${listAnd(moved)}. Devorga tiralib joyida qoldi: <b>${listAnd(blocked)}</b>. Panohda: ${listAnd(safe)}. Qolgan buyruqlar: <b>${b.value - t}</b>, baho h = ${b.hs[t]}.`;
+  }
+  return `Hamma ${T.k} ta robot <b>bir vaqtda</b> panohda! <b>${n}-hudud, 2-qism: ${fmt(b.value)}</b> ta buyruq${T.ds.demo ? " (demo qiymat)" : ""}.`;
+}
+function tapeHtml(t) {
+  const b = T.b, n = b.value, W2 = 48;
+  let from = Math.max(0, t - W2 / 2), to = Math.min(n, from + W2);
+  from = Math.max(0, to - W2);
+  let h = from > 0 ? `<span class="more">…${from}</span>` : "";
+  for (let s = from; s < to; s++) h += `<span class="${s + 1 === t ? "cur" : s < t ? "got" : ""}">${ARROW[b.dirs[s]]}</span>`;
+  if (to < n) h += `<span class="more">+${n - to}</span>`;
+  return `<div class="tape2">${h}</div>`;
+}
+function costTable() {
+  const a = T.a;
+  const head = `<tr><th></th>${a.shelters.map((s, j) => `<th>S${j + 1}</th>`).join("")}</tr>`;
+  const body = a.cost.map((row, i) => `<tr><th>@${i + 1}</th>${row.map((x, j) => `<td class="${x >= 1e9 ? "inf" : ""}${T.TL[I][0] >= 3 && a.assign[i] === j ? " pick" : ""}">${x >= 1e9 ? "∞" : x}</td>`).join("")}</tr>`).join("");
+  return `<div class="hops"><table>${head}${body}</table></div>`;
+}
+function renderMem(e) {
+  const k = e[0], a = T.a, b = T.b; let h = "";
+  if (k === 1) {
+    const dist = a.bfs[e[1]].dist; let cnt = 0;
+    for (let i = 0; i < dist.length; i++) if (dist[i] >= 0 && dist[i] <= e[2]) cnt++;
+    h = v("robot", `${e[1] + 1} · ${rc(a.robots[e[1]])}`, "qator, ustun") + v("to'lqin", e[2], `/ ${a.layers[e[1]]}`) + v("yetildi", fmt(cnt), "katak");
+  } else if (k === 2 || k === 3) h = v("masofalar", "", "robot × panoh, ∞ — yetib bo'lmaydi") + costTable();
+  else if (k === 4) h = v("robot", e[1] + 1) + v("qadam", `${e[2]} / ${a.paths[e[1]].length - 1}`) + v("jami", fmt(T.walked[e[1]] + e[2]), "buyruq") + costTable();
+  else if (k === 6) {
+    h = v("bo'lmalar", `<div class="kv">${b.rooms.map((r, i) => `<span>${i + 1}: ${r.n}</span>`).join("")}</div>`, "katak") +
+      v("jadvallar", `${b.pairs.length} ta juftlik`, `har biri ${b.pairs.map(([i, j]) => fmt(b.rooms[i].n * b.rooms[j].n)).slice(0, 4).join(", ")}${b.pairs.length > 4 ? ", …" : ""} holat`) +
+      v("h(boshi)", b.h0, "eng uzoq juftlik masofasi");
+  } else if (k === 7 || k === 8) {
+    const t = k === 7 ? e[1] : b.value, inf = k === 7 ? moveInfo(t) : null, d = k === 7 ? b.dirs[t - 1] : -1;
+    h = `<div class="cmd"><span class="arrow${d < 0 ? " idle" : ""}">${d < 0 ? "✓" : ARROW[d]}</span><span>${d < 0 ? "hammasi panohda" : `buyruq <b>${t}</b> / ${b.value} · ${LETTER[d]}`}</span></div>`;
+    h += v("robotlar", `<div class="kv">${b.states[t].map((s, i) => {
+      const sh = b.rooms[i].shelter[s], bl = inf && inf[i].blocked;
+      return `<span class="${sh ? "good" : bl ? "bad" : ""}">${i + 1}${sh ? " ⌂" : bl ? " ■" : ""}</span>`;
+    }).join("")}</div>`, "⌂ panohda · ■ tiraldi");
+    h += v("baho", `h = ${b.hs[t]}`, `qolgan aslida ${b.value - t}`);
+    h += tapeHtml(t);
+  }
+  $("mem").innerHTML = h;
+}
+function renderCalc(e) {
+  const p = partOf(I), k = e[0], a = T.a, b = T.b;
+  $("mem-panel").className = "panel part" + p;
+  $("phase").textContent = { 0: "hudud", 1: "BFS", 2: "BFS", 3: "juftlash", 4: "yurish", 5: "1-qism", 6: "A*", 7: "buyruq", 8: "tayyor" }[k];
+  let h = v("hudud", `${T.ri + 1} / ${T.ds.regions.length}`, `${T.W} × ${T.H}`) + v("robotlar", T.k, `${a.shelters.length} ta panoh`);
+  if (p === 1) {
+    h += v("buyruqlar", fmt(commands(e)), "1-qism, shu hudud");
+    if (k >= 3) h += v("DP", `${fmt(1 << a.shelters.length)} ta mask`, `eng arzon: ${fmt(a.value)}`);
+  } else {
+    h += v("holatlar", fmt(b.space), "bo'lmalar o'lchami ko'paytmasi");
+    h += v("A* ochdi", fmt(b.expanded), `${fmt(b.seen)} ta holat ko'rildi`);
+    h += v("buyruqlar", `${fmt(commands(e))} / ${fmt(b.value)}`);
+  }
+  $("calc").innerHTML = h;
+}
+const STAGES = ["Hudud", "BFS", "Juftlash", "Yurish", "Umumiy buyruq", "Javob"];
+const STAGE_OF = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 4, 8: 5 };
+function renderLessons() {
+  const ds = DS, d = ds.demo, n = fmt, S = ds.solved;
+  const big = S.reduce((m, x, i) => (x.b.space > S[m].b.space ? i : m), 0), hard = S.reduce((m, x, i) => (x.b.expanded > S[m].b.expanded ? i : m), 0);
+  const gap = S.filter((x) => x.b.h0 < x.b.value).map((x) => `${x.b.h0} → ${x.b.value}`);
+  const where = d ? "bu demoda" : "bu kirishda";
+  const items = [
+    `<b>Hududlar mustaqil, javob — ko'paytma.</b> Kirish bo'sh qatorlar bilan bo'linadi, har bir hudud alohida yechiladi. ${where[0].toUpperCase() + where.slice(1)} ${S.length} ta hudud: 1-qism <code>${S.map((x) => x.a.value).join(" × ")} = ${n(ds.p1)}</code>, 2-qism <code>${S.map((x) => x.b.value).join(" × ")} = ${n(ds.p2)}</code>.`,
+    `<b>1-qism: BFS + juftlash.</b> Har bir robotdan BFS hamma panohgacha masofani beradi. Keyin robotlarni panohlarga bitmask DP bilan juftlaymiz: <code>best[mask]</code> holatlari ${n(1 << Math.max(...S.map((x) => x.a.shelters.length)))} tadan oshmaydi. Bo'lmalar ajralgan, shuning uchun har bir robot faqat o'z panohiga yeta oladi (qolganlari ∞), lekin kod umumiy holatni ham to'g'ri yechadi.`,
+    `<b>Robotlar bir-birini to'smaydi.</b> Har biri o'z bo'lmasida yuradi, demak yo'llarni ketma-ket bajarish har doim mumkin va 1-qism javobi oddiy masofalar yig'indisi bo'ladi.`,
+    `<b>2-qism: holat — hamma robot o'rni birga.</b> Bitta buyruq hamma robotni siljitadi, devorga tiralgani joyida qoladi. Holatlar soni bo'lma o'lchamlarining ko'paytmasi: ${where} eng kattasi ${((z) => (z.length <= 5 ? z.join(" × ") : `${z.slice(0, 3).join(" × ")} × … (${z.length} ta bo'lma)`))(S[big].b.rooms.map((r) => r.n))} = <b>${n(S[big].b.space)}</b>. Hammasini ko'rib chiqish qimmat, shuning uchun A* kerak.`,
+    `<b>Baho (heuristic): juftliklar masofasi.</b> Har bir juftlik (i, j) uchun maqsaddan orqaga BFS «ikkalasi panohda» holatigacha aniq masofani beradi. Butun guruh hech qachon eng og'ir juftlikdan tezroq yetmaydi, shuning uchun <code>h = max</code> pastdan baho va izchil (consistent). ${gap.length ? `Ba'zi hududlarda baho javobdan kichik: ${gap.join(", ")}.` : "Bu hududlarda baho boshidanoq javobga teng chiqdi."}`,
+    `<b>Chelak navbat (bucket queue).</b> Baho izchil bo'lgani uchun <code>f = g + h</code> hech qachon kamaymaydi: uyum (heap) o'rniga <code>f</code> bo'yicha ro'yxatlar yetadi. Eskirgan yozuvlar <code>g + h ≠ f</code> tekshiruvi bilan tashlab yuboriladi. Eng og'ir hududda (${hard + 1}-hudud) A* ${n(S[hard].b.expanded)} ta holatni ochdi, mumkin bo'lgan ${n(S[hard].b.space)} tadan.`,
+    `<b>Devor — sinxronlash vositasi.</b> Robotlar har xil uzoqlikda bo'lsa ham, buyruq bitta. Oldinroq yetgan robot devorga tiralib «kutadi» yoki panohdan chiqib qaytadi. Shuning uchun 2-qism javobi eng uzoq robot masofasidan kam bo'lmaydi, lekin 1-qism yig'indisidan ancha kichik bo'lishi mumkin.`,
+    `<b>Yo'lni tiklash.</b> Sahifadagi A* har bir holat uchun «qayerdan va qaysi buyruq bilan keldik» ni saqlaydi. Maqsaddan orqaga yurib, animatsiyadagi buyruqlar ketma-ketligi olinadi.${d ? " Sonli misollar animatsiyadagi demo hududlarga tegishli." : ""}`,
+  ];
+  $("lessons-list").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
+}
+function factors(part, done) {
+  return DS.solved.map((x, i) => {
+    const val = part === 1 ? x.a.value : x.b.value;
+    return i === T.ri ? `<b class="now">${done ? fmt(val) : "?"}</b>` : fmt(val);
+  }).join(" × ");
+}
+function render() {
+  const e = T.TL[I], p = partOf(I), k = e[0];
+  $("stage").className = "stage p" + p;
+  $("stage-title").textContent = `${T.ds.title} · ${T.ri + 1}-hudud · ${p === 1 ? "robotlar alohida" : "umumiy buyruq"}`;
+  $("st-part").textContent = p; $("st-i").textContent = fmt(I + 1); $("st-n").textContent = fmt(T.TL.length);
+  $("st-k").textContent = fmt(commands(e));
+  $("bar").style.width = I / (T.TL.length - 1) * 100 + "%";
+  $("say").innerHTML = say(e);
+  renderBoard(); renderMem(e); renderCalc(e); renderCode();
+  const cur = STAGE_OF[k];
+  $("steps").innerHTML = STAGES.map((t, j) => `<span class="${j === cur ? "on" : j < cur ? "done" : ""}">${t}</span>`).join("");
+  $("part-1").setAttribute("aria-pressed", p === 1); $("part-2").setAttribute("aria-pressed", p === 2);
+  // input ko'rinishida: diqqatdagi robot
+  const pos = positions(e), focus = k === 1 || k === 2 || k === 4 ? e[1] : 0, cell = pos[focus];
+  viewer.setCursor(DS.lineOff[T.ri] + ((cell / T.W) | 0), cell % T.W);
+  const done1 = I >= T.d1, done2 = I >= T.d2;
+  $("p1-val").textContent = done1 ? fmt(DS.p1) : "—"; $("p1-val").className = "big" + (done1 ? "" : " wait");
+  $("p1-pill").textContent = done1 ? "hisoblandi" : "jarayonda";
+  $("p1-sub").innerHTML = factors(1, done1) + (T.ds.demo ? " · demo qiymat" : "");
+  $("p2-val").textContent = done2 ? fmt(DS.p2) : "—"; $("p2-val").className = "big" + (done2 ? "" : " wait");
+  $("p2-pill").textContent = done2 ? "hisoblandi" : "jarayonda";
+  $("p2-sub").innerHTML = factors(2, done2) + (T.ds.demo ? " · demo qiymat" : "");
+}
+function syncButtons() {
+  $("play").textContent = playing ? "Pauza" : atEnd() ? "Qaytadan o'ynatish" : I > 0 ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = $("layer").disabled = atEnd();
+}
+function loadRegion(ri, finished) {
+  T = build(DS, ri); I = 0; playing = false; codeSig = "";
+  MAXS = Math.max(60, Math.round(T.TL.length / 2));
+  setSpeedFromValue(speedToSlider(Math.max(3, Math.round(T.TL.length / 30))));
+  [...$("regions").children].forEach((btn, j) => btn.setAttribute("aria-pressed", j === ri));
+  $("found").textContent = "Xaritadagi katakni bosing: u yerda nima borligi va robotgacha masofa chiqadi.";
+  if (finished) jumpTo(T.TL.length - 1);
+  dirty = true; syncButtons();
+}
+function load(name, finished) {
+  DS = DATASETS[name];
+  prepare(DS);
+  for (const k of Object.keys(DATASETS)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  $("regions").innerHTML = DS.regions.map((r, i) => `<button type="button" aria-pressed="false">${i + 1}-hudud</button>`).join("");
+  [...$("regions").children].forEach((btn, i) => (btn.onclick = () => loadRegion(i, false)));
+  viewer.setText(DS.regions.map((r) => r.join("\n")).join("\n\n"), DS.title);
+  renderLessons();
+  loadRegion(0, finished);
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    const kind = T.TL[I][0], slow = kind === 0 || kind === 3 || kind === 5 || kind === 6;
+    acc += dt / 1000 * (slow ? Math.min(speed, 0.8) : speed);
+    let n = Math.min(40000, Math.floor(acc)); acc -= Math.floor(acc);
+    if (n > 0) {
+      while (n-- > 0) { if (!step()) break; const kk = T.TL[I][0]; if (kk === 3 || kk === 5 || kk === 6 || kk === 8) break; }
+      dirty = true; if (atEnd()) { playing = false; syncButtons(); }
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && atEnd()) { I = 0; playing = true; }
+  else playing = !playing;
+  acc = 0; dirty = true; syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(); dirty = true; syncButtons(); };
+$("layer").onclick = () => { playing = false; stepGroup(); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; jumpTo(T.TL.length - 1); dirty = true; syncButtons(); };
+$("part-1").onclick = () => { playing = false; jumpTo(0); dirty = true; syncButtons(); };
+$("part-2").onclick = () => { playing = false; jumpTo(T.s2); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+$("board").onclick = (ev) => {
+  const rect = $("board").getBoundingClientRect(), c = Math.floor((ev.clientX - rect.left) / geom.cs), r = Math.floor((ev.clientY - rect.top) / geom.cs);
+  if (r < 0 || c < 0 || r >= T.H || c >= T.W) return;
+  const i = r * T.W + c, ch = T.rows[r][c];
+  if (ch === "#") { $("found").textContent = `qator ${r}, ustun ${c}: kristall (#), o'tib bo'lmaydi`; return; }
+  const owner = T.a.bfs.findIndex((b) => b.dist[i] >= 0);
+  const what = ch === "S" ? "panoh (S)" : ch === "@" ? "robotning boshlang'ich joyi (@)" : "yo'l (.)";
+  $("found").textContent = `qator ${r}, ustun ${c}: ${what}` + (owner >= 0 ? ` · ${owner + 1}-robot bo'lmasi, robotdan ${T.a.bfs[owner].dist[i]} qadam` : "");
+};
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+const viewer = InputViewer.create($("inview"), { stats: (t) => `${t.split(/\n\s*\n/).filter((x) => x.trim()).length} ta hudud` });
+for (const k of Object.keys(DATASETS)) $("ds-" + k).onclick = () => load(k, false);
+load("input", true);
+setLang(lang);
+addEventListener("resize", () => (dirty = true));
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

@@ -64,6 +64,13 @@ class Examples2026(unittest.TestCase):
         self.assertEqual(day.solution1(board), 374404)
         self.assertEqual(day.solution2(board), 392482)
 
+    def test_day10(self):
+        # o'zimiz tuzgan misol: bir yo'lakda ikki robot va alohida bitta robot
+        data = ["#######", "#@.@SS#", "#######", "", "#####", "#@.S#", "#####"]
+        day = load(2026, 10)
+        self.assertEqual(day.solution1(data), 5 * 2)
+        self.assertEqual(day.solution2(data), 3 * 2)
+
 
 if __name__ == "__main__":
     unittest.main()

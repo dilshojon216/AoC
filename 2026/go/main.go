@@ -21,6 +21,7 @@ var solvers = map[int][2]solver{
 	7: {days.Day7Part1, days.Day7Part2},
 	8: {days.Day8Part1, days.Day8Part2},
 	9: {days.Day9Part1, days.Day9Part2},
+	10: {days.Day10Part1, days.Day10Part2},
 }
 
 func main() {

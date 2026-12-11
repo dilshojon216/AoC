@@ -71,6 +71,13 @@ class Examples2026(unittest.TestCase):
         self.assertEqual(day.solution1(data), 5 * 2)
         self.assertEqual(day.solution2(data), 3 * 2)
 
+    def test_day11(self):
+        # o'zimiz tuzgan kichik dasturlar
+        day = load(2026, 11)
+        self.assertEqual(day.solution1(["acc = acc + 10", "acc = 100 - acc if acc > 50", "acc = acc + 7 if acc > 70"]), -1936)
+        # 2026 ga olib keladiganlar: 2025, 2026, 2974, 2975
+        self.assertEqual(day.solution2(["acc = 5000 - acc if acc > 2500", "acc = acc + 1 if acc < 2026"]), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

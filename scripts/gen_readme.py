@@ -81,6 +81,7 @@ DAYS = {
   ("Word Pass",2,"Uchburchak sonlar: harfni qurmasdan orqaga kuzatish"),
   ("Peaceful Parlor",2,"Cheklovlarni tarqatish: simlarni yagona halqaga tiklash"),
   ("Icy Expanse",2,"Tayinlash (bitmask DP) va juftlik bahosi bilan A*"),
+  ("Sprawling Warehouse",2,"Dasturni teskari yurgizish: oraliqlar to'plami"),
  ],
 }
 YEARS = list(range(2015, 2027))

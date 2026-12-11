@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 · Day 11 · Sprawling Warehouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+
+/* Layout: sarlavha → boshqaruv → input → satr yoki sakrashlar + qadam paneli → kod → javoblar → xulosa */
+.stage.p1 { --c: var(--amber); --soft: var(--amber-soft); }
+.stage.p2 { --c: var(--cold); --soft: var(--cold-soft); }
+.board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .board { grid-template-columns: minmax(0, 1fr); } }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
+.tape { position: relative; font: 13px/1.75 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 0; max-height: 380px; min-height: 140px; overflow: auto; }
+.tape div { display: grid; grid-template-columns: 6ch max-content; gap: 10px; padding: 0 10px; white-space: pre; }
+.tape div > span:first-child { color: var(--muted); text-align: right; user-select: none; }
+.tape i { font-style: normal; }
+.tape i.seed { color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tape i.src { background: var(--amber-soft); }
+.tape i.new { background: var(--amber); color: var(--bg); }
+.tape i.pw { background: var(--good-soft); box-shadow: inset 0 -2px 0 var(--good); }
+.tape i.pw.new { background: var(--good); }
+.mirror { font: 13px/1.7 var(--mono); overflow-wrap: anywhere; color: var(--muted); }
+.mirror b { color: var(--ink); }
+.axis { width: 100%; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.axis text { font: 15px var(--mono); fill: var(--muted); }
+.hops { overflow-x: auto; }
+.hops table { border-collapse: collapse; width: 100%; font: 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+.hops th, .hops td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.hops th { color: var(--muted); font-weight: 600; }
+.hops tr.cur td { background: var(--cold-soft); }
+.cells { display: flex; flex-wrap: wrap; gap: 4px; font: 600 17px var(--mono); }
+.cells span { width: 1.7em; text-align: center; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 2px 0; }
+.cells span.got { border-color: var(--cold); }
+.cells span.cur { background: var(--cold); border-color: var(--cold); color: var(--bg); }
+.steps { font: 600 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; display: flex; gap: 6px; flex-wrap: wrap; }
+.steps span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); }
+.steps span.on { border-color: var(--c); background: var(--soft); color: var(--ink); }
+.steps span.done { color: var(--ink); }
+.say { font-size: 14.5px; padding: 12px 14px; border-radius: 6px; background: var(--bg); min-height: 6.4em; overflow-wrap: anywhere; }
+.say b { color: var(--ink); }
+.say code { font-family: var(--mono); font-size: 13px; }
+.legend { display: flex; align-items: center; gap: 10px 14px; font: 12px var(--mono); color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.find { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font: 13px var(--mono); }
+.find input { width: 18ch; max-width: 100%; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.found { font: 13px var(--mono); color: var(--muted); min-height: 2.9em; overflow-wrap: anywhere; }
+.sub b { color: var(--ink); }
+.big { text-transform: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+pre.code { position: relative; }
+.lede code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+/* 11-kun: son o'qi va oraliqlar */
+.boardwrap { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow: hidden; }
+.boardwrap canvas { display: block; margin: 0 auto; cursor: crosshair; max-width: 100%; }
+.kv span.good { border-color: var(--good); background: var(--good-soft); font-weight: 600; }
+.mem code, .var code { font-family: var(--mono); font-size: 12.5px; }
+.factors b.now { color: var(--c); }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2026 · Day 11</div>
+    <h1>Sprawling <span>Warehouse</span></h1>
+    <p class="lede">Dasturda bitta registr bor: <code>acc</code>. Har bir qator ikki xil: <code>acc = acc + X</code> (surish) yoki <code>acc = X - acc</code> (ko'zgudagidek aks ettirish). Qator oxirida <code>if acc &lt; Y</code> yoki <code>if acc &gt; Y</code> bo'lsa, u faqat shart to'g'ri bo'lganda ishlaydi. <b>1-qism:</b> <code>acc = 2026</code> dan boshlab dasturni yuqoridan pastga bir marta bajaramiz va oxirgi qiymatni olamiz. <b>2-qism:</b> qancha butun boshlang'ich qiymat (manfiylari ham) dastur oxirida aynan <code>2026</code> beradi? Buni topish uchun dasturni <b>oxiridan boshiga</b> yuramiz va qiymatlarni yakka-yakka emas, <b>oraliqlar</b> bilan ushlaymiz.</p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Boshqaruv">
+    <div class="seg" role="group" aria-label="Ma'lumot">
+      <button id="ds-example" type="button" aria-pressed="false">Kichik misol</button>
+      <button id="ds-input" type="button" aria-pressed="true">Demo ma'lumot</button>
+    </div>
+    <div class="seg" role="group" aria-label="Qism">
+      <button id="part-1" type="button" aria-pressed="true">1-qism</button>
+      <button id="part-2" type="button" aria-pressed="false">2-qism</button>
+    </div>
+    <div class="seg" role="group" aria-label="Ko'lam">
+      <button id="zoom-cur" type="button" aria-pressed="true">Joriy ko'lam</button>
+      <button id="zoom-all" type="button" aria-pressed="false">Umumiy ko'lam</button>
+    </div>
+  </div>
+  <div class="rail" role="toolbar" aria-label="Animatsiya">
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="layer" type="button">+1 bosqich</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="40"> <output id="speed-out">5/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="stage p1" id="stage" aria-label="Animatsiya">
+    <div class="stage-head">
+      <h2 id="stage-title">Dastur</h2>
+      <div class="stats">
+        <span>qism: <b id="st-part">1</b></span>
+        <span>qadam: <b id="st-i">0</b> / <b id="st-n">0</b></span>
+        <span>qator: <b id="st-line">—</b></span>
+        <span id="st-k-wrap">acc: <b id="st-k">0</b></span>
+      </div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="board">
+      <div class="side">
+        <div class="boardwrap"><canvas id="board" role="img" aria-label="Son o'qi: acc qiymati yoki oraliqlar to'plami"></canvas></div>
+        <div class="legend" id="legend"></div>
+        <div class="found" id="found" aria-live="polite"></div>
+      </div>
+      <div class="side">
+        <div class="steps" id="steps" aria-hidden="true"></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="mem" id="mem"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+          <button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Hisob-kitob</h2><span class="pill" id="phase">boshlash</span></div>
+      <div class="mem" id="calc"></div>
+    </div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>1-qism</h3><small>acc oxirida</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub factors" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>2-qism</h3><small>2026 beradigan boshlang'ich qiymatlar</small><span class="pill" id="p2-pill">jarayonda</span></div>
+      <div class="big wait" id="p2-val">—</div>
+      <div class="sub factors" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol id="lessons-list"></ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Son o'qini bosib, o'sha nuqtadagi qiymatni va u joriy oraliqlarga kirish-kirmasligini ko'rish mumkin.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+</script>
+<script>
+const DATASETS = {"example":{"lines":["acc = acc + -10","acc = 4050 - acc if acc < 2025","acc = acc + 2 if acc < 2025","acc = acc + 1 if acc < 2026"],"title":"Kichik misol","demo":true},"input":{"lines":["acc = 4800 - acc if acc > 1990","acc = acc + -160","acc = acc + 110 if acc < 2210","acc = acc + 430 if acc < 2380","acc = acc + 130","acc = acc + 300 if acc < 2180","acc = acc + 210 if acc < 1980","acc = acc + -180 if acc > 1710","acc = acc + 16 if acc < 2011","acc = acc + 8 if acc < 2019","acc = acc + 4 if acc < 2023","acc = acc + 2 if acc < 2025","acc = acc + 1 if acc < 2026"],"title":"Demo ma'lumot","demo":true}};
+const CODE = {"java":[["private static final long START = 2026;","parse"],["",""],["/** add bo'lsa acc = acc + x, aks holda acc = x - acc; sign: ' ', '<' yoki '>'. */","parse"],["record Instr(boolean add, long x, char sign, long y) {}","parse"],["",""],["static List<Instr> parse(List<String> data) {","parse"],["    List<Instr> program = new ArrayList<>();","parse"],["    for (String line : data) {","parse"],["        if (line.isBlank()) continue;","parse"],["        List<String> w = Arrays.asList(line.trim().split(\"\\\\s+\"));","parse"],["        boolean add = w.get(2).equals(\"acc\");","parse"],["        long x = Long.parseLong(add ? w.get(4) : w.get(2));","parse"],["        int at = w.indexOf(\"if\");","parse"],["        char sign = at < 0 ? ' ' : w.get(at + 2).charAt(0);","parse"],["        long y = at < 0 ? 0 : Long.parseLong(w.get(at + 3));","parse"],["        program.add(new Instr(add, x, sign, y));","parse"],["    }","parse"],["    return program;","parse"],["}","parse"],["",""],["static long run(List<Instr> program, long acc) {","run"],["    for (Instr in : program) {","run"],["        if (in.sign() == '<' && !(acc < in.y()) || in.sign() == '>' && !(acc > in.y())) continue;","run"],["        acc = in.add() ? acc + in.x() : in.x() - acc;","run"],["    }","run"],["    return acc;","run"],["}","run"],["",""],["static long solution1(List<String> data) {","p1"],["    return run(parse(data), START);","p1"],["}","p1"],["",""],["private static final long INF = 1_000_000_000_000_000_000L;","inf"],["",""],["/** Kesishgan yoki yonma-yon oraliqlarni birlashtiradi. */","merge"],["static List<long[]> merge(List<long[]> spans) {","merge"],["    spans.sort((p, q) -> Long.compare(p[0], q[0]));","merge"],["    List<long[]> out = new ArrayList<>();","merge"],["    for (long[] s : spans) {","merge"],["        long[] last = out.isEmpty() ? null : out.get(out.size() - 1);","merge"],["        if (last != null && s[0] <= last[1] + 1) last[1] = Math.max(last[1], s[1]);","merge"],["        else out.add(new long[] {s[0], s[1]});","merge"],["    }","merge"],["    return out;","merge"],["}","merge"],["",""],["static void clip(List<long[]> spans, long lo, long hi, List<long[]> out) {","clip"],["    for (long[] s : spans) {","clip"],["        long a = Math.max(s[0], lo), b = Math.min(s[1], hi);","clip"],["        if (a <= b) out.add(new long[] {a, b});","clip"],["    }","clip"],["}","clip"],["",""],["/** Oxiridan boshiga: qaysi boshlang'ich qiymatlar target'ga olib keladi. */","pre"],["static List<long[]> preimage(List<Instr> program, long target) {","pre"],["    List<long[]> spans = new ArrayList<>();","pre"],["    spans.add(new long[] {target, target});","pre"],["    for (int i = program.size() - 1; i >= 0; i--) {","pre"],["        Instr in = program.get(i);","pre"],["        List<long[]> moved = new ArrayList<>(spans.size());","moved"],["        for (long[] s : spans) {","pre"],["            moved.add(in.add() ? new long[] {s[0] - in.x(), s[1] - in.x()} : new long[] {in.x() - s[1], in.x() - s[0]});","moved"],["        }","pre"],["        if (in.sign() == ' ') {","pre"],["            spans = merge(moved);","merge"],["            continue;","pre"],["        }","pre"],["        List<long[]> next = new ArrayList<>();","pre"],["        if (in.sign() == '<') {","cond"],["            clip(spans, in.y(), INF, next);","cond"],["            clip(moved, -INF, in.y() - 1, next);","cond"],["        } else {","pre"],["            clip(spans, -INF, in.y(), next);","cond"],["            clip(moved, in.y() + 1, INF, next);","cond"],["        }","pre"],["        spans = merge(next);","merge"],["    }","pre"],["    return spans;","pre"],["}","pre"],["",""],["static long solution2(List<String> data) {","p2"],["    long total = 0;","p2"],["    for (long[] s : preimage(parse(data), START)) total += s[1] - s[0] + 1;","p2"],["    return total;","p2"],["}","p2"]],"python":[["\"\"\"AoC 2026 - Day 11: Sprawling Warehouse\"\"\"",""],["",""],["START = 2026","parse"],["",""],["",""],["def parse(data: list[str]) -> list[tuple[str, int, str, int]]:","parse"],["    \"\"\"Har bir qator -> (amal, X, shart belgisi, Y).","parse"],["",""],["    amal: \"+\" (acc = acc + X) yoki \"-\" (acc = X - acc); shartsiz qatorda belgi \"\".","parse"],["    \"\"\"","parse"],["    program = []","parse"],["    for line in data:","parse"],["        words = line.split()","parse"],["        if not words:","parse"],["            continue","parse"],["        if words[2] == \"acc\":  # acc = acc + X","parse"],["            op, x = \"+\", int(words[4])","parse"],["        else:  # acc = X - acc","parse"],["            op, x = \"-\", int(words[2])","parse"],["        sign, y = \"\", 0","parse"],["        if \"if\" in words:","parse"],["            at = words.index(\"if\")","parse"],["            sign, y = words[at + 2], int(words[at + 3])","parse"],["        program.append((op, x, sign, y))","parse"],["    return program","parse"],["",""],["",""],["def run(program, acc: int) -> int:","run"],["    for op, x, sign, y in program:","run"],["        if sign == \"<\" and not acc < y or sign == \">\" and not acc > y:","run"],["            continue","run"],["        acc = acc + x if op == \"+\" else x - acc","run"],["    return acc","run"],["",""],["",""],["def solution1(data: list[str]) -> int:","p1"],["    return run(parse(data), START)","p1"],["",""],["",""],["INF = 10**18  # \"cheksiz\" o'rniga: kiritmadagi sonlardan ancha katta","inf"],["",""],["",""],["def merge(spans: list[list[int]]) -> list[list[int]]:","merge"],["    \"\"\"Kesishgan yoki yonma-yon oraliqlarni birlashtiradi.\"\"\"","merge"],["    spans.sort()","merge"],["    out: list[list[int]] = []","merge"],["    for a, b in spans:","merge"],["        if out and a <= out[-1][1] + 1:","merge"],["            out[-1][1] = max(out[-1][1], b)","merge"],["        else:","merge"],["            out.append([a, b])","merge"],["    return out","merge"],["",""],["",""],["def clip(spans, lo: int, hi: int) -> list[list[int]]:","clip"],["    return [[max(a, lo), min(b, hi)] for a, b in spans if max(a, lo) <= min(b, hi)]","clip"],["",""],["",""],["def preimage(program, target: int) -> list[list[int]]:","pre"],["    \"\"\"Oxiridan boshiga: qaysi boshlang'ich qiymatlar `target`ga olib keladi.\"\"\"","pre"],["    spans = [[target, target]]","pre"],["    for op, x, sign, y in reversed(program):","pre"],["        # buyruq bajarilgan bo'lsa, undan oldingi qiymat qanday edi","pre"],["        moved = [[a - x, b - x] for a, b in spans] if op == \"+\" else [[x - b, x - a] for a, b in spans]","moved"],["        if sign == \"\":","pre"],["            spans = merge(moved)","merge"],["            continue","pre"],["        run_zone = (-INF, y - 1) if sign == \"<\" else (y + 1, INF)","cond"],["        skip_zone = (y, INF) if sign == \"<\" else (-INF, y)","cond"],["        spans = merge(clip(spans, *skip_zone) + clip(moved, *run_zone))","cond"],["    return spans","pre"],["",""],["",""],["def solution2(data: list[str]) -> int:","p2"],["    return sum(b - a + 1 for a, b in preimage(parse(data), START))","p2"]],"go":[["const d11Start = 2026","parse"],["",""],["// d11Instr — add bo'lsa acc = acc + x, aks holda acc = x - acc; sign: 0, '<' yoki '>'","parse"],["type d11Instr struct {","parse"],["\tadd  bool","parse"],["\tx    int64","parse"],["\tsign byte","parse"],["\ty    int64","parse"],["}","parse"],["",""],["func d11Parse(data []string) []d11Instr {","parse"],["\tvar program []d11Instr","parse"],["\tfor _, line := range data {","parse"],["\t\tw := strings.Fields(line)","parse"],["\t\tif len(w) == 0 {","parse"],["\t\t\tcontinue","parse"],["\t\t}","parse"],["\t\tvar in d11Instr","parse"],["\t\tif w[2] == \"acc\" {","parse"],["\t\t\tin.add = true","parse"],["\t\t\tin.x, _ = strconv.ParseInt(w[4], 10, 64)","parse"],["\t\t} else {","parse"],["\t\t\tin.x, _ = strconv.ParseInt(w[2], 10, 64)","parse"],["\t\t}","parse"],["\t\tfor i, t := range w {","parse"],["\t\t\tif t == \"if\" {","parse"],["\t\t\t\tin.sign = w[i+2][0]","parse"],["\t\t\t\tin.y, _ = strconv.ParseInt(w[i+3], 10, 64)","parse"],["\t\t\t}","parse"],["\t\t}","parse"],["\t\tprogram = append(program, in)","parse"],["\t}","parse"],["\treturn program","parse"],["}","parse"],["",""],["func d11Run(program []d11Instr, acc int64) int64 {","run"],["\tfor _, in := range program {","run"],["\t\tif in.sign == '<' && !(acc < in.y) || in.sign == '>' && !(acc > in.y) {","run"],["\t\t\tcontinue","run"],["\t\t}","run"],["\t\tif in.add {","run"],["\t\t\tacc += in.x","run"],["\t\t} else {","run"],["\t\t\tacc = in.x - acc","run"],["\t\t}","run"],["\t}","run"],["\treturn acc","run"],["}","run"],["",""],["func Day11Part1(data []string) string {","p1"],["\treturn strconv.FormatInt(d11Run(d11Parse(data), d11Start), 10)","p1"],["}","p1"],["",""],["const d11Inf int64 = 1_000_000_000_000_000_000","inf"],["",""],["type d11Span struct{ lo, hi int64 }","inf"],["",""],["// d11Merge — kesishgan yoki yonma-yon oraliqlarni birlashtiradi","merge"],["func d11Merge(spans []d11Span) []d11Span {","merge"],["\tsort.Slice(spans, func(i, j int) bool { return spans[i].lo < spans[j].lo })","merge"],["\tout := make([]d11Span, 0, len(spans))","merge"],["\tfor _, s := range spans {","merge"],["\t\tif n := len(out); n > 0 && s.lo <= out[n-1].hi+1 {","merge"],["\t\t\tout[n-1].hi = max(out[n-1].hi, s.hi)","merge"],["\t\t} else {","merge"],["\t\t\tout = append(out, s)","merge"],["\t\t}","merge"],["\t}","merge"],["\treturn out","merge"],["}","merge"],["",""],["func d11Clip(spans []d11Span, lo, hi int64, out []d11Span) []d11Span {","clip"],["\tfor _, s := range spans {","clip"],["\t\tif a, b := max(s.lo, lo), min(s.hi, hi); a <= b {","clip"],["\t\t\tout = append(out, d11Span{a, b})","clip"],["\t\t}","clip"],["\t}","clip"],["\treturn out","clip"],["}","clip"],["",""],["// d11Preimage — oxiridan boshiga: qaysi boshlang'ich qiymatlar target'ga olib keladi","pre"],["func d11Preimage(program []d11Instr, target int64) []d11Span {","pre"],["\tspans := []d11Span{{target, target}}","pre"],["\tfor i := len(program) - 1; i >= 0; i-- {","pre"],["\t\tin := program[i]","pre"],["\t\tmoved := make([]d11Span, len(spans))","moved"],["\t\tfor j, s := range spans {","pre"],["\t\t\tif in.add {","pre"],["\t\t\t\tmoved[j] = d11Span{s.lo - in.x, s.hi - in.x}","moved"],["\t\t\t} else {","pre"],["\t\t\t\tmoved[j] = d11Span{in.x - s.hi, in.x - s.lo}","moved"],["\t\t\t}","pre"],["\t\t}","pre"],["\t\tswitch in.sign {","pre"],["\t\tcase 0:","pre"],["\t\t\tspans = d11Merge(moved)","merge"],["\t\tcase '<':","cond"],["\t\t\tnext := d11Clip(spans, in.y, d11Inf, nil)","cond"],["\t\t\tspans = d11Merge(d11Clip(moved, -d11Inf, in.y-1, next))","cond"],["\t\tdefault:","cond"],["\t\t\tnext := d11Clip(spans, -d11Inf, in.y, nil)","cond"],["\t\t\tspans = d11Merge(d11Clip(moved, in.y+1, d11Inf, next))","cond"],["\t\t}","pre"],["\t}","pre"],["\treturn spans","pre"],["}","pre"],["",""],["func Day11Part2(data []string) string {","p2"],["\tvar total int64","p2"],["\tfor _, s := range d11Preimage(d11Parse(data), d11Start) {","p2"],["\t\ttotal += s.hi - s.lo + 1","p2"],["\t}","p2"],["\treturn strconv.FormatInt(total, 10)","p2"],["}","p2"]],"rust":[["// 2026, 11-kun: Sprawling Warehouse — bitta registrli (acc) dastur","parse"],["",""],["const START: i64 = 2026;","parse"],["",""],["/// Bitta buyruq: `add` bo'lsa acc = acc + x, aks holda acc = x - acc.","parse"],["/// `cond`: None, Some(('<', y)) yoki Some(('>', y)).","parse"],["struct Instr {","parse"],["    add: bool,","parse"],["    x: i64,","parse"],["    cond: Option<(char, i64)>,","parse"],["}","parse"],["",""],["fn parse(data: &[&str]) -> Vec<Instr> {","parse"],["    data.iter()","parse"],["        .filter(|line| !line.trim().is_empty())","parse"],["        .map(|line| {","parse"],["            let w: Vec<&str> = line.split_whitespace().collect();","parse"],["            let (add, x) = if w[2] == \"acc\" {","parse"],["                (true, w[4].parse().unwrap())","parse"],["            } else {","parse"],["                (false, w[2].parse().unwrap())","parse"],["            };","parse"],["            let cond = w.iter().position(|&t| t == \"if\").map(|at| {","parse"],["                (w[at + 2].chars().next().unwrap(), w[at + 3].parse().unwrap())","parse"],["            });","parse"],["            Instr { add, x, cond }","parse"],["        })","parse"],["        .collect()","parse"],["}","parse"],["",""],["fn run(program: &[Instr], mut acc: i64) -> i64 {","run"],["    for ins in program {","run"],["        let ok = match ins.cond {","run"],["            Some(('<', y)) => acc < y,","run"],["            Some((_, y)) => acc > y,","run"],["            None => true,","run"],["        };","run"],["        if ok {","run"],["            acc = if ins.add { acc + ins.x } else { ins.x - acc };","run"],["        }","run"],["    }","run"],["    acc","run"],["}","run"],["",""],["pub fn solution1(data: &[&str]) -> i64 {","p1"],["    run(&parse(data), START)","p1"],["}","p1"],["",""],["const INF: i64 = 1_000_000_000_000_000_000;","inf"],["",""],["/// Kesishgan yoki yonma-yon oraliqlarni birlashtiradi","merge"],["fn merge(mut spans: Vec<(i64, i64)>) -> Vec<(i64, i64)> {","merge"],["    spans.sort_unstable();","merge"],["    let mut out: Vec<(i64, i64)> = Vec::with_capacity(spans.len());","merge"],["    for (a, b) in spans {","merge"],["        match out.last_mut() {","merge"],["            Some(last) if a <= last.1 + 1 => last.1 = last.1.max(b),","merge"],["            _ => out.push((a, b)),","merge"],["        }","merge"],["    }","merge"],["    out","merge"],["}","merge"],["",""],["fn clip(spans: &[(i64, i64)], lo: i64, hi: i64, out: &mut Vec<(i64, i64)>) {","clip"],["    for &(a, b) in spans {","clip"],["        let (a, b) = (a.max(lo), b.min(hi));","clip"],["        if a <= b {","clip"],["            out.push((a, b));","clip"],["        }","clip"],["    }","clip"],["}","clip"],["",""],["/// Oxiridan boshiga: qaysi boshlang'ich qiymatlar `target`ga olib keladi","pre"],["fn preimage(program: &[Instr], target: i64) -> Vec<(i64, i64)> {","pre"],["    let mut spans = vec![(target, target)];","pre"],["    for ins in program.iter().rev() {","pre"],["        let moved: Vec<(i64, i64)> = spans","moved"],["            .iter()","moved"],["            .map(|&(a, b)| if ins.add { (a - ins.x, b - ins.x) } else { (ins.x - b, ins.x - a) })","moved"],["            .collect();","moved"],["        spans = match ins.cond {","pre"],["            None => merge(moved),","merge"],["            Some((sign, y)) => {","cond"],["                let (run, skip) = if sign == '<' {","cond"],["                    ((-INF, y - 1), (y, INF))","cond"],["                } else {","pre"],["                    ((y + 1, INF), (-INF, y))","cond"],["                };","pre"],["                let mut next = Vec::new();","pre"],["                clip(&spans, skip.0, skip.1, &mut next);","cond"],["                clip(&moved, run.0, run.1, &mut next);","cond"],["                merge(next)","merge"],["            }","pre"],["        };","pre"],["    }","pre"],["    spans","pre"],["}","pre"],["",""],["pub fn solution2(data: &[&str]) -> i64 {","p2"],["    preimage(&parse(data), START).iter().map(|&(a, b)| b - a + 1).sum()","p2"],["}","p2"]],"javascript":[["// 11-kun: dasturni o'qish va ishga tushirish","parse"],["const START = 2026;","parse"],["",""],["// har qator -> { add, x, sign, y }; add bo'lsa acc = acc + x, aks holda acc = x - acc","parse"],["const parse = (lines) =>","parse"],["  lines","parse"],["    .filter((line) => line.trim())","parse"],["    .map((line) => {","parse"],["      const w = line.trim().split(/\\s+/);","parse"],["      const add = w[2] === \"acc\";","parse"],["      const at = w.indexOf(\"if\");","parse"],["      return {","parse"],["        add,","parse"],["        x: Number(add ? w[4] : w[2]),","parse"],["        sign: at < 0 ? \"\" : w[at + 2],","parse"],["        y: at < 0 ? 0 : Number(w[at + 3]),","parse"],["      };","parse"],["    });","parse"],["",""],["const run = (program, acc) => {","run"],["  for (const { add, x, sign, y } of program) {","run"],["    if ((sign === \"<\" && !(acc < y)) || (sign === \">\" && !(acc > y))) continue;","run"],["    acc = add ? acc + x : x - acc;","run"],["  }","run"],["  return acc;","run"],["};","run"],["",""],["// \"cheksiz\" o'rniga: kiritmadagi sonlardan katta, lekin Number aniqligi ichida (2^53)","inf"],["const INF = 2 ** 50;","inf"],["",""],["// kesishgan yoki yonma-yon oraliqlarni birlashtiradi","merge"],["const merge = (spans) => {","merge"],["  spans.sort((p, q) => p[0] - q[0]);","merge"],["  const out = [];","merge"],["  for (const [a, b] of spans) {","merge"],["    const last = out[out.length - 1];","merge"],["    if (last && a <= last[1] + 1) last[1] = Math.max(last[1], b);","merge"],["    else out.push([a, b]);","merge"],["  }","merge"],["  return out;","merge"],["};","merge"],["",""],["const clip = (spans, lo, hi) =>","clip"],["  spans.map(([a, b]) => [Math.max(a, lo), Math.min(b, hi)]).filter(([a, b]) => a <= b);","clip"],["",""],["// oxiridan boshiga: qaysi boshlang'ich qiymatlar target'ga olib keladi","pre"],["const preimage = (program, target) => {","pre"],["  let spans = [[target, target]];","pre"],["  for (let i = program.length - 1; i >= 0; i--) {","pre"],["    const { add, x, sign, y } = program[i];","pre"],["    const moved = spans.map(([a, b]) => (add ? [a - x, b - x] : [x - b, x - a]));","moved"],["    if (sign === \"\") spans = merge(moved);","merge"],["    else if (sign === \"<\") spans = merge([...clip(spans, y, INF), ...clip(moved, -INF, y - 1)]);","cond"],["    else spans = merge([...clip(spans, -INF, y), ...clip(moved, y + 1, INF)]);","cond"],["  }","pre"],["  return spans;","pre"],["};","pre"],["",""],["module.exports = { START, parse, run, preimage };",""],["",""],["// ---- part_one.js ----","p1"],["// 11-kun, 1-qism: 2026-buyum qaysi joyda saqlanadi","p1"],["const { read } = require(\"../lib\");","p1"],["const { START, parse, run } = require(\"./lib\");","p1"],["",""],["const partOne = (lines) => run(parse(lines), START);","p1"],["",""],["module.exports = { partOne };","p1"],["if (require.main === module) console.log(\"Part 1:\", partOne(read(\"input11.txt\")));","p1"],["",""],["// ---- part_two.js ----","p2"],["// 11-kun, 2-qism: qancha joy raqami 2026-buyumni beradi","p2"],["const { read } = require(\"../lib\");","p2"],["const { START, parse, preimage } = require(\"./lib\");","p2"],["",""],["const partTwo = (lines) => preimage(parse(lines), START).reduce((sum, [a, b]) => sum + b - a + 1, 0);","p2"],["",""],["module.exports = { partTwo };","p2"],["if (require.main === module) console.log(\"Part 2:\", partTwo(read(\"input11.txt\")));","p2"]]};
+</script>
+<script>
+// ---------- algoritm ----------
+const START = 2026;
+const INF = 2 ** 50; // "cheksiz": kiritmadagi sonlardan katta, Number aniqligi (2^53) ichida
+
+// har qator -> { add, x, sign, y }; add bo'lsa acc = acc + x, aks holda acc = x - acc
+function parse(lines) {
+  return lines.filter((l) => l.trim()).map((line) => {
+    const w = line.trim().split(/\s+/), add = w[2] === "acc", at = w.indexOf("if");
+    return { add, x: Number(add ? w[4] : w[2]), sign: at < 0 ? "" : w[at + 2], y: at < 0 ? 0 : Number(w[at + 3]), text: line.trim() };
+  });
+}
+
+// 1-qism: to'g'ridan-to'g'ri bajarish, har qadamni yozib boramiz
+function simulate(prog) {
+  const tr = [START], fired = [];
+  let acc = START;
+  for (const ins of prog) {
+    const ok = !ins.sign || (ins.sign === "<" ? acc < ins.y : acc > ins.y);
+    fired.push(ok);
+    if (ok) acc = ins.add ? acc + ins.x : ins.x - acc;
+    tr.push(acc);
+  }
+  return { tr, fired, value: acc };
+}
+
+// 2-qism: oraliqlar — Float64Array [lo0, hi0, lo1, hi1, ...], tartiblangan va kesishmaydi
+function moveSpans(S, ins) {
+  const n = S.length, M = new Float64Array(n);
+  if (ins.add) for (let i = 0; i < n; i++) M[i] = S[i] - ins.x;
+  else for (let i = 0; i < n; i += 2) { const j = n - 2 - i; M[j] = ins.x - S[i + 1]; M[j + 1] = ins.x - S[i]; } // aks: tartib teskari
+  return M;
+}
+function clipSpans(S, lo, hi) {
+  const out = [];
+  for (let i = 0; i < S.length; i += 2) { const a = Math.max(S[i], lo), b = Math.min(S[i + 1], hi); if (a <= b) out.push(a, b); }
+  return Float64Array.from(out);
+}
+// tartiblangan ketma-ketlikda kesishgan yoki yonma-yon oraliqlarni birlashtirish (chiziqli)
+function mergeSorted(...parts) {
+  const out = [];
+  for (const P of parts) for (let i = 0; i < P.length; i += 2) {
+    const a = P[i], b = P[i + 1], n = out.length;
+    if (n && a <= out[n - 1] + 1) out[n - 1] = Math.max(out[n - 1], b);
+    else out.push(a, b);
+  }
+  return Float64Array.from(out);
+}
+// bitta qator orqaga: S — qatordan KEYINGI qiymatlar; R — qatordan OLDINGI qiymatlar
+function stepBack(S, ins) {
+  const M = moveSpans(S, ins);
+  if (!ins.sign) return { M, A: null, B: null, R: mergeSorted(M) };
+  let A, B, R;
+  if (ins.sign === "<") { A = clipSpans(S, ins.y, INF); B = clipSpans(M, -INF, ins.y - 1); R = mergeSorted(B, A); }
+  else { A = clipSpans(S, -INF, ins.y); B = clipSpans(M, ins.y + 1, INF); R = mergeSorted(A, B); }
+  return { M, A, B, R };
+}
+const spanCount = (S) => S.length / 2;
+function spanTotal(S) { let t = 0; for (let i = 0; i < S.length; i += 2) t += S[i + 1] - S[i] + 1; return t; }
+
+// butun dastur orqaga: nazorat nuqtalari (har K qatorda) va har qator statistikasi
+function solvePart2(prog, K) {
+  const n = prog.length, cp = new Map(), stats = new Array(n);
+  let S = Float64Array.of(START, START), lo = START, hi = START, peak = 1, peakAt = n;
+  for (let k = n - 1; k >= 0; k--) {
+    if ((n - 1 - k) % K === 0) cp.set(k, S);
+    const st = stepBack(S, prog[k]);
+    if (st.M.length) { lo = Math.min(lo, st.M[0]); hi = Math.max(hi, st.M[st.M.length - 1]); }
+    S = st.R;
+    if (S.length) { lo = Math.min(lo, S[0]); hi = Math.max(hi, S[S.length - 1]); }
+    stats[k] = { count: spanCount(S), total: spanTotal(S) };
+    if (stats[k].count > peak) { peak = stats[k].count; peakAt = k; }
+  }
+  return { cp, K, stats, final: S, value: spanTotal(S), lo, hi, peak, peakAt };
+}
+if (typeof module !== "undefined") module.exports = { parse, simulate, stepBack, solvePart2, spanTotal, START, INF };
+
+
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const short = (v) => (Math.abs(v) < 1e6 ? fmt(Math.round(v)) : v.toExponential(2).replace("e+", "e"));
+const LS_KEY = "aoc26-d11-lang";
+let speed = 5, MAXS = 60;
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.min(100, Math.round(Math.log(s) / Math.log(MAXS) * 100));
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s"; }
+
+// ---------- ma'lumotni yechish (bir marta) ----------
+function prepare(ds) {
+  if (ds.prog) return;
+  ds.prog = parse(ds.lines);
+  ds.sim = simulate(ds.prog);
+  ds.p2 = solvePart2(ds.prog, ds.prog.length > 40 ? 6 : 1);
+  ds.conds = ds.prog.filter((x) => x.sign).length;
+  ds.firedN = ds.prog.filter((x, i) => x.sign && ds.sim.fired[i]).length;
+  ds.cache = null;
+}
+// k-qatordan KEYINGI qiymatlar (k-qatorni orqaga ishlashdan oldin)
+function spansBefore(ds, k) {
+  const P = ds.p2, n = ds.prog.length;
+  let from, S;
+  if (ds.cache && ds.cache.k >= k && ds.cache.k - k <= P.K) { from = ds.cache.k; S = ds.cache.S; }
+  else { from = n - 1 - Math.floor((n - 1 - k) / P.K) * P.K; S = P.cp.get(from); }
+  for (let j = from; j > k; j--) S = stepBack(S, ds.prog[j]).R;
+  ds.cache = { k, S };
+  return S;
+}
+let detail = null;
+function detailAt(ds, k) {
+  if (detail && detail.ds === ds && detail.k === k) return detail;
+  const S = spansBefore(ds, k), st = stepBack(S, ds.prog[k]);
+  detail = { ds, k, S, ...st };
+  return detail;
+}
+
+// ---------- vaqt chizig'i ----------
+// 0 dastur · 1 qator bajariladi · 2 1-qism tayyor · 3 2-qism boshlandi [2026, 2026]
+// 4 orqaga: surish/aks · 5 shart: ikkiga bo'lish · 6 birlashtirish · 7 2-qism tayyor
+function build(ds) {
+  const n = ds.prog.length, TL = [[0]];
+  for (let i = 0; i < n; i++) TL.push([1, i]);
+  const d1 = TL.length; TL.push([2]);
+  const s2 = TL.length; TL.push([3]);
+  for (let k = n - 1; k >= 0; k--) { TL.push([4, k]); if (ds.prog[k].sign) TL.push([5, k]); TL.push([6, k]); }
+  const d2 = TL.length; TL.push([7]);
+  const marks = [0];
+  for (let i = 1; i < TL.length; i++) { const x = TL[i], y = TL[i - 1]; if (x[0] !== y[0] && !(x[0] >= 5 && x[0] <= 6) || x[0] === 4) marks.push(i); }
+  return { ds, TL, d1, s2, d2, marks, n };
+}
+
+// ---------- holat ----------
+let DS = null, T = null, I = 0, playing = false, acc = 0, last = 0, dirty = true, zoomAll = false;
+const atEnd = () => I >= T.TL.length - 1;
+function step() { if (atEnd()) return false; I++; return true; }
+function jumpTo(n) { I = Math.max(0, Math.min(n, T.TL.length - 1)); }
+function stepGroup() { if (atEnd()) return; const m = T.marks.find((x) => x > I); jumpTo(m === undefined ? T.TL.length - 1 : m); }
+const partOf = (i) => (i < T.s2 ? 1 : 2);
+// 2-qismda: hozirgi to'plam (qadamdan keyin ko'rinadigan)
+function currentSpans(e) {
+  const k = e[0], n = T.n;
+  if (k === 3) return spansBefore(DS, n - 1);
+  if (k === 4 || k === 5) return detailAt(DS, e[1]).S;
+  if (k === 6) return detailAt(DS, e[1]).R;
+  if (k === 7) return DS.p2.final;
+  return null;
+}
+
+// ---------- kod paneli ----------
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  codeSig = ""; renderCode();
+}
+let codeSig = "";
+const KEYS = { 0: ["parse"], 1: ["run"], 2: ["run", "p1"], 3: ["pre", "inf"], 4: ["moved"], 5: ["cond", "clip"], 6: ["merge"], 7: ["p2"] };
+function renderCode() {
+  const keys = KEYS[T.TL[I][0]], part = partOf(I), sig = lang + keys.join(",") + part;
+  if (sig === codeSig) return;
+  codeSig = sig;
+  $("code").innerHTML = CODE[lang].map(([t, k]) => {
+    const on = k && keys.includes(k);
+    return `<div class="${on ? (part === 2 ? "on on2" : "on") : ""}">${esc(t) || " "}</div>`;
+  }).join("");
+  const first = $("code").querySelector(".on");
+  if (first) $("code").scrollTop = Math.max(0, first.offsetTop - 40);
+}
+
+// ---------- son o'qi (canvas) ----------
+const cssv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let geom = null;
+function niceTicks(lo, hi, n) {
+  const span = hi - lo || 1, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const st = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p, out = [];
+  for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(v);
+  return out;
+}
+function domainOf(arrs, extra) {
+  let lo = Infinity, hi = -Infinity;
+  for (const A of arrs) if (A && A.length) { lo = Math.min(lo, A[0]); hi = Math.max(hi, A[A.length - 1]); }
+  for (const v of extra || []) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (lo === Infinity) { lo = START; hi = START; }
+  return [lo, hi];
+}
+function padDomain([lo, hi]) {
+  const w = Math.max(hi - lo, 8), p = w * 0.06;
+  return [lo - p, hi + p];
+}
+// Y ni ko'lamga faqat yaqin bo'lsa qo'shamiz, aks holda chetda strelka chiziladi
+function withY([lo, hi], y) {
+  if (y === undefined) return [lo, hi];
+  const w = Math.max(hi - lo, 8);
+  return y >= lo - 2 * w && y <= hi + 2 * w ? [Math.min(lo, y), Math.max(hi, y)] : [lo, hi];
+}
+function renderBoard() {
+  const cv = $("board"), box = cv.parentNode, ctx = cv.getContext("2d");
+  const cw = Math.max(260, box.clientWidth - 18), e = T.TL[I], k = e[0], p = partOf(I);
+  const chh = p === 1 ? 190 : 250, dpr = window.devicePixelRatio || 1;
+  cv.style.width = cw + "px"; cv.style.height = chh + "px";
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr);
+  ctx.setTransform(cv.width / cw, 0, 0, cv.height / chh, 0, 0);
+  const col = { ink: cssv("--ink"), amber: cssv("--amber"), amberSoft: cssv("--amber-soft"), cold: cssv("--cold"), coldSoft: cssv("--cold-soft"), good: cssv("--good"), goodSoft: cssv("--good-soft"), bad: cssv("--bad"), badSoft: cssv("--bad-soft"), bar: cssv("--bar"), line: cssv("--line"), bg: cssv("--bg"), muted: cssv("--muted"), mono: cssv("--mono") };
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, cw, chh);
+  const L = 14, Rr = cw - 14;
+  let dom;
+  // ---- 1-qism: acc nuqtasi ----
+  if (p === 1) {
+    const tr = DS.sim.tr, i = k === 1 ? e[1] : k === 2 ? T.n : 0, ins = k === 1 ? DS.prog[i] : null;
+    if (zoomAll) dom = padDomain(domainOf([], tr.concat(DS.prog.filter((x) => x.sign).map((x) => x.y))));
+    else {
+      const seen = tr.slice(0, (k === 1 ? i + 1 : k === 2 ? T.n : 0) + 1).slice(-6);
+      dom = padDomain(withY(domainOf([], seen.concat(k === 1 ? [tr[i + 1]] : [])), ins && ins.sign ? ins.y : undefined));
+    }
+    const X = (v) => L + (v - dom[0]) / (dom[1] - dom[0]) * (Rr - L);
+    geom = { dom, L, Rr };
+    const axisY = 120;
+    // shart zonasi
+    if (ins && ins.sign) {
+      const yx = X(ins.y + (ins.sign === ">" ? 0.5 : -0.5)), ok = DS.sim.fired[i];
+      ctx.fillStyle = ok ? col.amberSoft : col.coldSoft; ctx.globalAlpha = 0.8;
+      if (ins.sign === "<") ctx.fillRect(L, 26, Math.max(0, Math.min(Rr, yx) - L), axisY - 4);
+      else ctx.fillRect(Math.max(L, yx), 26, Math.max(0, Rr - Math.max(L, yx)), axisY - 4);
+      ctx.globalAlpha = 1;
+      drawY(ctx, col, X, ins.y, 22, axisY + 22, L, Rr, ins.sign === "<" ? `ishlaydi ← Y = ${short(ins.y)}` : `Y = ${short(ins.y)} → ishlaydi`, ins.sign);
+    }
+    drawAxis(ctx, col, dom, X, axisY, L, Rr);
+    // iz
+    const upto = k === 1 ? i : k === 2 ? T.n : 0;
+    ctx.fillStyle = col.muted;
+    for (let j = 0; j < upto; j++) { const x = X(tr[j]); if (x >= L - 4 && x <= Rr + 4) { ctx.beginPath(); ctx.arc(x, axisY - 18, 2.5, 0, 6.3); ctx.fill(); } }
+    if (k === 1) {
+      const a = tr[i], b = tr[i + 1], xa = X(a), xb = X(b);
+      if (a !== b) {
+        ctx.strokeStyle = col.amber; ctx.lineWidth = 2.5; ctx.beginPath();
+        const mid = (xa + xb) / 2, lift = Math.min(70, Math.abs(xb - xa) / 2 + 20);
+        ctx.moveTo(xa, axisY - 18); ctx.quadraticCurveTo(mid, axisY - 18 - lift, xb, axisY - 18); ctx.stroke();
+        const ang = Math.atan2((axisY - 18) - (axisY - 18 - lift), xb - mid);
+        ctx.fillStyle = col.amber; ctx.beginPath(); ctx.moveTo(xb, axisY - 18);
+        ctx.lineTo(xb - 10 * Math.cos(ang - 0.4), axisY - 18 - 10 * Math.sin(ang - 0.4)); ctx.lineTo(xb - 10 * Math.cos(ang + 0.4), axisY - 18 - 10 * Math.sin(ang + 0.4)); ctx.fill();
+        if (!DS.prog[i].add) { ctx.strokeStyle = col.muted; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; const c = X(DS.prog[i].x / 2); ctx.beginPath(); ctx.moveTo(c, 30); ctx.lineTo(c, axisY); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = col.muted; ctx.font = `11px ${col.mono}`; ctx.textAlign = "center"; ctx.fillText(`ko'zgu X/2 = ${short(DS.prog[i].x / 2)}`, Math.min(Rr - 70, Math.max(L + 70, c)), axisY + 40); }
+      }
+      dot(ctx, col, xa, axisY - 18, a === b ? (DS.sim.fired[i] ? col.amber : col.cold) : col.muted, 7);
+      if (a !== b) dot(ctx, col, xb, axisY - 18, col.amber, 8);
+    } else {
+      const v = tr[upto]; dot(ctx, col, X(v), axisY - 18, k === 2 ? col.good : col.ink, 8);
+    }
+    return;
+  }
+  // ---- 2-qism: oraliqlar ----
+  const d = k === 4 || k === 5 || k === 6 ? detailAt(DS, e[1]) : null, ins = d ? DS.prog[e[1]] : null;
+  const S = currentSpans(e);
+  if (zoomAll) dom = padDomain([DS.p2.lo, DS.p2.hi]);
+  else if (d) dom = padDomain(withY(domainOf([d.S, d.M, d.R]), ins.sign ? ins.y : undefined));
+  else dom = padDomain(domainOf([S]));
+  const X = (v) => L + (v - dom[0]) / (dom[1] - dom[0]) * (Rr - L);
+  geom = { dom, L, Rr };
+  const rows = [52, 102, 152], hgt = 26, axisY = 200;
+  if (ins && ins.sign && (k === 5 || k === 6 || k === 4)) {
+    const yx = X(ins.y + (ins.sign === ">" ? 0.5 : -0.5));
+    ctx.fillStyle = col.amberSoft; ctx.globalAlpha = 0.55;
+    if (ins.sign === "<") ctx.fillRect(L, 30, Math.max(0, Math.min(Rr, yx) - L), axisY - 34);
+    else ctx.fillRect(Math.max(L, yx), 30, Math.max(0, Rr - Math.max(L, yx)), axisY - 34);
+    ctx.globalAlpha = 1;
+    drawY(ctx, col, X, ins.y, 26, axisY + 4, L, Rr, ins.sign === "<" ? `ishlaydi ← Y = ${short(ins.y)}` : `Y = ${short(ins.y)} → ishlaydi`, ins.sign);
+  }
+  ctx.font = `11px ${col.mono}`; ctx.textAlign = "left"; ctx.fillStyle = col.muted;
+  const label = (t, r) => ctx.fillText(t, L, rows[r] - 5);
+  if (k === 3 || k === 7) {
+    label(k === 3 ? "boshlanish: oxirgi qiymat" : "natija: boshlang'ich qiymatlar", 0);
+    drawSpans(ctx, S, X, rows[0], hgt, k === 7 ? col.good : col.cold, L, Rr);
+  } else {
+    label(`${e[1] + 1}-qatordan keyin (S)`, 0);
+    drawSpans(ctx, d.S, X, rows[0], hgt, col.cold, L, Rr);
+    label(ins.add ? `buyruq ishlagan bo'lsa: S ${ins.x >= 0 ? "−" : "+"} ${short(Math.abs(ins.x))}` : `buyruq ishlagan bo'lsa: ${short(ins.x)} − S (aks)`, 1);
+    drawSpans(ctx, d.M, X, rows[1], hgt, col.amber, L, Rr);
+    if (k === 5) {
+      label("qoladi: ishlamagan yo'l (ko'k) + ishlagan yo'l (sariq)", 2);
+      drawSpans(ctx, d.A, X, rows[2], hgt, col.cold, L, Rr);
+      drawSpans(ctx, d.B, X, rows[2], hgt, col.amber, L, Rr);
+    } else if (k === 6) {
+      label(`${e[1] + 1}-qatordan oldin (birlashgan)`, 2);
+      drawSpans(ctx, d.R, X, rows[2], hgt, col.good, L, Rr);
+    }
+  }
+  drawAxis(ctx, col, dom, X, axisY, L, Rr);
+}
+function dot(ctx, col, x, y, c, r) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); ctx.strokeStyle = col.bg; ctx.lineWidth = 2; ctx.stroke(); }
+function drawY(ctx, col, X, y, top, bottom, L, Rr, text, sign) {
+  const x = X(y + (sign === ">" ? 0.5 : -0.5));
+  ctx.font = `11px ${col.mono}`; ctx.fillStyle = col.amber;
+  if (x < L || x > Rr) { ctx.textAlign = x < L ? "left" : "right"; ctx.fillText((x < L ? "◀ " : "") + text + (x > Rr ? " ▶" : ""), x < L ? L : Rr, top - 6); return; }
+  ctx.strokeStyle = col.amber; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign = x > (L + Rr) / 2 ? "right" : "left"; ctx.fillText(text, x + (x > (L + Rr) / 2 ? -6 : 6), top + 2);
+}
+function drawAxis(ctx, col, dom, X, y, L, Rr) {
+  ctx.strokeStyle = col.bar; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(Rr, y); ctx.stroke();
+  ctx.fillStyle = col.muted; ctx.font = `11px ${col.mono}`; ctx.textAlign = "center";
+  const ticks = niceTicks(dom[0], dom[1], Math.max(2, Math.floor((Rr - L) / 110)));
+  for (const t of ticks) { const x = X(t); ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); ctx.stroke(); ctx.fillText(short(t), x, y + 17); }
+  if (dom[0] <= START && START <= dom[1]) { const x = X(START); ctx.fillStyle = col.good; ctx.beginPath(); ctx.moveTo(x, y - 1); ctx.lineTo(x - 5, y - 8); ctx.lineTo(x + 5, y - 8); ctx.fill(); }
+}
+// ko'p oraliq bo'lsa — zichlik chizig'i (har piksel ustuni qancha qoplanganligi)
+function drawSpans(ctx, S, X, y, h, color, L, Rr) {
+  if (!S || !S.length) { ctx.fillStyle = color; ctx.globalAlpha = 0.5; ctx.font = "11px monospace"; ctx.textAlign = "right"; ctx.fillText("bo'sh", Rr, y + h / 2 + 4); ctx.globalAlpha = 1; return; }
+  const n = S.length / 2;
+  ctx.fillStyle = color;
+  if (n <= 300) {
+    for (let i = 0; i < S.length; i += 2) {
+      let a = X(S[i] - 0.5), b = X(S[i + 1] + 0.5);
+      if (b < L || a > Rr) continue;
+      a = Math.max(L, a); b = Math.min(Rr, b);
+      if (b - a < 2) { const m = (a + b) / 2; a = m - 1; b = m + 1; }
+      ctx.fillRect(a, y, b - a, h);
+    }
+    return;
+  }
+  const W = Math.ceil(Rr - L), cov = new Float64Array(W + 1), any = new Uint8Array(W + 1);
+  for (let i = 0; i < S.length; i += 2) {
+    const a = Math.max(L, X(S[i] - 0.5)) - L, b = Math.min(Rr, X(S[i + 1] + 0.5)) - L;
+    if (b < 0 || a > W) continue;
+    for (let c = Math.floor(a); c <= Math.min(W, Math.floor(b)); c++) { cov[c] += Math.min(b, c + 1) - Math.max(a, c); any[c] = 1; }
+  }
+  for (let c = 0; c <= W; c++) if (any[c]) { ctx.globalAlpha = Math.max(0.28, Math.min(1, cov[c])); ctx.fillRect(L + c, y, 1, h); }
+  ctx.globalAlpha = 1;
+}
+
+// ---------- matn va panellar ----------
+const v = (n, val, note) => `<div class="var"><span>${n}</span><span>${val}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+const condText = (ins) => (ins.sign ? `acc ${ins.sign} ${fmt(ins.y)}` : "");
+const opText = (ins) => (ins.add ? `acc ${ins.x >= 0 ? "+" : "−"} ${fmt(Math.abs(ins.x))}` : `${fmt(ins.x)} − acc`);
+const zoneSkip = (ins) => (ins.sign === "<" ? `acc ≥ ${fmt(ins.y)}` : `acc ≤ ${fmt(ins.y)}`);
+const zoneRun = (ins) => (ins.sign === "<" ? `acc ≤ ${fmt(ins.y - 1)}` : `acc ≥ ${fmt(ins.y + 1)}`);
+function spansKv(S, cls, max = 10) {
+  if (!S || !S.length) return `<div class="kv"><span class="dim">bo'sh</span></div>`;
+  const n = S.length / 2, out = [];
+  for (let i = 0; i < Math.min(n, max); i++) { const a = S[2 * i], b = S[2 * i + 1]; out.push(`<span class="${cls || ""}">${a === b ? fmt(a) : `[${fmt(a)}, ${fmt(b)}]`}</span>`); }
+  if (n > max) out.push(`<span class="dim">… yana ${fmt(n - max)} ta</span>`);
+  return `<div class="kv">${out.join("")}</div>`;
+}
+function say(e) {
+  const k = e[0], ds = DS, n = T.n;
+  if (k === 0) return `<b>${n}</b> qatorli dastur, bitta registr <code>acc</code>. Boshlanishi: <code>acc = ${START}</code>. Qatorlar yuqoridan pastga bir marta bajariladi; <code>if</code> qo'shimchasi bor qator (${ds.conds} ta) faqat shart to'g'ri bo'lsa ishlaydi.`;
+  if (k === 1) {
+    const i = e[1], ins = ds.prog[i], a = ds.sim.tr[i], b = ds.sim.tr[i + 1], ok = ds.sim.fired[i];
+    const act = ins.add ? `surish: acc ${ins.x >= 0 ? "+" : "−"} ${fmt(Math.abs(ins.x))}` : `aks ettirish: <code>${fmt(ins.x)} − acc</code> (ko'zgu markazi ${fmt(ins.x / 2)})`;
+    if (!ins.sign) return `<b>${i + 1}-qator</b>, shartsiz — ${act}. acc ${fmt(a)} → <b>${fmt(b)}</b>.`;
+    return `<b>${i + 1}-qator</b>: shart <code>${condText(ins)}</code>, ya'ni ${fmt(a)} ${ins.sign} ${fmt(ins.y)} — <b>${ok ? "to'g'ri" : "noto'g'ri"}</b>. ` +
+      (ok ? `Buyruq ishlaydi (${act}): acc ${fmt(a)} → <b>${fmt(b)}</b>.` : `Qator o'tkazib yuboriladi, acc <b>${fmt(a)}</b> bo'lib qoladi.`);
+  }
+  if (k === 2) return `Dastur tugadi. <b>1-qism: acc = ${fmt(ds.sim.value)}</b>${ds.demo ? " (demo qiymat)" : ""}. Shartli ${ds.conds} ta qatordan ${ds.firedN} tasi ishladi, ${ds.conds - ds.firedN} tasi o'tkazib yuborildi.`;
+  if (k === 3) return `<b>2-qism:</b> qaysi boshlang'ich qiymatlar oxirida ${START} beradi? Hamma butun sonlarni sinab bo'lmaydi, shuning uchun <b>oxiridan boshiga</b> yuramiz. Boshlanishi: bitta oraliq <code>[${START}, ${START}]</code>. Har qatorda savol: «qatordan keyin shu qiymatlar bo'lishi uchun, undan oldin nima bo'lishi kerak edi?»`;
+  if (k === 7) return `Boshiga yetdik. ${fmt(spanCount(ds.p2.final))} ta oraliqdagi har bir butun son dastur oxirida ${START} beradi. <b>2-qism: ${fmt(ds.p2.value)}</b>${ds.demo ? " (demo qiymat)" : ""}.`;
+  const d = detailAt(ds, e[1]), ins = ds.prog[e[1]], li = `<b>${e[1] + 1}-qator</b> (orqaga): <code>${esc(ins.text)}</code>. `;
+  if (k === 4) {
+    const what = ins.add
+      ? `Buyruq ishlagan bo'lsa, oldingi qiymat ${fmt(Math.abs(ins.x))} ga ${ins.x >= 0 ? "kam" : "ko'p"} edi: har bir oraliq <b>${ins.x >= 0 ? "−" : "+"}${fmt(Math.abs(ins.x))}</b> ga suriladi.`
+      : `Buyruq ishlagan bo'lsa, oldingi qiymat ham <code>${fmt(ins.x)} − acc</code> (aks ettirish o'ziga teskari): <code>[a, b] → [${fmt(ins.x)} − b, ${fmt(ins.x)} − a]</code>, oraliqlar tartibi <b>teskari</b> bo'ladi.`;
+    return li + what + (ins.sign ? " Lekin bu faqat bir yo'l — shart hali hisobga olinmadi." : "");
+  }
+  if (k === 5) return li + `Shart <code>${condText(ins)}</code> qiymatlarni ikkiga bo'ladi. <b>Ishlamagan yo'l:</b> agar <code>${zoneSkip(ins)}</code> bo'lsa buyruq ishlamaydi, demak S dan shu qism o'zgarmay qoladi (${fmt(spanCount(d.A))} ta oraliq). <b>Ishlagan yo'l:</b> surilgan/aks etgan qiymatlardan faqat <code>${zoneRun(ins)}</code> qismi olinadi (${fmt(spanCount(d.B))} ta).`;
+  if (k === 6) return li + `Birlashtirish: kesishgan yoki yonma-yon (<code>a ≤ oldingi b + 1</code>) oraliqlar qo'shiladi. Natija: <b>${fmt(spanCount(d.R))}</b> ta oraliq, jami <b>${fmt(spanTotal(d.R))}</b> ta qiymat.`;
+  return "";
+}
+function renderMem(e) {
+  const k = e[0], ds = DS; let h = "";
+  if (k === 0) h = v("boshlanish", `acc = ${START}`) + v("qatorlar", T.n, `${ds.conds} tasi shartli`);
+  else if (k === 1 || k === 2) {
+    const i = k === 1 ? e[1] : T.n;
+    if (k === 1) {
+      const ins = ds.prog[i], ok = ds.sim.fired[i];
+      h += v("buyruq", `<code>${esc(ins.text)}</code>`);
+      if (ins.sign) h += v("shart", `${fmt(ds.sim.tr[i])} ${ins.sign} ${fmt(ins.y)}`, ok ? "to'g'ri → ishlaydi" : "noto'g'ri → o'tkaziladi");
+      h += v("acc", `${fmt(ds.sim.tr[i])} → <b>${fmt(ds.sim.tr[i + 1])}</b>`);
+    } else h += v("acc", `<b>${fmt(ds.sim.value)}</b>`, "dastur oxirida");
+    const from = Math.max(0, i - 11), items = [];
+    for (let j = from; j < i; j++) items.push(`<span class="${ds.prog[j].sign ? (ds.sim.fired[j] ? "hot" : "dim") : ""}">${j + 1}: ${fmt(ds.sim.tr[j + 1])}</span>`);
+    h += v("iz", items.length ? `<div class="kv">${items.join("")}</div>` : "—", "sariq — shart ishladi, xira — o'tkazildi");
+  } else if (k === 3 || k === 7) {
+    const S = currentSpans(e);
+    h = v("oraliqlar", fmt(spanCount(S)), `jami ${fmt(spanTotal(S))} ta qiymat`) + spansKv(S, k === 7 ? "good" : "cold");
+  } else {
+    const d = detailAt(ds, e[1]), ins = ds.prog[e[1]];
+    h += v("amal", ins.add ? `surish ${ins.x >= 0 ? "−" : "+"}${fmt(Math.abs(ins.x))}` : `aks: [a, b] → [${fmt(ins.x)} − b, ${fmt(ins.x)} − a]`, "orqaga");
+    if (ins.sign) h += v("shart", `<code>${condText(ins)}</code>`, `ishlamagan: ${zoneSkip(ins)} · ishlagan: ${zoneRun(ins)}`);
+    h += v("S", `${fmt(spanCount(d.S))} ta`, `jami ${fmt(spanTotal(d.S))}`) + spansKv(d.S, "cold", 6);
+    if (k === 4) h += v("surilgan", `${fmt(spanCount(d.M))} ta`) + spansKv(d.M, "hot", 6);
+    if (k === 5) h += v("qoladi", `${fmt(spanCount(d.A))} + ${fmt(spanCount(d.B))} ta`, "ishlamagan + ishlagan yo'l") + spansKv(d.A, "cold", 4) + spansKv(d.B, "hot", 4);
+    if (k === 6) h += v("natija", `${fmt(spanCount(d.R))} ta`, `jami ${fmt(spanTotal(d.R))}`) + spansKv(d.R, "good", 6);
+  }
+  $("mem").innerHTML = h;
+}
+function renderCalc(e) {
+  const p = partOf(I), k = e[0], ds = DS;
+  $("mem-panel").className = "panel part" + p;
+  $("phase").textContent = { 0: "dastur", 1: "bajarish", 2: "1-qism", 3: "orqaga", 4: "surish", 5: "shart", 6: "birlashtirish", 7: "tayyor" }[k];
+  let h = v("ma'lumot", ds.title, `${T.n} qator, ${ds.conds} tasi shartli`);
+  if (p === 1) {
+    const i = k === 1 ? e[1] : k === 2 ? T.n : 0;
+    h += v("bajarildi", `${i} / ${T.n}`, "qator");
+    h += v("ishladi", `${ds.prog.slice(0, i).filter((x, j) => x.sign && ds.sim.fired[j]).length}`, "shartli qatorlardan");
+    h += v("acc", fmt(ds.sim.tr[i]));
+  } else {
+    const S = currentSpans(e), done = k === 7 ? T.n : k === 6 ? T.n - e[1] : k === 3 ? 0 : T.n - 1 - e[1];
+    h += v("orqaga", `${done} / ${T.n}`, "qator ishlandi");
+    h += v("oraliqlar", fmt(spanCount(S)), `eng ko'pi ${fmt(ds.p2.peak)} ta`);
+    h += v("jami", fmt(spanTotal(S)), `≤ 2^${done && ds.prog.slice(T.n - done).filter((x) => x.sign).length} (har shart ko'pi bilan 2 baravar)`);
+  }
+  $("calc").innerHTML = h;
+}
+const STAGES = ["Dastur", "Bajarish", "1-javob", "Orqaga", "Surish", "Shart", "Birlashtirish", "2-javob"];
+function legend(p) {
+  $("legend").innerHTML = p === 1
+    ? `<span><i style="background:var(--ink);border-radius:50%"></i>acc</span><span><i style="background:var(--muted);border-radius:50%"></i>iz</span><span><i style="background:var(--amber)"></i>Y chegarasi / sakrash</span><span><i style="background:var(--amber-soft)"></i>shart to'g'ri zona</span><span><i style="background:var(--good)"></i>▲ 2026</span>`
+    : `<span><i style="background:var(--cold)"></i>qatordan keyin (S) · ishlamagan yo'l</span><span><i style="background:var(--amber)"></i>surilgan / aks etgan</span><span><i style="background:var(--good)"></i>birlashgan natija</span><span><i style="background:var(--amber-soft)"></i>buyruq ishlaydigan zona</span>`;
+}
+function renderLessons() {
+  const ds = DS, n = fmt, where = ds.demo ? "bu demoda" : "bu kirishda", P = ds.p2;
+  let maxAbs = 0;
+  for (const v of ds.sim.tr) maxAbs = Math.max(maxAbs, Math.abs(v));
+  maxAbs = Math.max(maxAbs, Math.abs(P.lo), Math.abs(P.hi));
+  const items = [
+    `<b>Ikki amal — ikkalasi ham teskarilanadi.</b> <code>acc + X</code> ning teskarisi <code>acc − X</code>, <code>X − acc</code> esa o'z-o'ziga teskari (ikki marta qo'llasangiz, joyiga qaytadi). Shuning uchun dasturni orqaga yurish mumkin: har bir qiymatning ishlagan yo'lda aynan bitta «oldingisi» bor.`,
+    `<b>1-qism — oddiy simulyatsiya.</b> ${where[0].toUpperCase() + where.slice(1)} ${T.n} ta qator, ${ds.conds} tasi shartli; ${ds.firedN} tasi ishladi, ${ds.conds - ds.firedN} tasi o'tkazib yuborildi. Javob: <code>${n(ds.sim.value)}</code>.`,
+    `<b>2-qism: oldinga sinab bo'lmaydi.</b> Boshlang'ich qiymatlar cheksiz ko'p (manfiylari ham), shuning uchun teskari savol beramiz: oxirgi qiymat <code>{${START}}</code> dan boshlab, har qatordan oldin qaysi qiymatlar bo'lishi mumkinligini topamiz.`,
+    `<b>Shart — ikki yo'l.</b> Shartli qatordan keyin qiymat v bo'lsa, ikki holat bor: buyruq ishlamagan (v o'zi «ishlamaydigan» zonada edi) yoki ishlagan (oldingi qiymat «ishlaydigan» zonada edi). Ikkalasini <code>clip</code> bilan kesib, birlashtiramiz. Shuning uchun har shartli qator to'plamni ko'pi bilan 2 baravar oshiradi — ${where} ${ds.conds} ta shart, ya'ni ≤ 2^${ds.conds}.`,
+    `<b>Oraliqlar — siqilgan to'plam.</b> Qiymatlarni yakka saqlash imkonsiz, lekin ular uzluksiz bo'laklar bo'lib keladi: surish oraliqni siljitadi, aks ettirish uni ag'daradi. ${where[0].toUpperCase() + where.slice(1)} eng ko'p <b>${n(P.peak)}</b> ta oraliq bo'ldi, oxirida <b>${n(spanCount(P.final))}</b> ta, jami <b>${n(P.value)}</b> ta qiymat.`,
+    `<b>Birlashtirish shart.</b> Yonma-yon oraliqlarni (<code>a ≤ b + 1</code>) qo'shmasak, ular soni keraksiz o'sadi. Tartiblab bir marta o'tish yetadi. Bu sahifada hatto saralash ham kerak emas: surish tartibni saqlaydi, aks ettirish uni aynan teskari qiladi, ishlamagan va ishlagan qismlar esa Y ning ikki tomonida yotadi — ikkita tartiblangan ro'yxatni ulash kifoya.`,
+    `<b>«Cheksiz» chegarasini to'g'ri tanlash.</b> <code>clip</code> uchun INF kerak: Python va Java/Go/Rust'da <code>10^18</code> (64-bit), JavaScript'da esa <code>2^50</code>, chunki Number faqat 2^53 gacha aniq. ${where[0].toUpperCase() + where.slice(1)} eng katta modul ≈ ${short(maxAbs)}, javob ${short(P.value)} — chegaradan ancha kichik.${ds.demo ? " Sonli misollar sintetik demo dasturga tegishli." : ""}`,
+  ];
+  $("lessons-list").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
+}
+function render() {
+  const e = T.TL[I], p = partOf(I), k = e[0];
+  $("stage").className = "stage p" + p;
+  $("stage-title").textContent = `${DS.title} · ${p === 1 ? "oldinga: acc qiymati" : "orqaga: oraliqlar to'plami"}`;
+  $("st-part").textContent = p; $("st-i").textContent = fmt(I + 1); $("st-n").textContent = fmt(T.TL.length);
+  const line = k === 1 || (k >= 4 && k <= 6) ? e[1] : null;
+  $("st-line").textContent = line == null ? "—" : `${line + 1} / ${T.n}`;
+  if (p === 1) { $("st-k-wrap").firstChild.textContent = "acc: "; $("st-k").textContent = fmt(DS.sim.tr[k === 1 ? e[1] + 1 : k === 2 ? T.n : 0]); }
+  else { $("st-k-wrap").firstChild.textContent = "oraliqlar: "; $("st-k").textContent = fmt(spanCount(currentSpans(e))); }
+  $("bar").style.width = I / (T.TL.length - 1) * 100 + "%";
+  $("say").innerHTML = say(e);
+  legend(p);
+  renderBoard(); renderMem(e); renderCalc(e); renderCode();
+  $("steps").innerHTML = STAGES.map((t, j) => `<span class="${j === k ? "on" : j < k ? "done" : ""}">${t}</span>`).join("");
+  $("part-1").setAttribute("aria-pressed", p === 1); $("part-2").setAttribute("aria-pressed", p === 2);
+  viewer.setCursor(line == null ? null : DS.lineIdx[line]);
+  const done1 = I >= T.d1, done2 = I >= T.d2;
+  $("p1-val").textContent = done1 ? fmt(DS.sim.value) : "—"; $("p1-val").className = "big" + (done1 ? "" : " wait");
+  $("p1-pill").textContent = done1 ? "hisoblandi" : "jarayonda";
+  $("p1-sub").innerHTML = `${DS.firedN} / ${DS.conds} shart ishladi` + (DS.demo ? " · demo qiymat" : "");
+  $("p2-val").textContent = done2 ? fmt(DS.p2.value) : "—"; $("p2-val").className = "big" + (done2 ? "" : " wait");
+  $("p2-pill").textContent = done2 ? "hisoblandi" : "jarayonda";
+  $("p2-sub").innerHTML = (done2 ? `<b>${fmt(spanCount(DS.p2.final))}</b> ta oraliq · eng ko'pi ${fmt(DS.p2.peak)}` : `eng ko'pi ${fmt(DS.p2.peak)} ta oraliq`) + (DS.demo ? " · demo qiymat" : "");
+}
+function syncButtons() {
+  $("play").textContent = playing ? "Pauza" : atEnd() ? "Qaytadan o'ynatish" : I > 0 ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = $("layer").disabled = atEnd();
+  $("zoom-cur").setAttribute("aria-pressed", !zoomAll); $("zoom-all").setAttribute("aria-pressed", zoomAll);
+}
+function load(name, finished) {
+  DS = DATASETS[name];
+  prepare(DS);
+  detail = null;
+  for (const k of Object.keys(DATASETS)) $("ds-" + k).setAttribute("aria-pressed", k === name);
+  DS.lineIdx = [];
+  DS.lines.forEach((l, i) => { if (l.trim()) DS.lineIdx.push(i); });
+  viewer.setText(DS.lines.join("\n"), DS.title);
+  T = build(DS); I = 0; playing = false; codeSig = "";
+  MAXS = Math.max(60, Math.round(T.TL.length / 2));
+  setSpeedFromValue(speedToSlider(Math.max(3, Math.round(T.TL.length / 30))));
+  renderLessons();
+  $("found").textContent = "Son o'qini bosing: o'sha nuqtadagi qiymat chiqadi.";
+  if (finished) jumpTo(T.TL.length - 1);
+  dirty = true; syncButtons();
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    const kind = T.TL[I][0], slow = kind === 0 || kind === 2 || kind === 3;
+    acc += dt / 1000 * (slow ? Math.min(speed, 0.8) : speed);
+    let n = Math.min(5000, Math.floor(acc)); acc -= Math.floor(acc);
+    if (n > 0) {
+      while (n-- > 0) { if (!step()) break; const kk = T.TL[I][0]; if (kk === 2 || kk === 3 || kk === 7) break; }
+      dirty = true; if (atEnd()) { playing = false; syncButtons(); }
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && atEnd()) { I = 0; playing = true; }
+  else playing = !playing;
+  acc = 0; dirty = true; syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(); dirty = true; syncButtons(); };
+$("layer").onclick = () => { playing = false; stepGroup(); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; jumpTo(T.TL.length - 1); dirty = true; syncButtons(); };
+$("part-1").onclick = () => { playing = false; jumpTo(0); dirty = true; syncButtons(); };
+$("part-2").onclick = () => { playing = false; jumpTo(T.s2); dirty = true; syncButtons(); };
+$("zoom-cur").onclick = () => { zoomAll = false; dirty = true; syncButtons(); };
+$("zoom-all").onclick = () => { zoomAll = true; dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+$("board").onclick = (ev) => {
+  if (!geom) return;
+  const rect = $("board").getBoundingClientRect(), x = ev.clientX - rect.left, { dom, L, Rr } = geom;
+  if (x < L || x > Rr) return;
+  const val = Math.round(dom[0] + (x - L) / (Rr - L) * (dom[1] - dom[0])), e = T.TL[I];
+  if (partOf(I) === 1) { $("found").textContent = `nuqta ≈ ${fmt(val)}`; return; }
+  const S = currentSpans(e);
+  let lo = 0, hi = S.length / 2 - 1, at = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (S[2 * m + 1] < val) lo = m + 1; else { at = m; hi = m - 1; } }
+  const inside = at >= 0 && S[2 * at] <= val;
+  $("found").textContent = `nuqta ≈ ${fmt(val)} · ` + (inside ? `to'plamda: [${fmt(S[2 * at])}, ${fmt(S[2 * at + 1])}] oralig'ida` : at >= 0 ? `to'plamda emas, keyingi oraliq ${fmt(S[2 * at])} dan boshlanadi` : "to'plamda emas");
+};
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+const viewer = InputViewer.create($("inview"), { stats: (t) => `${t.split("\n").filter((x) => / if /.test(x)).length} ta shartli qator` });
+for (const k of Object.keys(DATASETS)) $("ds-" + k).onclick = () => load(k, false);
+load("input", true);
+setLang(lang);
+addEventListener("resize", () => (dirty = true));
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

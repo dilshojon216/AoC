@@ -10,70 +10,76 @@
 <line x1="70" x2="940" y1="303.3" y2="303.3" stroke="#ffffff22"/><text x="62" y="307.3" text-anchor="end" font-size="12" fill="#94a3b8">10</text>
 <line x1="70" x2="940" y1="196.7" y2="196.7" stroke="#ffffff22"/><text x="62" y="200.7" text-anchor="end" font-size="12" fill="#94a3b8">100</text>
 <line x1="70" x2="940" y1="90.0" y2="90.0" stroke="#ffffff22"/><text x="62" y="94.0" text-anchor="end" font-size="12" fill="#94a3b8">1,000</text>
-<rect x="77.9" y="345.0" width="11.7" height="65.0" fill="#dea584"><title>1-kun Rust: 4 ms</title></rect>
-<rect x="90.6" y="330.3" width="11.7" height="79.7" fill="#00add8"><title>1-kun Go: 6 ms</title></rect>
-<rect x="103.2" y="224.2" width="11.7" height="185.8" fill="#ed8b00"><title>1-kun Java: 55 ms</title></rect>
-<rect x="115.9" y="257.9" width="11.7" height="152.1" fill="#4b8bbe"><title>1-kun Python: 27 ms</title></rect>
-<rect x="128.5" y="240.2" width="11.7" height="169.8" fill="#f1e05a"><title>1-kun JavaScript: 39 ms</title></rect>
-<text x="109.5" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">1</text>
-<rect x="157.0" y="355.0" width="11.7" height="55.0" fill="#dea584"><title>2-kun Rust: 3 ms</title></rect>
-<rect x="169.7" y="345.2" width="11.7" height="64.8" fill="#00add8"><title>2-kun Go: 4 ms</title></rect>
-<rect x="182.3" y="226.8" width="11.7" height="183.2" fill="#ed8b00"><title>2-kun Java: 52 ms</title></rect>
-<rect x="195.0" y="256.9" width="11.7" height="153.1" fill="#4b8bbe"><title>2-kun Python: 27 ms</title></rect>
-<rect x="207.6" y="239.9" width="11.7" height="170.1" fill="#f1e05a"><title>2-kun JavaScript: 39 ms</title></rect>
-<text x="188.6" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">2</text>
-<rect x="236.1" y="210.0" width="11.7" height="200.0" fill="#dea584"><title>3-kun Rust: 75 ms</title></rect>
-<rect x="248.7" y="294.1" width="11.7" height="115.9" fill="#00add8"><title>3-kun Go: 12 ms</title></rect>
-<rect x="261.4" y="211.1" width="11.7" height="198.9" fill="#ed8b00"><title>3-kun Java: 73 ms</title></rect>
-<rect x="274.1" y="160.9" width="11.7" height="249.1" fill="#4b8bbe"><title>3-kun Python: 216 ms</title></rect>
-<rect x="286.7" y="175.8" width="11.7" height="234.2" fill="#f1e05a"><title>3-kun JavaScript: 157 ms</title></rect>
-<text x="267.7" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">3</text>
-<rect x="315.2" y="352.1" width="11.7" height="57.9" fill="#dea584"><title>4-kun Rust: 3 ms</title></rect>
-<rect x="327.8" y="330.2" width="11.7" height="79.8" fill="#00add8"><title>4-kun Go: 6 ms</title></rect>
-<rect x="340.5" y="217.9" width="11.7" height="192.1" fill="#ed8b00"><title>4-kun Java: 63 ms</title></rect>
-<rect x="353.1" y="248.9" width="11.7" height="161.1" fill="#4b8bbe"><title>4-kun Python: 32 ms</title></rect>
-<rect x="365.8" y="234.7" width="11.7" height="175.3" fill="#f1e05a"><title>4-kun JavaScript: 44 ms</title></rect>
-<text x="346.8" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">4</text>
-<rect x="394.3" y="317.8" width="11.7" height="92.2" fill="#dea584"><title>5-kun Rust: 7 ms</title></rect>
-<rect x="406.9" y="311.4" width="11.7" height="98.6" fill="#00add8"><title>5-kun Go: 8 ms</title></rect>
-<rect x="419.6" y="211.5" width="11.7" height="198.5" fill="#ed8b00"><title>5-kun Java: 73 ms</title></rect>
-<rect x="432.2" y="235.5" width="11.7" height="174.5" fill="#4b8bbe"><title>5-kun Python: 43 ms</title></rect>
-<rect x="444.9" y="225.7" width="11.7" height="184.3" fill="#f1e05a"><title>5-kun JavaScript: 53 ms</title></rect>
-<text x="425.9" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">5</text>
-<rect x="473.4" y="326.0" width="11.7" height="84.0" fill="#dea584"><title>6-kun Rust: 6 ms</title></rect>
-<rect x="486.0" y="325.4" width="11.7" height="84.6" fill="#00add8"><title>6-kun Go: 6 ms</title></rect>
-<rect x="498.7" y="204.5" width="11.7" height="205.5" fill="#ed8b00"><title>6-kun Java: 84 ms</title></rect>
-<rect x="511.3" y="249.4" width="11.7" height="160.6" fill="#4b8bbe"><title>6-kun Python: 32 ms</title></rect>
-<rect x="524.0" y="231.3" width="11.7" height="178.7" fill="#f1e05a"><title>6-kun JavaScript: 47 ms</title></rect>
-<text x="505.0" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">6</text>
-<rect x="552.5" y="316.3" width="11.7" height="93.7" fill="#dea584"><title>7-kun Rust: 8 ms</title></rect>
-<rect x="565.1" y="300.6" width="11.7" height="109.4" fill="#00add8"><title>7-kun Go: 11 ms</title></rect>
-<rect x="577.8" y="204.7" width="11.7" height="205.3" fill="#ed8b00"><title>7-kun Java: 84 ms</title></rect>
-<rect x="590.4" y="241.1" width="11.7" height="168.9" fill="#4b8bbe"><title>7-kun Python: 38 ms</title></rect>
-<rect x="603.1" y="219.4" width="11.7" height="190.6" fill="#f1e05a"><title>7-kun JavaScript: 61 ms</title></rect>
-<text x="584.1" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">7</text>
-<rect x="631.5" y="350.1" width="11.7" height="59.9" fill="#dea584"><title>8-kun Rust: 4 ms</title></rect>
-<rect x="644.2" y="352.0" width="11.7" height="58.0" fill="#00add8"><title>8-kun Go: 4 ms</title></rect>
-<rect x="656.9" y="220.1" width="11.7" height="189.9" fill="#ed8b00"><title>8-kun Java: 60 ms</title></rect>
-<rect x="669.5" y="258.1" width="11.7" height="151.9" fill="#4b8bbe"><title>8-kun Python: 27 ms</title></rect>
-<rect x="682.2" y="239.0" width="11.7" height="171.0" fill="#f1e05a"><title>8-kun JavaScript: 40 ms</title></rect>
-<text x="663.2" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">8</text>
-<rect x="710.6" y="317.4" width="11.7" height="92.6" fill="#dea584"><title>9-kun Rust: 7 ms</title></rect>
-<rect x="723.3" y="297.4" width="11.7" height="112.6" fill="#00add8"><title>9-kun Go: 11 ms</title></rect>
-<rect x="735.9" y="199.5" width="11.7" height="210.5" fill="#ed8b00"><title>9-kun Java: 94 ms</title></rect>
-<rect x="748.6" y="161.6" width="11.7" height="248.4" fill="#4b8bbe"><title>9-kun Python: 213 ms</title></rect>
-<rect x="761.3" y="200.7" width="11.7" height="209.3" fill="#f1e05a"><title>9-kun JavaScript: 92 ms</title></rect>
-<text x="742.3" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">9</text>
-<rect x="789.7" y="237.4" width="11.7" height="172.6" fill="#dea584"><title>10-kun Rust: 41 ms</title></rect>
-<rect x="802.4" y="226.8" width="11.7" height="183.2" fill="#00add8"><title>10-kun Go: 52 ms</title></rect>
-<rect x="815.0" y="159.3" width="11.7" height="250.7" fill="#ed8b00"><title>10-kun Java: 224 ms</title></rect>
-<rect x="827.7" y="123.8" width="11.7" height="286.2" fill="#4b8bbe"><title>10-kun Python: 482 ms</title></rect>
-<rect x="840.3" y="177.1" width="11.7" height="232.9" fill="#f1e05a"><title>10-kun JavaScript: 153 ms</title></rect>
-<text x="821.4" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">10</text>
-<rect x="868.8" y="305.9" width="11.7" height="104.1" fill="#dea584"><title>11-kun Rust: 9 ms</title></rect>
-<rect x="881.5" y="273.5" width="11.7" height="136.5" fill="#00add8"><title>11-kun Go: 19 ms</title></rect>
-<rect x="894.1" y="197.0" width="11.7" height="213.0" fill="#ed8b00"><title>11-kun Java: 99 ms</title></rect>
-<rect x="906.8" y="164.4" width="11.7" height="245.6" fill="#4b8bbe"><title>11-kun Python: 201 ms</title></rect>
-<rect x="919.4" y="176.4" width="11.7" height="233.6" fill="#f1e05a"><title>11-kun JavaScript: 155 ms</title></rect>
-<text x="900.5" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">11</text>
+<rect x="77.2" y="338.2" width="10.6" height="71.8" fill="#dea584"><title>1-kun Rust: 5 ms</title></rect>
+<rect x="88.8" y="327.6" width="10.6" height="82.4" fill="#00add8"><title>1-kun Go: 6 ms</title></rect>
+<rect x="100.5" y="221.7" width="10.6" height="188.3" fill="#ed8b00"><title>1-kun Java: 58 ms</title></rect>
+<rect x="112.0" y="257.5" width="10.6" height="152.5" fill="#4b8bbe"><title>1-kun Python: 27 ms</title></rect>
+<rect x="123.7" y="240.3" width="10.6" height="169.7" fill="#f1e05a"><title>1-kun JavaScript: 39 ms</title></rect>
+<text x="106.2" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">1</text>
+<rect x="149.8" y="346.4" width="10.6" height="63.6" fill="#dea584"><title>2-kun Rust: 4 ms</title></rect>
+<rect x="161.3" y="346.6" width="10.6" height="63.4" fill="#00add8"><title>2-kun Go: 4 ms</title></rect>
+<rect x="172.9" y="229.5" width="10.6" height="180.5" fill="#ed8b00"><title>2-kun Java: 49 ms</title></rect>
+<rect x="184.6" y="259.1" width="10.6" height="150.9" fill="#4b8bbe"><title>2-kun Python: 26 ms</title></rect>
+<rect x="196.2" y="240.6" width="10.6" height="169.4" fill="#f1e05a"><title>2-kun JavaScript: 39 ms</title></rect>
+<text x="178.8" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">2</text>
+<rect x="222.2" y="212.5" width="10.6" height="197.5" fill="#dea584"><title>3-kun Rust: 71 ms</title></rect>
+<rect x="233.8" y="296.1" width="10.6" height="113.9" fill="#00add8"><title>3-kun Go: 12 ms</title></rect>
+<rect x="245.4" y="210.8" width="10.6" height="199.2" fill="#ed8b00"><title>3-kun Java: 74 ms</title></rect>
+<rect x="257.1" y="159.5" width="10.6" height="250.5" fill="#4b8bbe"><title>3-kun Python: 223 ms</title></rect>
+<rect x="268.6" y="175.2" width="10.6" height="234.8" fill="#f1e05a"><title>3-kun JavaScript: 159 ms</title></rect>
+<text x="251.2" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">3</text>
+<rect x="294.8" y="351.4" width="10.6" height="58.6" fill="#dea584"><title>4-kun Rust: 4 ms</title></rect>
+<rect x="306.4" y="330.1" width="10.6" height="79.9" fill="#00add8"><title>4-kun Go: 6 ms</title></rect>
+<rect x="317.9" y="217.2" width="10.6" height="192.8" fill="#ed8b00"><title>4-kun Java: 64 ms</title></rect>
+<rect x="329.6" y="247.3" width="10.6" height="162.7" fill="#4b8bbe"><title>4-kun Python: 34 ms</title></rect>
+<rect x="341.1" y="235.4" width="10.6" height="174.6" fill="#f1e05a"><title>4-kun JavaScript: 43 ms</title></rect>
+<text x="323.8" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">4</text>
+<rect x="367.2" y="316.7" width="10.6" height="93.3" fill="#dea584"><title>5-kun Rust: 7 ms</title></rect>
+<rect x="378.9" y="314.6" width="10.6" height="95.4" fill="#00add8"><title>5-kun Go: 8 ms</title></rect>
+<rect x="390.4" y="212.8" width="10.6" height="197.2" fill="#ed8b00"><title>5-kun Java: 71 ms</title></rect>
+<rect x="402.1" y="235.7" width="10.6" height="174.3" fill="#4b8bbe"><title>5-kun Python: 43 ms</title></rect>
+<rect x="413.6" y="226.7" width="10.6" height="183.3" fill="#f1e05a"><title>5-kun JavaScript: 52 ms</title></rect>
+<text x="396.2" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">5</text>
+<rect x="439.8" y="326.6" width="10.6" height="83.4" fill="#dea584"><title>6-kun Rust: 6 ms</title></rect>
+<rect x="451.4" y="320.0" width="10.6" height="90.0" fill="#00add8"><title>6-kun Go: 7 ms</title></rect>
+<rect x="462.9" y="205.9" width="10.6" height="204.1" fill="#ed8b00"><title>6-kun Java: 82 ms</title></rect>
+<rect x="474.6" y="249.1" width="10.6" height="160.9" fill="#4b8bbe"><title>6-kun Python: 32 ms</title></rect>
+<rect x="486.1" y="231.0" width="10.6" height="179.0" fill="#f1e05a"><title>6-kun JavaScript: 48 ms</title></rect>
+<text x="468.8" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">6</text>
+<rect x="512.2" y="315.8" width="10.6" height="94.2" fill="#dea584"><title>7-kun Rust: 8 ms</title></rect>
+<rect x="523.9" y="301.7" width="10.6" height="108.3" fill="#00add8"><title>7-kun Go: 10 ms</title></rect>
+<rect x="535.5" y="205.7" width="10.6" height="204.3" fill="#ed8b00"><title>7-kun Java: 82 ms</title></rect>
+<rect x="547.0" y="239.6" width="10.6" height="170.4" fill="#4b8bbe"><title>7-kun Python: 40 ms</title></rect>
+<rect x="558.6" y="219.3" width="10.6" height="190.7" fill="#f1e05a"><title>7-kun JavaScript: 61 ms</title></rect>
+<text x="541.2" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">7</text>
+<rect x="584.8" y="352.6" width="10.6" height="57.4" fill="#dea584"><title>8-kun Rust: 3 ms</title></rect>
+<rect x="596.4" y="349.7" width="10.6" height="60.3" fill="#00add8"><title>8-kun Go: 4 ms</title></rect>
+<rect x="608.0" y="220.6" width="10.6" height="189.4" fill="#ed8b00"><title>8-kun Java: 60 ms</title></rect>
+<rect x="619.5" y="258.6" width="10.6" height="151.4" fill="#4b8bbe"><title>8-kun Python: 26 ms</title></rect>
+<rect x="631.1" y="241.8" width="10.6" height="168.2" fill="#f1e05a"><title>8-kun JavaScript: 38 ms</title></rect>
+<text x="613.8" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">8</text>
+<rect x="657.2" y="319.8" width="10.6" height="90.2" fill="#dea584"><title>9-kun Rust: 7 ms</title></rect>
+<rect x="668.9" y="302.8" width="10.6" height="107.2" fill="#00add8"><title>9-kun Go: 10 ms</title></rect>
+<rect x="680.5" y="200.1" width="10.6" height="209.9" fill="#ed8b00"><title>9-kun Java: 93 ms</title></rect>
+<rect x="692.0" y="160.8" width="10.6" height="249.2" fill="#4b8bbe"><title>9-kun Python: 217 ms</title></rect>
+<rect x="703.6" y="200.8" width="10.6" height="209.2" fill="#f1e05a"><title>9-kun JavaScript: 92 ms</title></rect>
+<text x="686.2" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">9</text>
+<rect x="729.8" y="237.0" width="10.6" height="173.0" fill="#dea584"><title>10-kun Rust: 42 ms</title></rect>
+<rect x="741.4" y="225.7" width="10.6" height="184.3" fill="#00add8"><title>10-kun Go: 53 ms</title></rect>
+<rect x="753.0" y="165.0" width="10.6" height="245.0" fill="#ed8b00"><title>10-kun Java: 198 ms</title></rect>
+<rect x="764.5" y="120.1" width="10.6" height="289.9" fill="#4b8bbe"><title>10-kun Python: 522 ms</title></rect>
+<rect x="776.1" y="170.7" width="10.6" height="239.3" fill="#f1e05a"><title>10-kun JavaScript: 175 ms</title></rect>
+<text x="758.8" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">10</text>
+<rect x="802.2" y="308.6" width="10.6" height="101.4" fill="#dea584"><title>11-kun Rust: 9 ms</title></rect>
+<rect x="813.9" y="274.5" width="10.6" height="135.5" fill="#00add8"><title>11-kun Go: 19 ms</title></rect>
+<rect x="825.5" y="196.5" width="10.6" height="213.5" fill="#ed8b00"><title>11-kun Java: 100 ms</title></rect>
+<rect x="837.0" y="164.2" width="10.6" height="245.8" fill="#4b8bbe"><title>11-kun Python: 201 ms</title></rect>
+<rect x="848.6" y="182.1" width="10.6" height="227.9" fill="#f1e05a"><title>11-kun JavaScript: 137 ms</title></rect>
+<text x="831.2" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">11</text>
+<rect x="874.8" y="250.6" width="10.6" height="159.4" fill="#dea584"><title>12-kun Rust: 31 ms</title></rect>
+<rect x="886.4" y="226.7" width="10.6" height="183.3" fill="#00add8"><title>12-kun Go: 52 ms</title></rect>
+<rect x="898.0" y="182.0" width="10.6" height="228.0" fill="#ed8b00"><title>12-kun Java: 137 ms</title></rect>
+<rect x="909.5" y="124.5" width="10.6" height="285.5" fill="#4b8bbe"><title>12-kun Python: 475 ms</title></rect>
+<rect x="921.1" y="153.0" width="10.6" height="257.0" fill="#f1e05a"><title>12-kun JavaScript: 256 ms</title></rect>
+<text x="903.8" y="428" text-anchor="middle" font-size="12" fill="#cbd5e1">12</text>
 <text x="480.0" y="448" text-anchor="middle" font-size="12" fill="#94a3b8">kun</text></svg>

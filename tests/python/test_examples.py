@@ -78,6 +78,39 @@ class Examples2026(unittest.TestCase):
         # 2026 ga olib keladiganlar: 2025, 2026, 2974, 2975
         self.assertEqual(day.solution2(["acc = 5000 - acc if acc > 2500", "acc = acc + 1 if acc < 2026"]), 4)
 
+    def test_day12(self):
+        # o'zim tuzgan kichik sxema: 2 xona, 5x5
+        data = [
+            "Room \"T\":",
+            "",
+            "TTTAT",
+            "TTATA",
+            "TTATT",
+            "AATTT",
+            "TTAAA",
+            "",
+            "##.##",
+            "##.##",
+            ".....",
+            "##.##",
+            "##.##",
+            "",
+            "Room \"A\":",
+            "",
+            "ATATT",
+            "TTAAA",
+            "TATAT",
+            "TTATT",
+            "TTTTA",
+            "",
+            "##.##",
+            "#...#",
+            "..#..",
+            "#...#",
+            "##.##",
+        ]
+        self.assertEqual(load(2026, 12).solution1(data), 10742186)
+
 
 if __name__ == "__main__":
     unittest.main()

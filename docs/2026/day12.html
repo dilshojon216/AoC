@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 · Day 12 · Unfathomable Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e7ebee;
+  --panel: #f6f8f9;
+  --ink: #1b2328;
+  --muted: #5b6871;
+  --line: #c6cfd5;
+  --bar: #9eabb4;
+  --amber: #b86f00;
+  --amber-soft: #f3dfbf;
+  --cold: #2d6c8c;
+  --cold-soft: #d3e5ee;
+  --good: #2f7d4a;
+  --good-soft: #d6ecdc;
+  --bad: #b23a3a;
+  --bad-soft: #f3d6d6;
+  --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+    --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+    --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --panel: #1b2227; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --bar: #4b5964;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; --cold-soft: #17303c;
+  --good: #6cc68a; --good-soft: #173323; --bad: #ec7d7d; --bad-soft: #3d1c1c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 22px; min-width: 0; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 84px); line-height: .9; margin: 0; letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 span { color: var(--amber); }
+.lede { margin: 6px 0 0; max-width: 66ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.rail { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--line); }
+button {
+  font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; min-width: 128px; }
+.speed { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.speed input { width: 140px; accent-color: var(--amber); }
+.speed output { min-width: 7ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 6px 10px; background: var(--panel); border-radius: 0 6px 6px 0; }
+.note b { color: var(--ink); }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.stage-head h2 { margin: 0; font: 600 15px var(--body); }
+.stats { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.crate { border: 2px solid var(--c); border-radius: 8px; background: var(--panel); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.crate-head h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .02em; color: var(--c); }
+.crate-head small { color: var(--muted); font-size: 13px; }
+.pill { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--soft); color: var(--c); }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big.wait { color: var(--muted); }
+.sub { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.part1 { --c: var(--amber); --soft: var(--amber-soft); }
+.part2 { --c: var(--cold); --soft: var(--cold-soft); }
+
+.algo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .algo { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font: 600 15px var(--body); }
+.tabs button { padding: 4px 12px; font-size: 13px; }
+pre.code { margin: 0; font: 12.5px/1.65 var(--mono); overflow-x: auto; max-height: 560px; overflow-y: auto; }
+pre.code div { padding: 0 10px; border-radius: 4px; white-space: pre; transition: background .15s; }
+pre.code div.cm { color: var(--muted); }
+pre.code div.on { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+pre.code div.on.on2 { background: var(--cold-soft); box-shadow: inset 3px 0 0 var(--cold); }
+.caption { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--bg); min-height: 3.2em; overflow-wrap: anywhere; }
+.caption code, footer code, .note code { font-family: var(--mono); font-size: 13px; }
+.mem { font-family: var(--mono); font-size: 13px; display: grid; gap: 8px; }
+.var { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.var > span:first-child { color: var(--c); font-weight: 600; min-width: 8ch; }
+.var > span + span { overflow-wrap: anywhere; }
+.var small { color: var(--muted); font-family: var(--body); }
+.kv { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.kv span.hot { border-color: var(--amber); background: var(--amber-soft); font-weight: 600; }
+.kv span.cold { border-color: var(--cold); background: var(--cold-soft); font-weight: 600; }
+.kv span.dim { opacity: .55; }
+.lessons { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.lessons h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .01em; text-wrap: balance; }
+.lessons ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 75ch; }
+.lessons li::marker { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+.lessons code { font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+@media (max-width: 560px) {
+  .speed input { width: 110px; }
+  pre.code { font-size: 11.5px; }
+}
+.inview { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.inview > summary { cursor: pointer; padding: 12px 16px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; list-style: none; }
+.inview > summary::-webkit-details-marker { display: none; }
+.inview > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+.inview-title { font: 600 15px var(--body); display: inline-flex; gap: 8px; align-items: baseline; }
+.inview-title::before { content: "▸"; color: var(--amber); display: inline-block; transition: transform .15s; }
+.inview[open] .inview-title::before { transform: rotate(90deg); }
+.inview-stats { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inview-body { border-top: 1px solid var(--line); display: grid; gap: 8px; padding: 10px 12px 12px; }
+.inview-tools { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.inview-tools button { padding: 4px 10px; font-size: 13px; }
+.inview-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.inview-tools input { accent-color: var(--amber); }
+.inview-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.inview-lines { max-height: 320px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 0; }
+.inview-row { display: grid; grid-template-columns: 7ch max-content; gap: 12px; padding: 0 10px; white-space: pre; }
+.inview-row > span:first-child { color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
+.inview-row.cur { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.inview-row mark { background: var(--amber); color: var(--bg); border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .inview-title::before { transition: none; } }
+
+/* Layout: sarlavha → boshqaruv → input → satr yoki sakrashlar + qadam paneli → kod → javoblar → xulosa */
+.stage.p1 { --c: var(--amber); --soft: var(--amber-soft); }
+.stage.p2 { --c: var(--cold); --soft: var(--cold-soft); }
+.board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .board { grid-template-columns: minmax(0, 1fr); } }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
+.tape { position: relative; font: 13px/1.75 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 0; max-height: 380px; min-height: 140px; overflow: auto; }
+.tape div { display: grid; grid-template-columns: 6ch max-content; gap: 10px; padding: 0 10px; white-space: pre; }
+.tape div > span:first-child { color: var(--muted); text-align: right; user-select: none; }
+.tape i { font-style: normal; }
+.tape i.seed { color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tape i.src { background: var(--amber-soft); }
+.tape i.new { background: var(--amber); color: var(--bg); }
+.tape i.pw { background: var(--good-soft); box-shadow: inset 0 -2px 0 var(--good); }
+.tape i.pw.new { background: var(--good); }
+.mirror { font: 13px/1.7 var(--mono); overflow-wrap: anywhere; color: var(--muted); }
+.mirror b { color: var(--ink); }
+.axis { width: 100%; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.axis text { font: 15px var(--mono); fill: var(--muted); }
+.hops { overflow-x: auto; }
+.hops table { border-collapse: collapse; width: 100%; font: 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+.hops th, .hops td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.hops th { color: var(--muted); font-weight: 600; }
+.hops tr.cur td { background: var(--cold-soft); }
+.cells { display: flex; flex-wrap: wrap; gap: 4px; font: 600 17px var(--mono); }
+.cells span { width: 1.7em; text-align: center; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 2px 0; }
+.cells span.got { border-color: var(--cold); }
+.cells span.cur { background: var(--cold); border-color: var(--cold); color: var(--bg); }
+.steps { font: 600 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; display: flex; gap: 6px; flex-wrap: wrap; }
+.steps span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); }
+.steps span.on { border-color: var(--c); background: var(--soft); color: var(--ink); }
+.steps span.done { color: var(--ink); }
+.say { font-size: 14.5px; padding: 12px 14px; border-radius: 6px; background: var(--bg); min-height: 6.4em; overflow-wrap: anywhere; }
+.say b { color: var(--ink); }
+.say code { font-family: var(--mono); font-size: 13px; }
+.legend { display: flex; align-items: center; gap: 10px 14px; font: 12px var(--mono); color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.find { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font: 13px var(--mono); }
+.find input { width: 18ch; max-width: 100%; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.found { font: 13px var(--mono); color: var(--muted); min-height: 2.9em; overflow-wrap: anywhere; }
+.sub b { color: var(--ink); }
+.big { text-transform: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { pre.code div { transition: none; } }
+pre.code { position: relative; }
+.lede code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+/* 11-kun: son o'qi va oraliqlar */
+.boardwrap { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow: hidden; }
+.boardwrap canvas { display: block; margin: 0 auto; cursor: crosshair; max-width: 100%; }
+.kv span.good { border-color: var(--good); background: var(--good-soft); font-weight: 600; }
+.mem code, .var code { font-family: var(--mono); font-size: 12.5px; }
+.factors b.now { color: var(--c); }
+
+/* 12-kun: xonalar, kengayish, matritsalar */
+.pick { display: inline-flex; align-items: center; gap: 8px; font: 13px var(--mono); color: var(--muted); }
+select { font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; max-width: 100%; }
+select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.twin { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; align-items: start; }
+.twin figure { margin: 0; display: grid; gap: 6px; justify-items: center; min-width: 0; }
+.twin figcaption { font: 12px var(--mono); color: var(--muted); text-align: center; }
+.twin canvas { display: block; width: 100%; max-width: 330px; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.mcard { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg); overflow-x: auto; min-width: 0; }
+.mcard h4 { margin: 0 0 6px; font: 600 12px var(--mono); color: var(--muted); }
+.mcard.last { border-color: var(--amber); }
+table.mx { border-collapse: collapse; font: 12px var(--mono); font-variant-numeric: tabular-nums; width: 100%; }
+table.mx th, table.mx td { padding: 3px 7px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.mx th { color: var(--muted); font-weight: 600; }
+table.mx td.row { background: var(--cold-soft); }
+table.mx td.hot { background: var(--amber-soft); font-weight: 600; }
+table.mx td.good { background: var(--good-soft); font-weight: 600; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; max-width: 78ch; }
+.hint code, .hint b { color: var(--ink); }
+.hint code { font-family: var(--mono); font-size: 13px; }
+.expand canvas { display: block; margin: 0 auto; max-width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.checks { font: 13px var(--mono); border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.checks th, .checks td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.checks th { color: var(--muted); font-weight: 600; }
+.checks td.ok { color: var(--good); font-weight: 600; }
+.checks td.no { color: var(--bad); font-weight: 600; }
+.board canvas#board { cursor: default; }
+</style>
+</head>
+<body>
+<nav class="sitenav" style="max-width:1080px;margin:0 auto 14px;display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono)"><a href="../index.html" style="color:var(--muted)">← Bosh sahifa</a><a href="https://github.com/dilshojon216/AoC" style="color:var(--muted)">GitHub kodi</a><span style="color:var(--muted)">Ma'lumotlar sintetik (demo)</span></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Advent of Code 2026 · Day 12</div>
+    <h1>Unfathomable <span>Workshop</span></h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <div class="rail" role="toolbar" aria-label="Tanlov">
+    <label class="pick" for="room">Xona turi <select id="room"></select></label>
+    <div class="seg" role="group" aria-label="Kompozitsiya darajasi" id="levels"></div>
+    <div class="seg" role="group" aria-label="Manba eshik" id="doors"></div>
+  </div>
+  <div class="rail" role="toolbar" aria-label="Animatsiya">
+    <button id="play" class="primary" type="button">O'ynatish</button>
+    <button id="step" type="button">+1 qadam</button>
+    <button id="layer" type="button">+1 daraja</button>
+    <button id="finish" type="button">Oxiriga</button>
+    <label class="speed" for="speed">Tezlik <input id="speed" type="range" min="0" max="100" value="40"> <output id="speed-out">5/s</output></label>
+  </div>
+
+  <details class="inview" id="inview"></details>
+
+  <section class="panel" aria-label="Xona turlari">
+    <div class="panel-head"><h2>1. Xona turlari: ikkita jadval</h2><span class="pill part1" id="types-pill" style="--c:var(--amber);--soft:var(--amber-soft)"></span></div>
+    <p class="hint">Har bir tur ikki xil ko'rinishda beriladi. <b>Nomlar jadvali</b> (rekursiv rejim): har katakda boshqa (yoki shu) xonaning nomi. <b>Reja</b> (oddiy rejim): devor <code>#</code> va bo'sh joy <code>.</code>; har tomonning o'rtasida bittadan eshik (sariq katak).</p>
+    <div class="twin">
+      <figure><canvas id="cv-names" role="img" aria-label="Nomlar jadvali"></canvas><figcaption>nomlar jadvali</figcaption></figure>
+      <figure><canvas id="cv-plan" role="img" aria-label="Oddiy xona rejasi"></canvas><figcaption>oddiy rejim: devor / bo'sh</figcaption></figure>
+      <div class="side"><div class="mem" id="leaf-info"></div></div>
+    </div>
+  </section>
+
+  <section class="panel expand" aria-label="Kengayish">
+    <div class="panel-head"><h2>2. Kengayish: nomlardan ulkan labirintgacha</h2>
+      <div class="rail"><div class="seg" id="exp-mode" role="group" aria-label="Ko'rinish"><button id="mode-names" type="button" aria-pressed="true">Nomlar</button><button id="mode-maze" type="button" aria-pressed="false">Labirint</button></div>
+      <div class="seg" id="exp-levels" role="group" aria-label="Kengayish soni"></div></div></div>
+    <p class="hint" id="exp-hint"></p>
+    <canvas id="cv-exp" role="img" aria-label="Kengaytirilgan jadval"></canvas>
+  </section>
+
+  <section class="stage p1" id="stage" aria-label="Animatsiya">
+    <div class="stage-head">
+      <h2 id="stage-title">Dijkstra</h2>
+      <div class="stats">
+        <span>daraja: <b id="st-lvl">1</b></span>
+        <span>qadam: <b id="st-i">0</b> / <b id="st-n">0</b></span>
+        <span>tugun: <b id="st-k">0</b> / <b id="st-m">0</b></span>
+        <span>masofa: <b id="st-d">0</b></span>
+      </div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="board">
+      <div class="side">
+        <div class="boardwrap"><canvas id="board" role="img" aria-label="Kompozit xona: kataklar, eshiklar va Dijkstra masofalari"></canvas></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="side">
+        <div class="steps" id="steps" aria-hidden="true"></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="mem" id="mem"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="algo" aria-label="Algoritm qadamma-qadam">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Kod: hozir qaysi qator ishlayapti</h2>
+        <div class="seg tabs" role="group" aria-label="Til">
+          <button id="lang-java" type="button" aria-pressed="false">Java</button>
+          <button id="lang-python" type="button" aria-pressed="true">Python</button>
+          <button id="lang-go" type="button" aria-pressed="false">Go</button>
+          <button id="lang-rust" type="button" aria-pressed="false">Rust</button>
+          <button id="lang-javascript" type="button" aria-pressed="false">JavaScript</button>
+        </div>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel part1" id="mem-panel">
+      <div class="panel-head"><h2>Hisob-kitob</h2><span class="pill" id="phase">boshlash</span></div>
+      <div class="mem" id="calc"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Matritsalar">
+    <div class="panel-head"><h2>3. Markaziy eshiklar matritsasi: daraja bo'yicha</h2></div>
+    <p class="hint" id="mats-hint"></p>
+    <div class="mats" id="mats"></div>
+  </section>
+
+  <section class="answers">
+    <article class="crate part1">
+      <div class="crate-head"><h3>Javob</h3><small>chap markaz → o'ng markaz</small><span class="pill" id="p1-pill">jarayonda</span></div>
+      <div class="big wait" id="p1-val">—</div>
+      <div class="sub" id="p1-sub"></div>
+    </article>
+    <article class="crate part2">
+      <div class="crate-head"><h3>Tekshiruv</h3><small>to'g'ridan-to'g'ri BFS</small><span class="pill" id="p2-pill">kutilmoqda</span></div>
+      <div id="checks" class="hops"></div>
+      <div class="sub" id="p2-sub"></div>
+    </article>
+  </section>
+
+  <section class="lessons" aria-label="Xulosa">
+    <h2>Xulosa: bu masaladan nimalarni o'rgandik</h2>
+    <ol id="lessons-list"></ol>
+  </section>
+
+  <footer><kbd>Space</kbd> o'ynatish yoki pauza, <kbd>→</kbd> bitta qadam. Yuqoridagi tugmalar bilan xona turini, kompozitsiya darajasini va manba eshikni tanlang.</footer>
+</div>
+
+<script>
+const InputViewer = (() => {
+  const CHUNK = 64; // bir qatorli uzun input shu uzunlikdagi bo'laklarga bo'linadi
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function create(root, opts = {}) {
+    root.innerHTML = `
+      <summary><span class="inview-title">${opts.title || "Input"}</span><span class="inview-stats"></span></summary>
+      <div class="inview-body">
+        <div class="inview-tools">
+          <button type="button" data-act="copy">Nusxa olish</button>
+          <label><input type="checkbox" data-act="follow" checked> Joriy qatorni kuzatish</label>
+          <span class="inview-pos"></span>
+        </div>
+        <div class="inview-lines" tabindex="0" aria-label="Input matni"></div>
+      </div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const box = $(".inview-lines"), stats = $(".inview-stats"), pos = $(".inview-pos"), copyBtn = $('[data-act="copy"]');
+    let text = "", rows = [], chunked = false, want = null, shown = null, queued = false, curEl = null;
+
+    function render() {
+      const lines = text.replace(/\n$/, "").split("\n");
+      chunked = lines.length === 1 && lines[0].length > 200;
+      rows = [];
+      if (chunked) for (let i = 0; i < lines[0].length; i += CHUNK) rows.push({ label: i, text: lines[0].slice(i, i + CHUNK) });
+      else lines.forEach((t, i) => rows.push({ label: i + 1, text: t }));
+      box.innerHTML = rows.map(r => `<div class="inview-row"><span>${r.label}</span><span>${esc(r.text) || " "}</span></div>`).join("");
+      const extra = opts.stats ? " · " + opts.stats(text) : "";
+      stats.textContent = chunked
+        ? `1 qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`
+        : `${lines.length} qator · ${text.length.toLocaleString("en").replace(/,/g, " ")} belgi${extra}`;
+      curEl = null; shown = null;
+      schedule();
+    }
+
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+
+    function apply() {
+      queued = false;
+      const key = want ? want.line + ":" + want.col : "none";
+      if (key === shown) return;
+      shown = key;
+      if (curEl) { curEl.classList.remove("cur"); if (curEl.dataset.marked) { curEl.lastChild.innerHTML = esc(curEl.dataset.marked) || " "; delete curEl.dataset.marked; } curEl = null; }
+      if (!want) { pos.textContent = ""; return; }
+      let ri, ci = null;
+      if (chunked) { const c = want.col ?? 0; ri = Math.floor(c / CHUNK); ci = c % CHUNK; }
+      else { ri = want.line; ci = want.col; }
+      const el = box.children[ri];
+      if (!el) return;
+      el.classList.add("cur");
+      if (ci != null && ci < rows[ri].text.length) {
+        const t = rows[ri].text;
+        el.dataset.marked = t;
+        el.lastChild.innerHTML = esc(t.slice(0, ci)) + "<mark>" + esc(t[ci]) + "</mark>" + esc(t.slice(ci + 1));
+      }
+      curEl = el;
+      pos.textContent = chunked ? `belgi ${(want.col ?? 0) + 1} / ${text.length}` : `qator ${want.line + 1} / ${rows.length}`;
+      if (root.open && $('[data-act="follow"]').checked) {
+        // faqat panel ichini aylantiramiz, butun sahifani emas
+        const top = el.offsetTop - box.offsetTop, h = box.clientHeight;
+        if (top < box.scrollTop + 20 || top > box.scrollTop + h - 40) box.scrollTop = Math.max(0, top - h / 3);
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      const done = (ok) => { copyBtn.textContent = ok ? "Nusxa olindi" : "Belgilandi, Ctrl/⌘+C bosing"; setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1800); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false); };
+      try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (e) { fallback(); }
+    });
+    root.addEventListener("toggle", () => { shown = null; schedule(); });
+
+    return {
+      setText(t, label) {
+        text = String(t);
+        if (label) root.querySelector(".inview-title").textContent = (opts.title || "Input") + ": " + label;
+        want = null; render();
+      },
+      setCursor(line, col = null) {
+        want = line == null ? null : { line, col };
+        schedule();
+      },
+    };
+  }
+  return { create };
+})();
+
+</script>
+<script>
+// ---------- algoritm ----------
+const START = "T";
+const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
+const DOOR_NAMES = ["yuqori", "pastki", "chap", "o'ng"];
+// eshikdan qo'shni xonaga: [dr, dc, qarshi eshik]
+const STEP = [[-1, 0, DOWN], [1, 0, UP], [0, -1, RIGHT], [0, 1, LEFT]];
+
+// xona nomi -> { names: nomlar jadvali, plan: devor/bo'sh jadvali }
+function parse(lines) {
+  const rooms = {};
+  for (let i = 0; i < lines.length; ) {
+    const line = lines[i].trim();
+    if (!line.startsWith("Room")) { i++; continue; }
+    const name = line.split('"')[1];
+    i += 2;
+    const names = [], plan = [];
+    for (; i < lines.length && lines[i].trim() !== ""; i++) names.push(lines[i].trim());
+    i++;
+    for (; i < lines.length && lines[i].trim() !== ""; i++) plan.push(lines[i].trim());
+    rooms[name] = { names, plan };
+  }
+  return rooms;
+}
+function doorCells(plan) {
+  const n = plan.length;
+  let left = 0, right = 0;
+  for (let r = 0; r < n; r++) {
+    if (plan[r][0] === ".") left = r;
+    if (plan[r][n - 1] === ".") right = r;
+  }
+  return [[0, plan[0].indexOf(".")], [n - 1, plan[n - 1].indexOf(".")], [left, 0], [right, n - 1]];
+}
+// BFS: eshik a dan hamma kataklargacha (-1 — yetib bo'lmaydi); order — navbat tartibi
+function bfsFrom(plan, a) {
+  const n = plan.length, [sr, sc] = doorCells(plan)[a];
+  const dist = new Int32Array(n * n).fill(-1), order = [sr * n + sc];
+  dist[sr * n + sc] = 0;
+  for (let h = 0; h < order.length; h++) {
+    const cur = order[h], r = (cur / n) | 0, c = cur % n;
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < n && nc >= 0 && nc < n && plan[nr][nc] === "." && dist[nr * n + nc] < 0) {
+        dist[nr * n + nc] = dist[cur] + 1;
+        order.push(nr * n + nc);
+      }
+    }
+  }
+  return { dist, order };
+}
+function leafMatrix(plan) {
+  const n = plan.length, doors = doorCells(plan);
+  return [0, 1, 2, 3].map((a) => {
+    const { dist } = bfsFrom(plan, a);
+    return doors.map(([r, c]) => (dist[r * n + c] < 0 ? Infinity : dist[r * n + c]));
+  });
+}
+class Heap {
+  constructor() { this.items = []; }
+  push(item) {
+    const a = this.items; a.push(item);
+    for (let i = a.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (a[p][0] <= a[i][0]) break;
+      [a[p], a[i]] = [a[i], a[p]]; i = p;
+    }
+  }
+  pop() {
+    const a = this.items, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      for (let i = 0; ; ) {
+        let m = i;
+        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && a[c][0] < a[m][0]) m = c;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i], a[m]]; i = m;
+      }
+    }
+    return top;
+  }
+  get size() { return this.items.length; }
+}
+const portsOf = (n) => { const mid = n >> 1; return [mid, (n - 1) * n + mid, mid * n, mid * n + n - 1]; };
+// bitta manba eshikdan Dijkstra: tugunlar (katak, eshik); order — qat'iylashgan tugunlar tartibi
+function dijkstra(names, matrices, s) {
+  const n = names.length, ports = portsOf(n);
+  const dist = new Array(n * n * 4).fill(Infinity), prev = new Int32Array(n * n * 4).fill(-1), order = [];
+  const source = ports[s] * 4 + s;
+  dist[source] = 0;
+  const heap = new Heap(); heap.push([0, source]);
+  while (heap.size) {
+    const [d, node] = heap.pop();
+    if (d > dist[node]) continue;
+    order.push(node);
+    const cell = (node / 4) | 0, door = node % 4, i = (cell / n) | 0, j = cell % n;
+    const matrix = matrices[names[i][j]];
+    for (let other = 0; other < 4; other++) {
+      if (other !== door && d + matrix[door][other] < dist[cell * 4 + other]) {
+        dist[cell * 4 + other] = d + matrix[door][other]; prev[cell * 4 + other] = node;
+        heap.push([dist[cell * 4 + other], cell * 4 + other]);
+      }
+    }
+    const ni = i + STEP[door][0], nj = j + STEP[door][1];
+    if (ni >= 0 && ni < n && nj >= 0 && nj < n) {
+      const next = (ni * n + nj) * 4 + STEP[door][2];
+      if (d + 1 < dist[next]) { dist[next] = d + 1; prev[next] = node; heap.push([d + 1, next]); }
+    }
+  }
+  return { dist, prev, order, ports };
+}
+function compose(names, matrices) {
+  return [0, 1, 2, 3].map((s) => {
+    const { dist, ports } = dijkstra(names, matrices, s);
+    return [0, 1, 2, 3].map((t) => dist[ports[t] * 4 + t]);
+  });
+}
+// levels[0] — oddiy xonalar, levels[l] — l marta kompozitsiya
+function solveAll(rooms, comps) {
+  const levels = [{}];
+  for (const [name, room] of Object.entries(rooms)) levels[0][name] = leafMatrix(room.plan);
+  for (let l = 1; l <= comps; l++) {
+    const cur = {};
+    for (const [name, room] of Object.entries(rooms)) cur[name] = compose(room.names, levels[l - 1]);
+    levels.push(cur);
+  }
+  return { levels, answer: levels[comps][START][LEFT][RIGHT] };
+}
+// tekshiruv: katta labirintni to'g'ridan-to'g'ri qurib, BFS bilan o'lchaymiz
+function expandNames(rooms, grid) {
+  const n = rooms[START].names.length, N = grid.length, out = [];
+  for (let r = 0; r < N * n; r++) {
+    const row = [];
+    for (let c = 0; c < N * n; c++) row.push(rooms[grid[(r / n) | 0][(c / n) | 0]].names[r % n][c % n]);
+    out.push(row);
+  }
+  return out;
+}
+function deployMaze(rooms, comps) {
+  let grid = rooms[START].names.map((r) => r.split(""));
+  for (let k = 1; k < comps; k++) grid = expandNames(rooms, grid);
+  const n = rooms[START].plan.length, G = grid.length, N = G * n, open = new Uint8Array(N * N);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
+    open[r * N + c] = rooms[grid[(r / n) | 0][(c / n) | 0]].plan[r % n][c % n] === "." ? 1 : 0;
+  return { open, N };
+}
+function bruteForce(rooms, comps) {
+  const { open, N } = deployMaze(rooms, comps);
+  const bfs = (sources) => {
+    const dist = new Int32Array(N * N).fill(-1), q = new Int32Array(N * N);
+    let h = 0, t = 0;
+    for (const s of sources) { dist[s] = 0; q[t++] = s; }
+    while (h < t) {
+      const cur = q[h++], r = (cur / N) | 0, c = cur - r * N;
+      if (r > 0 && open[cur - N] && dist[cur - N] < 0) { dist[cur - N] = dist[cur] + 1; q[t++] = cur - N; }
+      if (r < N - 1 && open[cur + N] && dist[cur + N] < 0) { dist[cur + N] = dist[cur] + 1; q[t++] = cur + N; }
+      if (c > 0 && open[cur - 1] && dist[cur - 1] < 0) { dist[cur - 1] = dist[cur] + 1; q[t++] = cur - 1; }
+      if (c < N - 1 && open[cur + 1] && dist[cur + 1] < 0) { dist[cur + 1] = dist[cur] + 1; q[t++] = cur + 1; }
+    }
+    return dist;
+  };
+  const mid = (N - 1) >> 1, leftCol = [], rightCol = [];
+  for (let r = 0; r < N; r++) { if (open[r * N]) leftCol.push(r * N); if (open[r * N + N - 1]) rightCol.push(r * N + N - 1); }
+  const dMid = bfs([mid * N]);
+  let midMid = dMid[mid * N + N - 1];
+  const dAny = bfs(leftCol);
+  let any = Infinity;
+  for (const t of rightCol) if (dAny[t] >= 0 && dAny[t] < any) any = dAny[t];
+  return { mid: midMid < 0 ? Infinity : midMid, any, N };
+}
+if (typeof module !== "undefined") module.exports = { parse, solveAll, bruteForce, leafMatrix, dijkstra, doorCells, bfsFrom };
+
+</script>
+<script>
+const DATA = {"lines":["Room \"T\":","","ATTATAA","ATATAAA","TTTATTA","TTTTATT","AAATATA","TTATAAA","ATTAAAA","","###.###","#.#...#","#.###.#",".......","#####.#","#.....#","###.###","","Room \"A\":","","ATAATAA","AATAAAT","AAATTAT","TATAAAT","AATAATT","AAAAAAA","ATATAAA","","###.###","#.#...#","#.#.#.#","....#..","#####.#","#.....#","###.###"],"title":"Sintetik ma'lumot","demo":true,"expansions":2};
+const CODE = {"java":[["package day12;",""],["",""],["import java.io.BufferedReader;",""],["import java.io.FileReader;",""],["import java.util.ArrayDeque;",""],["import java.util.ArrayList;",""],["import java.util.Arrays;",""],["import java.util.HashMap;",""],["import java.util.Map;",""],["import java.util.PriorityQueue;",""],["",""],["public class Day12 {",""],["    private static final char START = 'T';",""],["    private static final int EXPANSIONS = 8;",""],["    private static final long INF = Long.MAX_VALUE / 4;",""],["    private static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;",""],["    // eshikdan qo'shni xonaga: {dr, dc, qarshi eshik}",""],["    private static final int[][] STEP = {{-1, 0, DOWN}, {1, 0, UP}, {0, -1, RIGHT}, {0, 1, LEFT}};",""],["",""],["    private final String taskInput;",""],["",""],["    public Day12(String input) {",""],["        taskInput = input;",""],["    }",""],["",""],["    public void solution() {",""],["        try (BufferedReader br = new BufferedReader(new FileReader(taskInput))) {",""],["            ArrayList<String> data = new ArrayList<>();",""],["            String line;",""],["            while ((line = br.readLine()) != null) {",""],["                data.add(line);",""],["            }",""],["            solution1(data);",""],["            solution2(data);",""],["        } catch (Exception e) {",""],["            throw new RuntimeException(e);",""],["        }",""],["    }",""],["",""],["    /** Xona: nomlar jadvali va devor/bo'sh jadvali */","parse"],["    record Room(String[] names, String[] plan) {}","parse"],["",""],["    static Map<Character, Room> parse(ArrayList<String> data) {","parse"],["        Map<Character, Room> rooms = new HashMap<>();","parse"],["        int i = 0;","parse"],["        while (i < data.size()) {","parse"],["            String line = data.get(i).trim();","parse"],["            if (!line.startsWith(\"Room\")) {","parse"],["                i++;","parse"],["                continue;","parse"],["            }","parse"],["            char name = line.charAt(line.indexOf('\"') + 1);","parse"],["            i += 2;","parse"],["            ArrayList<String> names = new ArrayList<>();","parse"],["            while (i < data.size() && !data.get(i).isBlank()) names.add(data.get(i++).trim());","parse"],["            i++;","parse"],["            ArrayList<String> plan = new ArrayList<>();","parse"],["            while (i < data.size() && !data.get(i).isBlank()) plan.add(data.get(i++).trim());","parse"],["            rooms.put(name, new Room(names.toArray(new String[0]), plan.toArray(new String[0])));","parse"],["        }","parse"],["        return rooms;","parse"],["    }","parse"],["",""],["    /** Har bir devordagi yagona ochiq katak: yuqori, pastki, chap, o'ng */","doors"],["    static int[][] doorCells(String[] plan) {","doors"],["        int n = plan.length;","doors"],["        int left = 0, right = 0;","doors"],["        for (int r = 0; r < n; r++) {","doors"],["            if (plan[r].charAt(0) == '.') left = r;","doors"],["            if (plan[r].charAt(n - 1) == '.') right = r;","doors"],["        }","doors"],["        return new int[][]{{0, plan[0].indexOf('.')}, {n - 1, plan[n - 1].indexOf('.')}, {left, 0}, {right, n - 1}};","doors"],["    }","doors"],["",""],["    /** Oddiy xonada 4 ta eshik orasidagi eng qisqa yo'l (BFS) */","leaf"],["    static long[][] leafMatrix(String[] plan) {","leaf"],["        int n = plan.length;","leaf"],["        int[][] doors = doorCells(plan);","leaf"],["        long[][] matrix = new long[4][4];","leaf"],["        for (int a = 0; a < 4; a++) {","leaf"],["            int[] dist = new int[n * n];","leaf"],["            Arrays.fill(dist, -1);","leaf"],["            ArrayDeque<Integer> queue = new ArrayDeque<>();","leaf"],["            dist[doors[a][0] * n + doors[a][1]] = 0;","leaf"],["            queue.add(doors[a][0] * n + doors[a][1]);","leaf"],["            while (!queue.isEmpty()) {","leaf"],["                int cur = queue.poll();","leaf"],["                int r = cur / n, c = cur % n;","leaf"],["                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {","leaf"],["                    int nr = r + d[0], nc = c + d[1];","leaf"],["                    if (nr >= 0 && nr < n && nc >= 0 && nc < n && plan[nr].charAt(nc) == '.' && dist[nr * n + nc] < 0) {","leaf"],["                        dist[nr * n + nc] = dist[cur] + 1;","leaf"],["                        queue.add(nr * n + nc);","leaf"],["                    }","leaf"],["                }","leaf"],["            }","leaf"],["            for (int b = 0; b < 4; b++) {","leaf"],["                int d = dist[doors[b][0] * n + doors[b][1]];","leaf"],["                matrix[a][b] = d < 0 ? INF : d;","leaf"],["            }","leaf"],["        }","leaf"],["        return matrix;","leaf"],["    }","leaf"],["",""],["    /**","compose"],["     * Xona jadvalidagi har bir nom o'rniga uning matritsasi qo'yiladi: tugunlar (katak, eshik);","compose"],["     * katak ichida matritsa, qo'shni kataklar orasida 1 qadam. Natija: yangi xonaning markaziy 4 eshigi orasidagi masofalar.","compose"],["     */","compose"],["    static long[][] compose(String[] names, Map<Character, long[][]> matrices) {","compose"],["        int n = names.length, mid = n / 2;","compose"],["        int[] ports = {mid, (n - 1) * n + mid, mid * n, mid * n + n - 1};","compose"],["        int[] doors = {UP, DOWN, LEFT, RIGHT};","compose"],["        long[][] result = new long[4][4];","compose"],["        for (int s = 0; s < 4; s++) {","compose"],["            long[] dist = new long[n * n * 4];","compose"],["            Arrays.fill(dist, INF);","compose"],["            int source = ports[s] * 4 + doors[s];","ports"],["            dist[source] = 0;","ports"],["            PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));","ports"],["            heap.add(new long[]{0, source});","ports"],["            while (!heap.isEmpty()) {","loop"],["                long[] top = heap.poll();","loop"],["                int node = (int) top[1];","loop"],["                if (top[0] > dist[node]) continue;","loop"],["                int cell = node / 4, door = node % 4, i = cell / n, j = cell % n;","loop"],["                long[][] matrix = matrices.get(names[i].charAt(j));","loop"],["                for (int other = 0; other < 4; other++) {","hop"],["                    if (other != door && matrix[door][other] < INF) {","hop"],["                        long nd = top[0] + matrix[door][other];","hop"],["                        if (nd < dist[cell * 4 + other]) {","hop"],["                            dist[cell * 4 + other] = nd;","hop"],["                            heap.add(new long[]{nd, cell * 4 + other});","hop"],["                        }","hop"],["                    }","hop"],["                }","hop"],["                int ni = i + STEP[door][0], nj = j + STEP[door][1];","cross"],["                if (ni >= 0 && ni < n && nj >= 0 && nj < n) {","cross"],["                    int next = (ni * n + nj) * 4 + STEP[door][2];","cross"],["                    if (top[0] + 1 < dist[next]) {","cross"],["                        dist[next] = top[0] + 1;","cross"],["                        heap.add(new long[]{top[0] + 1, next});","cross"],["                    }","cross"],["                }","cross"],["            }","cross"],["            for (int t = 0; t < 4; t++) result[s][t] = dist[ports[t] * 4 + doors[t]];","result"],["        }","result"],["        return result;","result"],["    }","result"],["",""],["    static long fewestSteps(ArrayList<String> data) {","solve"],["        Map<Character, Room> rooms = parse(data);","solve"],["        Map<Character, long[][]> matrices = new HashMap<>();","solve"],["        rooms.forEach((name, room) -> matrices.put(name, leafMatrix(room.plan())));","solve"],["        for (int level = 0; level <= EXPANSIONS; level++) {","solve"],["            Map<Character, long[][]> next = new HashMap<>();","solve"],["            rooms.forEach((name, room) -> next.put(name, compose(room.names(), matrices)));","solve"],["            matrices.clear();","solve"],["            matrices.putAll(next);","solve"],["        }","solve"],["        return matrices.get(START)[LEFT][RIGHT];","solve"],["    }","solve"],["",""],["    static void solution1(ArrayList<String> data) {",""],["        long result = fewestSteps(data);",""],["        System.out.println(\"PART-1:\" + result);",""],["    }",""],["",""],["    static void solution2(ArrayList<String> data) {",""],["        long result = 0;",""],["        // 12-kunda 2-qism yo'q (yakuniy kun)",""],["        System.out.println(\"PART-2:\" + result);",""],["    }",""],["}",""]],"python":[["\"\"\"AoC 2026 - Day 12: Unfathomable Workshop — rekursiv xonalar, eshiklar orasidagi masofalar\"\"\"",""],["import heapq",""],["",""],["START = \"T\"",""],["EXPANSIONS = 8",""],["INF = 10**18",""],["UP, DOWN, LEFT, RIGHT = 0, 1, 2, 3",""],["# eshikdan qo'shni xonaning qarama-qarshi eshigiga: (dr, dc, qarshi eshik)",""],["STEP = {UP: (-1, 0, DOWN), DOWN: (1, 0, UP), LEFT: (0, -1, RIGHT), RIGHT: (0, 1, LEFT)}",""],["",""],["",""],["def parse(data: list[str]) -> dict[str, tuple[list[str], list[str]]]:","parse"],["    \"\"\"Xona nomi -> (nomlar jadvali, devor/bo'sh jadvali)\"\"\"","parse"],["    rooms = {}","parse"],["    i = 0","parse"],["    while i < len(data):","parse"],["        line = data[i].strip()","parse"],["        if not line.startswith(\"Room\"):","parse"],["            i += 1","parse"],["            continue","parse"],["        name = line.split('\"')[1]","parse"],["        i += 2","parse"],["        names = []","parse"],["        while i < len(data) and data[i].strip():","parse"],["            names.append(data[i].strip())","parse"],["            i += 1","parse"],["        i += 1","parse"],["        plan = []","parse"],["        while i < len(data) and data[i].strip():","parse"],["            plan.append(data[i].strip())","parse"],["            i += 1","parse"],["        rooms[name] = (names, plan)","parse"],["    return rooms","parse"],["",""],["",""],["def door_cells(plan: list[str]) -> list[tuple[int, int]]:","doors"],["    \"\"\"Har bir devordagi yagona ochiq katak: yuqori, pastki, chap, o'ng\"\"\"","doors"],["    n = len(plan)","doors"],["    top = plan[0].index(\".\")","doors"],["    bottom = plan[-1].index(\".\")","doors"],["    left = next(r for r in range(n) if plan[r][0] == \".\")","doors"],["    right = next(r for r in range(n) if plan[r][-1] == \".\")","doors"],["    return [(0, top), (n - 1, bottom), (left, 0), (right, n - 1)]","doors"],["",""],["",""],["def leaf_matrix(plan: list[str]) -> list[list[int]]:","leaf"],["    \"\"\"Oddiy (mundane) xonada 4 ta eshik orasidagi eng qisqa yo'l (BFS)\"\"\"","leaf"],["    n = len(plan)","leaf"],["    doors = door_cells(plan)","leaf"],["    matrix = [[INF] * 4 for _ in range(4)]","leaf"],["    for a, start in enumerate(doors):","leaf"],["        dist = {start: 0}","leaf"],["        queue = [start]","leaf"],["        for r, c in queue:","leaf"],["            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):","leaf"],["                nr, nc = r + dr, c + dc","leaf"],["                if 0 <= nr < n and 0 <= nc < n and plan[nr][nc] == \".\" and (nr, nc) not in dist:","leaf"],["                    dist[(nr, nc)] = dist[(r, c)] + 1","leaf"],["                    queue.append((nr, nc))","leaf"],["        for b, cell in enumerate(doors):","leaf"],["            matrix[a][b] = dist.get(cell, INF)","leaf"],["    return matrix","leaf"],["",""],["",""],["def compose(names: list[str], matrices: dict[str, list[list[int]]]) -> list[list[int]]:","compose"],["    \"\"\"Xona jadvalidagi har bir nom o'rniga uning matritsasi qo'yiladi:","compose"],["    tugunlar (katak, eshik); katak ichida matritsa, qo'shni kataklar orasida 1 qadam.","compose"],["    Natija: yangi xonaning markaziy 4 eshigi orasidagi masofalar\"\"\"","compose"],["    n = len(names)","compose"],["    mid = n // 2","compose"],["",""],["    def edges(node):","loop"],["        cell, door = divmod(node, 4)","loop"],["        i, j = divmod(cell, n)","loop"],["        matrix = matrices[names[i][j]]","loop"],["        for other in range(4):","hop"],["            if other != door and matrix[door][other] < INF:","hop"],["                yield cell * 4 + other, matrix[door][other]","hop"],["        dr, dc, opposite = STEP[door]","cross"],["        if 0 <= i + dr < n and 0 <= j + dc < n:","cross"],["            yield ((i + dr) * n + j + dc) * 4 + opposite, 1","cross"],["",""],["    ports = [(0, mid, UP), (n - 1, mid, DOWN), (mid, 0, LEFT), (mid, n - 1, RIGHT)]","ports"],["    ports = [(i * n + j) * 4 + door for i, j, door in ports]","ports"],["    result = []","ports"],["    for source in ports:","ports"],["        dist = {source: 0}","ports"],["        heap = [(0, source)]","ports"],["        while heap:","loop"],["            d, node = heapq.heappop(heap)","loop"],["            if d > dist[node]:","loop"],["                continue","loop"],["            for nxt, w in edges(node):","loop"],["                if d + w < dist.get(nxt, INF):","loop"],["                    dist[nxt] = d + w","loop"],["                    heapq.heappush(heap, (d + w, nxt))","loop"],["        result.append([dist.get(p, INF) for p in ports])","result"],["    return result","result"],["",""],["",""],["def solution1(data: list[str]) -> int:","solve"],["    rooms = parse(data)","solve"],["    matrices = {name: leaf_matrix(plan) for name, (_, plan) in rooms.items()}","solve"],["    for _ in range(EXPANSIONS + 1):","solve"],["        matrices = {name: compose(names, matrices) for name, (names, _) in rooms.items()}","solve"],["    return matrices[START][LEFT][RIGHT]","solve"],["",""],["",""],["def solution2(data: list[str]) -> int:",""],["    result = 0",""],["    # 12-kunda 2-qism yo'q (yakuniy kun)",""],["    return result",""],["",""],["",""],["def solve(data: list[str]) -> None:",""],["    print(f\"PART-1:{solution1(data)}\")",""],["    print(f\"PART-2:{solution2(data)}\")",""]],"go":[["package days",""],["",""],["import (",""],["\t\"container/heap\"",""],["\t\"strconv\"",""],["\t\"strings\"",""],[")",""],["",""],["const (",""],["\td12Start      = 'T'",""],["\td12Expansions = 8",""],["\td12Inf        = int64(1) << 60",""],[")",""],["",""],["// eshik tartibi: yuqori, pastki, chap, o'ng. d12Step — {dr, dc, qarshi eshik}",""],["var d12Step = [4][3]int{{-1, 0, 1}, {1, 0, 0}, {0, -1, 3}, {0, 1, 2}}",""],["",""],["type d12Room struct {","parse"],["\tnames []string","parse"],["\tplan  []string","parse"],["}","parse"],["",""],["func d12Parse(data []string) map[byte]d12Room {","parse"],["\trooms := map[byte]d12Room{}","parse"],["\tfor i := 0; i < len(data); {","parse"],["\t\tline := strings.TrimSpace(data[i])","parse"],["\t\tif !strings.HasPrefix(line, \"Room\") {","parse"],["\t\t\ti++","parse"],["\t\t\tcontinue","parse"],["\t\t}","parse"],["\t\tname := line[strings.Index(line, `\"`)+1]","parse"],["\t\ti += 2","parse"],["\t\tvar names, plan []string","parse"],["\t\tfor ; i < len(data) && strings.TrimSpace(data[i]) != \"\"; i++ {","parse"],["\t\t\tnames = append(names, strings.TrimSpace(data[i]))","parse"],["\t\t}","parse"],["\t\ti++","parse"],["\t\tfor ; i < len(data) && strings.TrimSpace(data[i]) != \"\"; i++ {","parse"],["\t\t\tplan = append(plan, strings.TrimSpace(data[i]))","parse"],["\t\t}","parse"],["\t\trooms[name] = d12Room{names, plan}","parse"],["\t}","parse"],["\treturn rooms","parse"],["}","parse"],["",""],["// d12Doors — har bir devordagi yagona ochiq katak: yuqori, pastki, chap, o'ng","doors"],["func d12Doors(plan []string) [4][2]int {","doors"],["\tn := len(plan)","doors"],["\tleft, right := 0, 0","doors"],["\tfor r := 0; r < n; r++ {","doors"],["\t\tif plan[r][0] == '.' {","doors"],["\t\t\tleft = r","doors"],["\t\t}","doors"],["\t\tif plan[r][n-1] == '.' {","doors"],["\t\t\tright = r","doors"],["\t\t}","doors"],["\t}","doors"],["\treturn [4][2]int{{0, strings.IndexByte(plan[0], '.')}, {n - 1, strings.IndexByte(plan[n-1], '.')}, {left, 0}, {right, n - 1}}","doors"],["}","doors"],["",""],["// d12Leaf — oddiy xonada 4 ta eshik orasidagi eng qisqa yo'l (BFS)","leaf"],["func d12Leaf(plan []string) [4][4]int64 {","leaf"],["\tn := len(plan)","leaf"],["\tdoors := d12Doors(plan)","leaf"],["\tvar matrix [4][4]int64","leaf"],["\tfor a := 0; a < 4; a++ {","leaf"],["\t\tdist := make([]int, n*n)","leaf"],["\t\tfor i := range dist {","leaf"],["\t\t\tdist[i] = -1","leaf"],["\t\t}","leaf"],["\t\tstart := doors[a][0]*n + doors[a][1]","leaf"],["\t\tdist[start] = 0","leaf"],["\t\tqueue := []int{start}","leaf"],["\t\tfor len(queue) > 0 {","leaf"],["\t\t\tcur := queue[0]","leaf"],["\t\t\tqueue = queue[1:]","leaf"],["\t\t\tr, c := cur/n, cur%n","leaf"],["\t\t\tfor _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {","leaf"],["\t\t\t\tnr, nc := r+d[0], c+d[1]","leaf"],["\t\t\t\tif nr >= 0 && nr < n && nc >= 0 && nc < n && plan[nr][nc] == '.' && dist[nr*n+nc] < 0 {","leaf"],["\t\t\t\t\tdist[nr*n+nc] = dist[cur] + 1","leaf"],["\t\t\t\t\tqueue = append(queue, nr*n+nc)","leaf"],["\t\t\t\t}","leaf"],["\t\t\t}","leaf"],["\t\t}","leaf"],["\t\tfor b := 0; b < 4; b++ {","leaf"],["\t\t\tif d := dist[doors[b][0]*n+doors[b][1]]; d >= 0 {","leaf"],["\t\t\t\tmatrix[a][b] = int64(d)","leaf"],["\t\t\t} else {","leaf"],["\t\t\t\tmatrix[a][b] = d12Inf","leaf"],["\t\t\t}","leaf"],["\t\t}","leaf"],["\t}","leaf"],["\treturn matrix","leaf"],["}","leaf"],["",""],["type d12Item struct {","heap"],["\tdist int64","heap"],["\tnode int","heap"],["}","heap"],["type d12Heap []d12Item","heap"],["",""],["func (h d12Heap) Len() int            { return len(h) }","heap"],["func (h d12Heap) Less(i, j int) bool  { return h[i].dist < h[j].dist }","heap"],["func (h d12Heap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }","heap"],["func (h *d12Heap) Push(x interface{}) { *h = append(*h, x.(d12Item)) }","heap"],["func (h *d12Heap) Pop() interface{} {","heap"],["\told := *h","heap"],["\titem := old[len(old)-1]","heap"],["\t*h = old[:len(old)-1]","heap"],["\treturn item","heap"],["}","heap"],["",""],["// d12Compose — jadvaldagi har bir nom o'rniga uning matritsasi qo'yiladi: tugunlar (katak, eshik);","compose"],["// katak ichida matritsa, qo'shni kataklar orasida 1 qadam. Natija: markaziy 4 eshik orasidagi masofalar","compose"],["func d12Compose(names []string, matrices map[byte][4][4]int64) [4][4]int64 {","compose"],["\tn := len(names)","compose"],["\tmid := n / 2","compose"],["\tports := [4]int{mid, (n-1)*n + mid, mid * n, mid*n + n - 1}","compose"],["\tvar result [4][4]int64","compose"],["\tfor s := 0; s < 4; s++ {","compose"],["\t\tdist := make([]int64, n*n*4)","compose"],["\t\tfor i := range dist {","compose"],["\t\t\tdist[i] = d12Inf","compose"],["\t\t}","compose"],["\t\tsource := ports[s]*4 + s","ports"],["\t\tdist[source] = 0","ports"],["\t\th := &d12Heap{{0, source}}","ports"],["\t\tfor h.Len() > 0 {","loop"],["\t\t\ttop := heap.Pop(h).(d12Item)","loop"],["\t\t\tif top.dist > dist[top.node] {","loop"],["\t\t\t\tcontinue","loop"],["\t\t\t}","loop"],["\t\t\tcell, door := top.node/4, top.node%4","loop"],["\t\t\ti, j := cell/n, cell%n","loop"],["\t\t\tmatrix := matrices[names[i][j]]","loop"],["\t\t\tfor other := 0; other < 4; other++ {","hop"],["\t\t\t\tif other != door && matrix[door][other] < d12Inf {","hop"],["\t\t\t\t\tif nd := top.dist + matrix[door][other]; nd < dist[cell*4+other] {","hop"],["\t\t\t\t\t\tdist[cell*4+other] = nd","hop"],["\t\t\t\t\t\theap.Push(h, d12Item{nd, cell*4 + other})","hop"],["\t\t\t\t\t}","hop"],["\t\t\t\t}","hop"],["\t\t\t}","hop"],["\t\t\tni, nj := i+d12Step[door][0], j+d12Step[door][1]","cross"],["\t\t\tif ni >= 0 && ni < n && nj >= 0 && nj < n {","cross"],["\t\t\t\tnext := (ni*n+nj)*4 + d12Step[door][2]","cross"],["\t\t\t\tif top.dist+1 < dist[next] {","cross"],["\t\t\t\t\tdist[next] = top.dist + 1","cross"],["\t\t\t\t\theap.Push(h, d12Item{top.dist + 1, next})","cross"],["\t\t\t\t}","cross"],["\t\t\t}","cross"],["\t\t}","cross"],["\t\tfor t := 0; t < 4; t++ {","result"],["\t\t\tresult[s][t] = dist[ports[t]*4+t]","result"],["\t\t}","result"],["\t}","result"],["\treturn result","result"],["}","result"],["",""],["func Day12Part1(data []string) string {","solve"],["\trooms := d12Parse(data)","solve"],["\tmatrices := map[byte][4][4]int64{}","solve"],["\tfor name, room := range rooms {","solve"],["\t\tmatrices[name] = d12Leaf(room.plan)","solve"],["\t}","solve"],["\tfor level := 0; level <= d12Expansions; level++ {","solve"],["\t\tnext := map[byte][4][4]int64{}","solve"],["\t\tfor name, room := range rooms {","solve"],["\t\t\tnext[name] = d12Compose(room.names, matrices)","solve"],["\t\t}","solve"],["\t\tmatrices = next","solve"],["\t}","solve"],["\treturn strconv.FormatInt(matrices[d12Start][2][3], 10)","solve"],["}","solve"],["",""],["func Day12Part2(data []string) string {",""],["\t// 12-kunda 2-qism yo'q (yakuniy kun)",""],["\treturn \"0\"",""],["}",""]],"rust":[["// 2026, 12-kun: Unfathomable Workshop — rekursiv xonalar, eshiklar orasidagi masofalar",""],["use std::cmp::Reverse;",""],["use std::collections::{BinaryHeap, HashMap, VecDeque};",""],["",""],["const START: u8 = b'T';",""],["const EXPANSIONS: usize = 8;",""],["const INF: i64 = i64::MAX / 4;",""],["const LEFT: usize = 2;",""],["const RIGHT: usize = 3;",""],["// Eshik tartibi: yuqori, pastki, chap, o'ng. STEP — (dr, dc, qarshi eshik)",""],["const STEP: [(i32, i32, usize); 4] = [(-1, 0, 1), (1, 0, 0), (0, -1, 3), (0, 1, 2)];",""],["",""],["type Matrix = [[i64; 4]; 4];",""],["",""],["struct Room {","parse"],["    names: Vec<Vec<u8>>,","parse"],["    plan: Vec<Vec<u8>>,","parse"],["}","parse"],["",""],["fn parse(data: &[&str]) -> HashMap<u8, Room> {","parse"],["    let mut rooms = HashMap::new();","parse"],["    let mut i = 0;","parse"],["    while i < data.len() {","parse"],["        let line = data[i].trim();","parse"],["        if !line.starts_with(\"Room\") {","parse"],["            i += 1;","parse"],["            continue;","parse"],["        }","parse"],["        let name = line.split('\"').nth(1).unwrap().as_bytes()[0];","parse"],["        i += 2;","parse"],["        let mut block = |i: &mut usize| {","parse"],["            let mut rows = Vec::new();","parse"],["            while *i < data.len() && !data[*i].trim().is_empty() {","parse"],["                rows.push(data[*i].trim().as_bytes().to_vec());","parse"],["                *i += 1;","parse"],["            }","parse"],["            *i += 1;","parse"],["            rows","parse"],["        };","parse"],["        let names = block(&mut i);","parse"],["        let plan = block(&mut i);","parse"],["        rooms.insert(name, Room { names, plan });","parse"],["    }","parse"],["    rooms","parse"],["}","parse"],["",""],["/// Har bir devordagi yagona ochiq katak: yuqori, pastki, chap, o'ng","doors"],["fn door_cells(plan: &[Vec<u8>]) -> [(usize, usize); 4] {","doors"],["    let n = plan.len();","doors"],["    let top = plan[0].iter().position(|&c| c == b'.').unwrap();","doors"],["    let bottom = plan[n - 1].iter().position(|&c| c == b'.').unwrap();","doors"],["    let left = (0..n).find(|&r| plan[r][0] == b'.').unwrap();","doors"],["    let right = (0..n).find(|&r| plan[r][n - 1] == b'.').unwrap();","doors"],["    [(0, top), (n - 1, bottom), (left, 0), (right, n - 1)]","doors"],["}","doors"],["",""],["/// Oddiy xonada 4 ta eshik orasidagi eng qisqa yo'l (BFS)","leaf"],["fn leaf_matrix(plan: &[Vec<u8>]) -> Matrix {","leaf"],["    let n = plan.len();","leaf"],["    let doors = door_cells(plan);","leaf"],["    let mut matrix = [[INF; 4]; 4];","leaf"],["    for a in 0..4 {","leaf"],["        let mut dist = vec![-1i64; n * n];","leaf"],["        dist[doors[a].0 * n + doors[a].1] = 0;","leaf"],["        let mut queue = VecDeque::from([doors[a].0 * n + doors[a].1]);","leaf"],["        while let Some(cur) = queue.pop_front() {","leaf"],["            let (r, c) = ((cur / n) as i32, (cur % n) as i32);","leaf"],["            for (dr, dc) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {","leaf"],["                let (nr, nc) = (r + dr, c + dc);","leaf"],["                if nr >= 0 && nr < n as i32 && nc >= 0 && nc < n as i32 {","leaf"],["                    let next = nr as usize * n + nc as usize;","leaf"],["                    if plan[nr as usize][nc as usize] == b'.' && dist[next] < 0 {","leaf"],["                        dist[next] = dist[cur] + 1;","leaf"],["                        queue.push_back(next);","leaf"],["                    }","leaf"],["                }","leaf"],["            }","leaf"],["        }","leaf"],["        for b in 0..4 {","leaf"],["            let d = dist[doors[b].0 * n + doors[b].1];","leaf"],["            matrix[a][b] = if d < 0 { INF } else { d };","leaf"],["        }","leaf"],["    }","leaf"],["    matrix","leaf"],["}","leaf"],["",""],["/// Jadvaldagi har bir nom o'rniga uning matritsasi qo'yiladi: tugunlar (katak, eshik);","compose"],["/// katak ichida matritsa, qo'shni kataklar orasida 1 qadam. Natija: markaziy 4 eshik orasidagi masofalar","compose"],["fn compose(names: &[Vec<u8>], matrices: &HashMap<u8, Matrix>) -> Matrix {","compose"],["    let n = names.len();","compose"],["    let mid = n / 2;","compose"],["    let ports = [mid, (n - 1) * n + mid, mid * n, mid * n + n - 1];","compose"],["    let mut result = [[INF; 4]; 4];","compose"],["    for s in 0..4 {","compose"],["        let mut dist = vec![INF; n * n * 4];","compose"],["        let source = ports[s] * 4 + s;","ports"],["        dist[source] = 0;","ports"],["        let mut heap = BinaryHeap::from([Reverse((0i64, source))]);","ports"],["        while let Some(Reverse((d, node))) = heap.pop() {","loop"],["            if d > dist[node] {","loop"],["                continue;","loop"],["            }","loop"],["            let (cell, door) = (node / 4, node % 4);","loop"],["            let (i, j) = (cell / n, cell % n);","loop"],["            let matrix = &matrices[&names[i][j]];","loop"],["            for other in 0..4 {","hop"],["                if other != door && matrix[door][other] < INF && d + matrix[door][other] < dist[cell * 4 + other] {","hop"],["                    dist[cell * 4 + other] = d + matrix[door][other];","hop"],["                    heap.push(Reverse((dist[cell * 4 + other], cell * 4 + other)));","hop"],["                }","hop"],["            }","hop"],["            let (ni, nj) = (i as i32 + STEP[door].0, j as i32 + STEP[door].1);","cross"],["            if ni >= 0 && ni < n as i32 && nj >= 0 && nj < n as i32 {","cross"],["                let next = (ni as usize * n + nj as usize) * 4 + STEP[door].2;","cross"],["                if d + 1 < dist[next] {","cross"],["                    dist[next] = d + 1;","cross"],["                    heap.push(Reverse((d + 1, next)));","cross"],["                }","cross"],["            }","cross"],["        }","cross"],["        for t in 0..4 {","result"],["            result[s][t] = dist[ports[t] * 4 + t];","result"],["        }","result"],["    }","result"],["    result","result"],["}","result"],["",""],["pub fn solution1(data: &[&str]) -> i64 {","solve"],["    let rooms = parse(data);","solve"],["    let mut matrices: HashMap<u8, Matrix> =","solve"],["        rooms.iter().map(|(&name, room)| (name, leaf_matrix(&room.plan))).collect();","solve"],["    for _ in 0..=EXPANSIONS {","solve"],["        matrices = rooms","solve"],["            .iter()","solve"],["            .map(|(&name, room)| (name, compose(&room.names, &matrices)))","solve"],["            .collect();","solve"],["    }","solve"],["    matrices[&START][LEFT][RIGHT]","solve"],["}","solve"],["",""],["pub fn solution2(_data: &[&str]) -> i64 {",""],["    // 12-kunda 2-qism yo'q (yakuniy kun)",""],["    0",""],["}",""]],"javascript":[["// 12-kun: rekursiv xonalar — har bir xonaning 4 ta markaziy eshigi orasidagi masofalar",""],["const START = \"T\";",""],["const EXPANSIONS = 8;",""],["const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;",""],["// eshikdan qo'shni xonaga: [dr, dc, qarshi eshik]",""],["const STEP = [[-1, 0, DOWN], [1, 0, UP], [0, -1, RIGHT], [0, 1, LEFT]];",""],["",""],["// xona nomi -> { names: nomlar jadvali, plan: devor/bo'sh jadvali }","parse"],["function parse(lines) {","parse"],["  const rooms = {};","parse"],["  for (let i = 0; i < lines.length; ) {","parse"],["    const line = lines[i].trim();","parse"],["    if (!line.startsWith(\"Room\")) { i++; continue; }","parse"],["    const name = line.split('\"')[1];","parse"],["    i += 2;","parse"],["    const names = [], plan = [];","parse"],["    for (; i < lines.length && lines[i].trim() !== \"\"; i++) names.push(lines[i].trim());","parse"],["    i++;","parse"],["    for (; i < lines.length && lines[i].trim() !== \"\"; i++) plan.push(lines[i].trim());","parse"],["    rooms[name] = { names, plan };","parse"],["  }","parse"],["  return rooms;","parse"],["}","parse"],["",""],["// har bir devordagi yagona ochiq katak: yuqori, pastki, chap, o'ng","doors"],["function doorCells(plan) {","doors"],["  const n = plan.length;","doors"],["  let left = 0, right = 0;","doors"],["  for (let r = 0; r < n; r++) {","doors"],["    if (plan[r][0] === \".\") left = r;","doors"],["    if (plan[r][n - 1] === \".\") right = r;","doors"],["  }","doors"],["  return [[0, plan[0].indexOf(\".\")], [n - 1, plan[n - 1].indexOf(\".\")], [left, 0], [right, n - 1]];","doors"],["}","doors"],["",""],["// oddiy xonada 4 ta eshik orasidagi eng qisqa yo'l (BFS)","leaf"],["function leafMatrix(plan) {","leaf"],["  const n = plan.length;","leaf"],["  const doors = doorCells(plan);","leaf"],["  return doors.map(([sr, sc]) => {","leaf"],["    const dist = new Array(n * n).fill(-1);","leaf"],["    dist[sr * n + sc] = 0;","leaf"],["    const queue = [sr * n + sc];","leaf"],["    for (let head = 0; head < queue.length; head++) {","leaf"],["      const cur = queue[head];","leaf"],["      const r = Math.floor(cur / n), c = cur % n;","leaf"],["      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {","leaf"],["        const nr = r + dr, nc = c + dc;","leaf"],["        if (nr >= 0 && nr < n && nc >= 0 && nc < n && plan[nr][nc] === \".\" && dist[nr * n + nc] < 0) {","leaf"],["          dist[nr * n + nc] = dist[cur] + 1;","leaf"],["          queue.push(nr * n + nc);","leaf"],["        }","leaf"],["      }","leaf"],["    }","leaf"],["    return doors.map(([r, c]) => (dist[r * n + c] < 0 ? Infinity : dist[r * n + c]));","leaf"],["  });","leaf"],["}","leaf"],["",""],["// kichik ikkilik uyum (min-heap): [masofa, tugun] juftliklari","heap"],["class Heap {","heap"],["  constructor() { this.items = []; }","heap"],["  push(item) {","heap"],["    const a = this.items;","heap"],["    a.push(item);","heap"],["    for (let i = a.length - 1; i > 0; ) {","heap"],["      const p = (i - 1) >> 1;","heap"],["      if (a[p][0] <= a[i][0]) break;","heap"],["      [a[p], a[i]] = [a[i], a[p]];","heap"],["      i = p;","heap"],["    }","heap"],["  }","heap"],["  pop() {","heap"],["    const a = this.items, top = a[0], last = a.pop();","heap"],["    if (a.length) {","heap"],["      a[0] = last;","heap"],["      for (let i = 0; ; ) {","heap"],["        let m = i;","heap"],["        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && a[c][0] < a[m][0]) m = c;","heap"],["        if (m === i) break;","heap"],["        [a[m], a[i]] = [a[i], a[m]];","heap"],["        i = m;","heap"],["      }","heap"],["    }","heap"],["    return top;","heap"],["  }","heap"],["  get size() { return this.items.length; }","heap"],["}","heap"],["",""],["// jadvaldagi har bir nom o'rniga uning matritsasi qo'yiladi: tugunlar (katak, eshik);","compose"],["// katak ichida matritsa, qo'shni kataklar orasida 1 qadam. Natija: markaziy 4 eshik orasidagi masofalar","compose"],["function compose(names, matrices) {","compose"],["  const n = names.length, mid = Math.floor(n / 2);","compose"],["  const ports = [mid, (n - 1) * n + mid, mid * n, mid * n + n - 1];","compose"],["  return [0, 1, 2, 3].map((s) => {","compose"],["    const dist = new Array(n * n * 4).fill(Infinity);","compose"],["    const source = ports[s] * 4 + s;","ports"],["    dist[source] = 0;","ports"],["    const heap = new Heap();","ports"],["    heap.push([0, source]);","ports"],["    while (heap.size) {","loop"],["      const [d, node] = heap.pop();","loop"],["      if (d > dist[node]) continue;","loop"],["      const cell = Math.floor(node / 4), door = node % 4;","loop"],["      const i = Math.floor(cell / n), j = cell % n;","loop"],["      const matrix = matrices[names[i][j]];","loop"],["      for (let other = 0; other < 4; other++) {","hop"],["        if (other !== door && d + matrix[door][other] < dist[cell * 4 + other]) {","hop"],["          dist[cell * 4 + other] = d + matrix[door][other];","hop"],["          heap.push([dist[cell * 4 + other], cell * 4 + other]);","hop"],["        }","hop"],["      }","hop"],["      const ni = i + STEP[door][0], nj = j + STEP[door][1];","cross"],["      if (ni >= 0 && ni < n && nj >= 0 && nj < n) {","cross"],["        const next = (ni * n + nj) * 4 + STEP[door][2];","cross"],["        if (d + 1 < dist[next]) {","cross"],["          dist[next] = d + 1;","cross"],["          heap.push([d + 1, next]);","cross"],["        }","cross"],["      }","cross"],["    }","cross"],["    return [0, 1, 2, 3].map((t) => dist[ports[t] * 4 + t]);","result"],["  });","result"],["}","result"],["",""],["function fewestSteps(lines) {","solve"],["  const rooms = parse(lines);","solve"],["  let matrices = {};","solve"],["  for (const [name, room] of Object.entries(rooms)) matrices[name] = leafMatrix(room.plan);","solve"],["  for (let level = 0; level <= EXPANSIONS; level++) {","solve"],["    const next = {};","solve"],["    for (const [name, room] of Object.entries(rooms)) next[name] = compose(room.names, matrices);","solve"],["    matrices = next;","solve"],["  }","solve"],["  return matrices[START][LEFT][RIGHT];","solve"],["}","solve"],["",""],["module.exports = { fewestSteps };","solve"]]};
+</script>
+<script>
+// ---------- ma'lumot ----------
+const ROOMS = parse(DATA.lines);
+const NAMES = Object.keys(ROOMS);
+const SIZE = ROOMS[START].plan.length;
+const COMPS = DATA.expansions + 1;
+const SOL = solveAll(ROOMS, COMPS);
+const ANSWER = SOL.answer;
+const MAZE_SIDE = Math.pow(SIZE, COMPS + 1);
+const HEADER_LINE = {};
+DATA.lines.forEach((l, i) => { const m = /^Room "(.)":/.exec(l.trim()); if (m) HEADER_LINE[m[1]] = i; });
+if (typeof module !== "undefined") module.exports = { ROOMS, SOL, ANSWER, COMPS, MAZE_SIDE };
+
+if (typeof document !== "undefined") (function () {
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmt = (n) => (n === Infinity ? "∞" : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "));
+const short = (v) => (v === Infinity ? "∞" : Math.abs(v) < 1e6 ? fmt(v) : v.toExponential(2).replace("e+", "e"));
+const LS_KEY = "aoc26-d12-lang";
+const DOORS = ["yuqori", "pastki", "chap", "o'ng"], ARROWS = ["↑", "↓", "←", "→"], OPP = [1, 0, 3, 2];
+const CELL_TXT = (i, j) => `(${i + 1}, ${j + 1})`;
+let speed = 5, MAXS = 60;
+const sliderToSpeed = (v) => Math.max(1, Math.round(Math.pow(MAXS, v / 100)));
+const speedToSlider = (s) => Math.min(100, Math.round(Math.log(s) / Math.log(MAXS) * 100));
+function setSpeedFromValue(v) { $("speed").value = v; speed = sliderToSpeed(+v); $("speed-out").textContent = fmt(speed) + "/s"; }
+
+// ---------- ranglar ----------
+const isDark = () => { const r = document.documentElement; return r.dataset.theme === "dark" || (r.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
+const HUE = {};
+NAMES.forEach((nm, i) => { HUE[nm] = nm === "T" ? 38 : nm === "A" ? 200 : (i * 47 + 130) % 360; });
+const tintHsl = (nm) => (isDark() ? [HUE[nm], 38, 24] : [HUE[nm], 50, 86]);
+const tint = (nm) => { const [h, s, l] = tintHsl(nm); return `hsl(${h} ${s}% ${l}%)`; };
+function hsl2rgb(h, s, l) {
+  s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+}
+const cssv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const palette = () => ({ ink: cssv("--ink"), amber: cssv("--amber"), amberSoft: cssv("--amber-soft"), cold: cssv("--cold"), coldSoft: cssv("--cold-soft"), good: cssv("--good"), bad: cssv("--bad"), bar: cssv("--bar"), line: cssv("--line"), bg: cssv("--bg"), panel: cssv("--panel"), muted: cssv("--muted"), mono: cssv("--mono") });
+function setupCanvas(cv, w, h) {
+  const dpr = window.devicePixelRatio || 1, ctx = cv.getContext("2d");
+  cv.style.width = w + "px"; cv.style.height = h + "px";
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
+  return ctx;
+}
+function canvasWidth(cv, cap) { const w = cv.getBoundingClientRect().width || cv.parentNode.clientWidth || 300; return Math.max(120, Math.min(cap || 340, Math.floor(w))); }
+
+// ---------- holat ----------
+let room = START, src = LEFT, segs = [], total = 0, I = 0, playing = false, acc = 0, last = 0, dirty = true;
+const traceCache = {};
+function traceOf(L) {
+  const key = room + "|" + src + "|" + L;
+  if (!traceCache[key]) traceCache[key] = dijkstra(ROOMS[room].names, SOL.levels[L - 1], src);
+  return traceCache[key];
+}
+function build() {
+  segs = []; let off = 0;
+  for (let L = 1; L <= COMPS; L++) { const tr = traceOf(L), m = tr.order.length; segs.push({ L, tr, off, m, len: m + 2 }); off += m + 2; }
+  total = off; I = 0;
+}
+function locate(i) { let lo = 0; while (lo + 1 < segs.length && segs[lo + 1].off <= i) lo++; return { s: segs[lo], k: i - segs[lo].off }; }
+const atEnd = () => I >= total - 1;
+function step() { if (atEnd()) return false; I++; return true; }
+function jumpTo(n) { I = Math.max(0, Math.min(n, total - 1)); }
+function nextLevel() { const { s } = locate(I), nx = segs.find((x) => x.off > I); jumpTo(nx ? nx.off : total - 1); }
+const kindOf = (s, k) => (k === 0 ? 0 : k === s.m + 1 ? 2 : 1); // 0 boshlanish, 1 tugun, 2 tayyor
+
+// ---------- kod paneli ----------
+let lang = "python";
+try { const v = localStorage.getItem(LS_KEY); if (v && CODE[v]) lang = v; } catch (e) {}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LS_KEY, l); } catch (e) {}
+  for (const k of Object.keys(CODE)) $("lang-" + k).setAttribute("aria-pressed", k === l);
+  codeSig = ""; renderCode();
+}
+let codeSig = "";
+const KEYS = [["compose", "ports"], ["loop", "hop", "cross"], ["result"]];
+function renderCode() {
+  const { s, k } = locate(I), kind = kindOf(s, k), keys = KEYS[kind], sig = lang + keys.join(",");
+  if (sig === codeSig) return;
+  codeSig = sig;
+  $("code").innerHTML = CODE[lang].map(([t, key]) => `<div class="${key && keys.includes(key) ? (kind === 2 ? "on on2" : "on") : ""}">${esc(t) || " "}</div>`).join("");
+  const first = $("code").querySelector(".on");
+  if (first) $("code").scrollTop = Math.max(0, first.offsetTop - 40);
+}
+
+// ---------- matritsa jadvali ----------
+function matTable(m, opts = {}) {
+  const head = `<tr><th></th>${ARROWS.map((a) => `<th>${a}</th>`).join("")}</tr>`;
+  const rows = m.map((r, i) => `<tr><th>${ARROWS[i]}</th>${r.map((v, j) => {
+    const cls = opts.good && opts.good[0] === i && opts.good[1] === j ? "good" : opts.row === i ? "row" : "";
+    return `<td class="${cls}">${fmt(v)}</td>`;
+  }).join("")}</tr>`).join("");
+  return `<table class="mx">${head}${rows}</table>`;
+}
+
+// ---------- kompozit xona (canvas) ----------
+function nodePos(node, n, pad, cell, inset) {
+  const c = (node / 4) | 0, d = node & 3, i = (c / n) | 0, j = c % n, x0 = pad + j * cell, y0 = pad + i * cell;
+  return d === UP ? [x0 + cell / 2, y0 + inset] : d === DOWN ? [x0 + cell / 2, y0 + cell - inset] : d === LEFT ? [x0 + inset, y0 + cell / 2] : [x0 + cell - inset, y0 + cell / 2];
+}
+function pathTo(tr, node) { const out = []; for (let p = node; p >= 0; p = tr.prev[p]) out.push(p); return out.reverse(); }
+function renderBoard() {
+  const { s, k } = locate(I), tr = s.tr, n = SIZE, names = ROOMS[room].names, kind = kindOf(s, k);
+  const cv = $("board"), box = cv.parentNode, col = palette();
+  const W = Math.max(260, Math.min(640, Math.floor(box.clientWidth - 18)));
+  const ctx = setupCanvas(cv, W, W);
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, W);
+  const pad = 6, cell = (W - 2 * pad) / n, inset = Math.max(5, cell * 0.17), settled = Math.min(k, s.m);
+  const cur = k >= 1 && k <= s.m ? tr.order[k - 1] : -1, curCell = cur >= 0 ? (cur / 4) | 0 : -1;
+  // kataklar
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const x = pad + j * cell, y = pad + i * cell;
+    ctx.fillStyle = tint(names[i][j]); ctx.fillRect(x, y, cell, cell);
+    ctx.strokeStyle = col.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+    if (cell >= 20) { ctx.fillStyle = col.muted; ctx.globalAlpha = 0.45; ctx.font = `600 ${Math.min(44, cell * 0.36)}px ${col.mono}`; ctx.fillText(names[i][j], x + cell / 2, y + cell / 2); ctx.globalAlpha = 1; }
+  }
+  if (curCell >= 0) { const i = (curCell / n) | 0, j = curCell % n; ctx.strokeStyle = col.amber; ctx.lineWidth = 2.5; ctx.strokeRect(pad + j * cell + 1.5, pad + i * cell + 1.5, cell - 3, cell - 3); }
+  // daraxt qirralari
+  const isSet = new Uint8Array(n * n * 4);
+  ctx.lineWidth = Math.max(1.2, cell * 0.03); ctx.strokeStyle = col.cold; ctx.globalAlpha = 0.75; ctx.beginPath();
+  for (let q = 0; q < settled; q++) {
+    const node = tr.order[q]; isSet[node] = 1; const p = tr.prev[node];
+    if (p >= 0) { const a = nodePos(p, n, pad, cell, inset), b = nodePos(node, n, pad, cell, inset); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+  }
+  ctx.stroke(); ctx.globalAlpha = 1;
+  // yakuniy yo'l
+  const ports = tr.ports, target = ports[OPP[src]] * 4 + OPP[src];
+  let path = null;
+  if (kind === 2 && tr.dist[target] < Infinity) {
+    path = pathTo(tr, target);
+    ctx.strokeStyle = col.amber; ctx.lineWidth = Math.max(2.5, cell * 0.06); ctx.lineJoin = "round"; ctx.beginPath();
+    path.forEach((node, q) => { const p = nodePos(node, n, pad, cell, inset); q ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+    ctx.stroke();
+  }
+  // tugunlar
+  const r = Math.max(2.5, Math.min(6, cell * 0.06)), source = ports[src] * 4 + src;
+  const onPath = new Set(path || []);
+  for (let node = 0; node < n * n * 4; node++) {
+    const p = nodePos(node, n, pad, cell, inset);
+    const isCur = node === cur, isSrc = node === source, isTgt = node === target;
+    ctx.beginPath(); ctx.arc(p[0], p[1], isCur ? r * 1.8 : isSrc || isTgt ? r * 1.5 : r, 0, 6.3);
+    ctx.fillStyle = isCur ? col.amber : isSrc ? col.good : isTgt && kind === 2 ? col.amber : isSet[node] ? col.cold : col.bg;
+    ctx.fill(); ctx.strokeStyle = isSet[node] || isCur || isSrc || onPath.has(node) ? col.bg : col.bar; ctx.lineWidth = 1.2; ctx.stroke();
+    if (cell >= 60 && (node === cur || onPath.has(node))) {
+      ctx.font = `10px ${col.mono}`; ctx.fillStyle = col.ink; const d = node & 3, dx = d === LEFT ? 7 : d === RIGHT ? -7 : 0, dy = d === UP ? 11 : d === DOWN ? -11 : 0;
+      ctx.textAlign = d === LEFT ? "left" : d === RIGHT ? "right" : "center"; ctx.fillText(short(tr.dist[node]), p[0] + dx, p[1] + dy); ctx.textAlign = "center";
+    }
+  }
+}
+
+// ---------- matn va panellar ----------
+const v = (n, val, note) => `<div class="var"><span>${n}</span><span>${val}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+const nodeInfo = (node) => { const c = (node / 4) | 0, i = (c / SIZE) | 0, j = c % SIZE; return { i, j, d: node & 3, ch: ROOMS[room].names[i][j] }; };
+function say(s, k, kind) {
+  const L = s.L, tr = s.tr, n = SIZE;
+  if (kind === 0) return `<b>${L}-kompozitsiya.</b> Xona <code>${room}</code> ning ${n}×${n} nomlar jadvalidagi har bir katak o'z turining <b>${L - 1}-darajali</b> matritsasi bilan almashtirildi${L === 1 ? " (bu — oddiy xonalar, BFS natijasi)" : ""}. Tugun = (katak, eshik): jami <b>${fmt(n * n * 4)}</b> ta. Manba: <b>${DOORS[src]}</b> markaziy eshik, katak ${CELL_TXT(((tr.ports[src] / n) | 0), tr.ports[src] % n)}, masofa 0.`;
+  if (kind === 2) {
+    const t = OPP[src], d = tr.dist[tr.ports[t] * 4 + t], hops = pathTo(tr, tr.ports[t] * 4 + t).length - 1;
+    return `Dijkstra tugadi: <b>${fmt(s.m)}</b> ta tugun qat'iylashdi. <b>${DOORS[src]} → ${DOORS[t]}</b> markaziy eshik masofasi <b>${fmt(d)}</b> (sariq yo'l, ${fmt(hops)} ta o'tish). Shu qator ${L}-darajali <code>${room}</code> matritsasiga yoziladi. Boshqa uchta manba uchun ham xuddi shu hisob takrorlanadi.`;
+  }
+  const node = tr.order[k - 1], me = nodeInfo(node), p = tr.prev[node], d = tr.dist[node];
+  let how = `manba tugun`;
+  if (p >= 0) {
+    const pi = nodeInfo(p);
+    how = pi.i === me.i && pi.j === me.j
+      ? `katak ichida: <b>${DOORS[pi.d]}</b> eshikdan <b>${DOORS[me.d]}</b> eshikka, <code>${pi.ch}</code> matritsasi bo'yicha <b>${fmt(d - tr.dist[p])}</b> qadam`
+      : `qo'shni katak ${CELL_TXT(pi.i, pi.j)} dan chegara orqali <b>1</b> qadam`;
+  }
+  return `<b>${k}-tugun</b>: katak ${CELL_TXT(me.i, me.j)} <code>${me.ch}</code>, <b>${DOORS[me.d]}</b> eshik. ${how}. Masofa <b>${fmt(d)}</b>.`;
+}
+function renderMem(s, k, kind) {
+  const tr = s.tr; let h = "";
+  h += v("xona", `<code>${room}</code>`, `${SIZE}×${SIZE} nomlar jadvali`);
+  if (kind === 1) {
+    const node = tr.order[k - 1], me = nodeInfo(node);
+    h += v("tugun", `${CELL_TXT(me.i, me.j)} · ${ARROWS[me.d]}`, `tur <code>${me.ch}</code>`);
+    h += v("masofa", `<b>${fmt(tr.dist[node])}</b>`);
+    h += v(`${me.ch} (${s.L - 1})`, matTable(SOL.levels[s.L - 1][me.ch], { row: me.d }), "bu katakdagi bola matritsa; ko'k — joriy eshikdan qator");
+  } else if (kind === 2) {
+    h += v(`${room} (${s.L})`, matTable(SOL.levels[s.L][room], { row: src, good: s.L === COMPS && room === START ? [LEFT, RIGHT] : null }), "natija; ko'k — shu manba qatori");
+  } else {
+    h += v(`${room} (${s.L - 1})`, matTable(SOL.levels[s.L - 1][room]), "oldingi daraja matritsasi");
+  }
+  $("mem").innerHTML = h;
+}
+function renderCalc(s, k, kind) {
+  const tr = s.tr, settled = Math.min(k, s.m);
+  $("phase").textContent = ["boshlash", "Dijkstra", "tayyor"][kind];
+  const maxd = settled ? tr.dist[tr.order[settled - 1]] : 0;
+  let h = v("daraja", `${s.L} / ${COMPS}`, "kompozitsiya");
+  h += v("qat'iylashgan", `${fmt(settled)} / ${fmt(s.m)}`, `${fmt(SIZE * SIZE * 4)} tugundan`);
+  h += v("joriy masofa", fmt(maxd), "Dijkstra masofalarni o'sish tartibida beradi");
+  h += v("qirra turi", "matritsa + 1 qadam", "katak ichida: matritsa; chegarada: 1");
+  $("calc").innerHTML = h;
+}
+const STAGES = ["Boshlash", "Dijkstra", "Natija"];
+function legend() {
+  $("legend").innerHTML = `<span><i style="background:var(--good);border-radius:50%"></i>manba</span><span><i style="background:var(--cold);border-radius:50%"></i>qat'iylashgan tugun</span><span><i style="background:var(--amber);border-radius:50%"></i>joriy / maqsad</span><span><i style="background:var(--cold)"></i>eng qisqa yo'l daraxti</span><span><i style="background:var(--amber)"></i>topilgan yo'l</span>`;
+}
+function renderLessons() {
+  const n = SIZE, lastM = SOL.levels[COMPS][START], big = Math.max(...SOL.levels[COMPS][START].flat().filter((x) => x < Infinity));
+  const items = [
+    `<b>Ulkan labirintni qurmaymiz.</b> ${DATA.demo ? "Bu demoda" : "Bu kirishda"} yakuniy labirint ${fmt(MAZE_SIDE)} × ${fmt(MAZE_SIDE)} katak (${n}^${COMPS + 1} = ${short(MAZE_SIDE)} tomon). Uni xotirada saqlash ham, BFS qilish ham mumkin emas. Lekin tuzilishi o'zini takrorlaydi: har xona — kichikroq xonalardan iborat jadval.`,
+    `<b>Xona — qora quti.</b> Tashqaridan xonaga faqat 4 ta markaziy eshik orqali kiriladi. Demak, hamma ichki tafsilot bitta <b>4×4 matritsaga</b> sig'adi: eshik a dan eshik b gacha eng qisqa masofa. Matritsalar jadvaliga (3-bo'lim) qarang.`,
+    `<b>Boshlanish — BFS.</b> Oddiy xonada (devor/bo'sh jadval) har bir eshikdan BFS yuramiz: 4 ta BFS = bitta matritsa. Bu 0-daraja.`,
+    `<b>Kompozitsiya — Dijkstra.</b> Nomlar jadvalidagi har bir katakni <i>bola</i> matritsasi bilan almashtiramiz. Grafda tugun = (katak, eshik), ya'ni ${fmt(n * n * 4)} ta. Katak ichidagi qirra og'irligi matritsadan, qo'shni kataklar orasidagi qirra esa doim <b>1</b>. 4 ta markaziy eshikdan Dijkstra yursak, yangi xonaning matritsasi tayyor.`,
+    `<b>Darajalar zanjiri.</b> ${COMPS} marta takrorlaymiz: ${fmt(NAMES.length)} ta tur × 4 ta Dijkstra × ${COMPS} daraja. Har daraja oldingisining matritsalarini ishlatadi, shuning uchun ish daraja soniga <i>chiziqli</i>, labirint o'lchamiga esa <i>logarifmik</i> bog'liq.`,
+    `<b>Javob — bitta son.</b> Oxirgi matritsada <code>${START}</code> ning chap → o'ng elementi: <code>${fmt(ANSWER)}</code>. Eng katta qiymat ≈ ${short(big)} — JavaScript'ning aniq butun sonlar chegarasi (2^53 ≈ 9.0e15) ichida, shuning uchun oddiy <code>Number</code> yetadi. Yetib bo'lmaydigan juftlik <code>Infinity</code> bilan belgilanadi.`,
+    `<b>Ehtiyot bo'ling: model taxminiy emas, shartli aniq.</b> Matritsa xonaning faqat 4 ta eshigini ko'radi. Haqiqiy labirintda esa katta xona chetida har bir bargli xonaning o'z eshigi bor, shuning uchun qo'shni xonalar boshqa teshiklar orqali ham tutashadi. Bu usul ma'lumot shunga mos bo'lganda to'g'ri. Shu sababli sahifada <b>brute force</b> tekshiruvi bor, sintetik ma'lumotni ham tasodifiy emas, shu tekshiruvdan o'tkazib tanladik (tasodifiy tanlanganlarning bir qismida 3-darajadan boshlab farq chiqdi).`,
+  ];
+  $("lessons-list").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
+}
+function render() {
+  const { s, k } = locate(I), kind = kindOf(s, k);
+  $("stage-title").textContent = `${room} · ${s.L}-kompozitsiya · manba: ${DOORS[src]} eshik`;
+  $("st-lvl").textContent = `${s.L} / ${COMPS}`; $("st-i").textContent = fmt(I + 1); $("st-n").textContent = fmt(total);
+  const settled = Math.min(k, s.m);
+  $("st-k").textContent = fmt(settled); $("st-m").textContent = fmt(s.m);
+  $("st-d").textContent = settled ? fmt(s.tr.dist[s.tr.order[settled - 1]]) : "0";
+  $("bar").style.width = I / Math.max(1, total - 1) * 100 + "%";
+  $("say").innerHTML = say(s, k, kind);
+  legend();
+  renderBoard(); renderMem(s, k, kind); renderCalc(s, k, kind); renderCode();
+  $("steps").innerHTML = STAGES.map((t, j) => `<span class="${j === kind ? "on" : j < kind ? "done" : ""}">${t}</span>`).join("");
+  document.querySelectorAll("#levels button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.l === s.L));
+  document.querySelectorAll("#doors button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.d === src));
+  const done = I >= total - 1;
+  $("p1-val").textContent = done || DATA.showAnswer ? fmt(ANSWER) : "—"; $("p1-val").className = "big" + (done || DATA.showAnswer ? "" : " wait");
+  $("p1-pill").textContent = done || DATA.showAnswer ? "hisoblandi" : "jarayonda";
+  $("p1-sub").innerHTML = `${SIZE}×${SIZE} xona · ${NAMES.length} tur · ${COMPS} kompozitsiya (${DATA.expansions} kengayish) · labirint ${fmt(MAZE_SIDE)}×${fmt(MAZE_SIDE)}${DATA.demo ? " · demo qiymat" : ""}`;
+  viewer.setCursor(HEADER_LINE[room] == null ? null : HEADER_LINE[room]);
+}
+
+// ---------- 1-bo'lim: xona turlari ----------
+function drawNames(cv, names, c) {
+  const n = names.length, W = canvasWidth(cv), ctx = setupCanvas(cv, W, W), cell = W / n;
+  cv.style.width = ""; cv.style.height = "";
+  ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, W); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    ctx.fillStyle = tint(names[i][j]); ctx.fillRect(j * cell, i * cell, cell, cell);
+    ctx.strokeStyle = c.line; ctx.strokeRect(j * cell + 0.5, i * cell + 0.5, cell - 1, cell - 1);
+    ctx.fillStyle = c.ink; ctx.font = `600 ${Math.min(26, cell * 0.55)}px ${c.mono}`; ctx.fillText(names[i][j], j * cell + cell / 2, i * cell + cell / 2 + 1);
+  }
+}
+function drawPlan(cv, plan, c) {
+  const n = plan.length, W = canvasWidth(cv), ctx = setupCanvas(cv, W, W), cell = W / n, doors = doorCells(plan);
+  cv.style.width = ""; cv.style.height = "";
+  ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, W);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    ctx.fillStyle = plan[i][j] === "#" ? c.bar : c.panel; ctx.fillRect(j * cell, i * cell, cell, cell);
+  }
+  ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath();
+  for (let q = 0; q <= n; q++) { ctx.moveTo(q * cell + 0.5, 0); ctx.lineTo(q * cell + 0.5, W); ctx.moveTo(0, q * cell + 0.5); ctx.lineTo(W, q * cell + 0.5); }
+  ctx.stroke();
+  doors.forEach(([r, q], d) => { ctx.fillStyle = c.amber; ctx.fillRect(q * cell + 1, r * cell + 1, cell - 2, cell - 2); ctx.fillStyle = c.bg; ctx.font = `600 ${Math.min(22, cell * 0.55)}px ${c.mono}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ARROWS[d], q * cell + cell / 2, r * cell + cell / 2 + 1); });
+}
+function renderTypes() {
+  const c = palette(), R = ROOMS[room];
+  drawNames($("cv-names"), R.names, c); drawPlan($("cv-plan"), R.plan, c);
+  $("types-pill").textContent = `${fmt(NAMES.length)} tur · ${SIZE}×${SIZE}`;
+  const lm = SOL.levels[0][room];
+  $("leaf-info").innerHTML = v("tur", `<code>${room}</code>`, `${SIZE}×${SIZE}`) + v("0-daraja", matTable(lm), "BFS: eshikdan eshikka") +
+    `<p class="hint">Sariq kataklar — eshiklar: ↑ yuqori, ↓ pastki, ← chap, → o'ng. Jadval qatori — boshlanish eshigi, ustuni — borish eshigi.</p>`;
+}
+
+// ---------- 2-bo'lim: kengayish ----------
+const NAMES_MAX = 400, MAZE_MAX = 800;
+const expCache = { names: {}, maze: {} };
+const namesAt = (e) => {
+  if (!expCache.names[e]) expCache.names[e] = e === 0 ? ROOMS[START].names.map((r) => r.split("")) : expandNames(ROOMS, namesAt(e - 1));
+  return expCache.names[e];
+};
+const mazeAt = (e) => expCache.maze[e] || (expCache.maze[e] = deployMaze(ROOMS, e + 1));
+let expMode = "names", expLvl = 0;
+const expLevelsFor = (mode) => { const out = []; for (let e = 0; ; e++) { const side = Math.pow(SIZE, e + (mode === "names" ? 1 : 2)); if (side > (mode === "names" ? NAMES_MAX : MAZE_MAX)) break; out.push(e); } return out; };
+function renderExpandButtons() {
+  const lv = expLevelsFor(expMode);
+  if (!lv.includes(expLvl)) expLvl = lv[lv.length - 1];
+  $("exp-levels").innerHTML = lv.map((e) => `<button type="button" data-e="${e}" aria-pressed="${e === expLvl}">${e}</button>`).join("");
+  $("exp-levels").querySelectorAll("button").forEach((b) => (b.onclick = () => { expLvl = +b.dataset.e; renderExpand(); }));
+  $("mode-names").setAttribute("aria-pressed", expMode === "names"); $("mode-maze").setAttribute("aria-pressed", expMode === "maze");
+}
+function renderExpand() {
+  renderExpandButtons();
+  const cv = $("cv-exp"), c = palette(), box = cv.parentNode;
+  const side = Math.pow(SIZE, expLvl + (expMode === "names" ? 1 : 2));
+  const W = Math.max(240, Math.min(560, Math.floor(box.clientWidth - 24)));
+  const ctx = setupCanvas(cv, W, W);
+  ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, W);
+  if (expMode === "names") {
+    const g = namesAt(expLvl), cell = W / side;
+    if (side <= 24) {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) { ctx.fillStyle = tint(g[i][j]); ctx.fillRect(j * cell, i * cell, cell, cell); ctx.strokeStyle = c.line; ctx.strokeRect(j * cell + 0.5, i * cell + 0.5, cell - 1, cell - 1); ctx.fillStyle = c.ink; ctx.font = `600 ${Math.min(24, cell * 0.55)}px ${c.mono}`; ctx.fillText(g[i][j], j * cell + cell / 2, i * cell + cell / 2 + 1); }
+    } else {
+      const off = document.createElement("canvas"); off.width = off.height = side;
+      const o = off.getContext("2d"), img = o.createImageData(side, side), rgb = {};
+      for (const nm of NAMES) rgb[nm] = hsl2rgb(...tintHsl(nm));
+      for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) { const q = (i * side + j) * 4, p = rgb[g[i][j]]; img.data[q] = p[0]; img.data[q + 1] = p[1]; img.data[q + 2] = p[2]; img.data[q + 3] = 255; }
+      o.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, W, W);
+      if (cell * SIZE >= 8) { ctx.strokeStyle = c.line; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.beginPath(); for (let q = 0; q <= side; q += SIZE) { ctx.moveTo(q * cell, 0); ctx.lineTo(q * cell, W); ctx.moveTo(0, q * cell); ctx.lineTo(W, q * cell); } ctx.stroke(); ctx.globalAlpha = 1; }
+    }
+    $("exp-hint").innerHTML = `${expLvl} marta kengaytirilgan <code>${START}</code> nomlar jadvali: <b>${fmt(side)} × ${fmt(side)}</b> nom. Har kengayishda har bir nom o'z turining ${SIZE}×${SIZE} nomlar jadvali bilan almashadi (tomon ${SIZE} baravar o'sadi). Oxirgi labirint uchun bu ${DATA.expansions} marta bajariladi.`;
+  } else {
+    const { open, N } = mazeAt(expLvl), cell = W / N, off = document.createElement("canvas"); off.width = off.height = N;
+    const o = off.getContext("2d"), img = o.createImageData(N, N), wall = hsl2rgb(0, 0, isDark() ? 62 : 22), free = hsl2rgb(0, 0, isDark() ? 10 : 97);
+    for (let q = 0; q < N * N; q++) { const p = open[q] ? free : wall; img.data[q * 4] = p[0]; img.data[q * 4 + 1] = p[1]; img.data[q * 4 + 2] = p[2]; img.data[q * 4 + 3] = 255; }
+    o.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, W, W);
+    if (cell * SIZE >= 8) { ctx.strokeStyle = c.amber; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.beginPath(); for (let q = 0; q <= N; q += SIZE) { ctx.moveTo(q * cell, 0); ctx.lineTo(q * cell, W); ctx.moveTo(0, q * cell); ctx.lineTo(W, q * cell); } ctx.stroke(); ctx.globalAlpha = 1; }
+    $("exp-hint").innerHTML = `Nomlar jadvali (${expLvl} kengayish, ${fmt(Math.pow(SIZE, expLvl + 1))} × ${fmt(Math.pow(SIZE, expLvl + 1))}) oddiy rejim bilan yoyilgan: <b>${fmt(N)} × ${fmt(N)}</b> katak. Qo'shni xonalarning eshiklari bir-biriga 1 qadam bilan tutashadi (sariq chiziqlar — xona chegaralari). Bundan katta darajalar bu yerda chizilmaydi: oxirgi labirint ${fmt(MAZE_SIDE)} × ${fmt(MAZE_SIDE)}.`;
+  }
+}
+
+// ---------- 3-bo'lim: matritsalar ----------
+function renderMats() {
+  $("mats-hint").innerHTML = `<code>${room}</code> uchun har bir darajadagi 4×4 matritsa (satr — boshlanish eshigi, ustun — borish eshigi). 0-daraja — oddiy xona (BFS); l-daraja — l marta kompozitsiya. ` + (room === START ? `Oxirgi matritsadagi <b>chap → o'ng</b> katak (yashil) — javob.` : `Javob <code>${START}</code> xonasidan olinadi (xona turini <code>${START}</code> ga qaytaring).`);
+  let h = "";
+  for (let l = 0; l <= COMPS; l++) {
+    const lastCard = l === COMPS;
+    h += `<div class="mcard${lastCard ? " last" : ""}"><h4>${l === 0 ? "0 · oddiy xona (BFS)" : `${l} · ${l}-kompozitsiya`}${lastCard ? " · oxirgi" : ""}</h4>${matTable(SOL.levels[l][room], { good: lastCard && room === START ? [LEFT, RIGHT] : null })}</div>`;
+  }
+  $("mats").innerHTML = h;
+}
+
+// ---------- tekshiruv: brute force ----------
+const CHECK_MAX = 2500;
+function runChecks() {
+  const rows = [];
+  for (let c = 1; c <= COMPS; c++) if (Math.pow(SIZE, c + 1) <= CHECK_MAX) rows.push(c);
+  const draw = (res) => {
+    $("checks").innerHTML = `<table class="checks"><tr><th>daraja</th><th>labirint</th><th>matritsa</th><th>BFS: markaz→markaz</th><th>BFS: istalgan</th><th></th></tr>` +
+      rows.map((c, i) => { const r = res[i]; return r ? `<tr><td>${c}</td><td>${fmt(r.N)}²</td><td>${fmt(r.eng)}</td><td>${fmt(r.mid)}</td><td>${fmt(r.any)}</td><td class="${r.eng === r.mid && r.mid === r.any ? "ok" : "no"}">${r.eng === r.mid && r.mid === r.any ? "mos" : "farq"}</td></tr>` : `<tr><td>${c}</td><td>${fmt(Math.pow(SIZE, c + 1))}²</td><td>${fmt(SOL.levels[c][START][LEFT][RIGHT])}</td><td colspan="3">hisoblanmoqda…</td></tr>`; }).join("") + `</table>`;
+  };
+  const res = []; draw(res);
+  let i = 0;
+  const next = () => {
+    if (i >= rows.length) {
+      const ok = res.every((r) => r.eng === r.mid && r.mid === r.any);
+      $("p2-pill").textContent = ok ? "mos" : "farq bor"; $("p2-pill").style.cssText = "";
+      $("p2-sub").innerHTML = rows.length ? `Maqsad: ${DATA.demo ? "sintetik" : "bu"} ma'lumotda matritsa usuli to'g'ridan-to'g'ri BFS bilan bir xil natija bersin. «istalgan» — chap ustunning istalgan ochiq katagidan o'ng ustunning istalgan ochiq katagigacha. ${fmt(MAZE_SIDE)}² labirint bilan to'g'ridan-to'g'ri hisoblash mumkin emas, shuning uchun faqat kichik darajalar tekshiriladi.` : "Bu o'lchamda to'g'ridan-to'g'ri tekshirib bo'lmaydi.";
+      return;
+    }
+    const c = rows[i], b = bruteForce(ROOMS, c);
+    res.push({ N: b.N, eng: SOL.levels[c][START][LEFT][RIGHT], mid: b.mid, any: b.any }); draw(res); i++; setTimeout(next, 20);
+  };
+  setTimeout(next, 60);
+}
+
+// ---------- animatsiya ----------
+function syncButtons() {
+  $("play").textContent = playing ? "Pauza" : atEnd() ? "Qaytadan o'ynatish" : I > 0 ? "Davom etish" : "O'ynatish";
+  $("step").disabled = $("finish").disabled = $("layer").disabled = atEnd();
+}
+function reload() {
+  build(); playing = false; codeSig = "";
+  MAXS = Math.max(60, Math.round(total / 2));
+  setSpeedFromValue(speedToSlider(Math.max(3, Math.round(total / 40))));
+  dirty = true; syncButtons();
+}
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 0; last = now;
+  if (playing) {
+    const { s, k } = locate(I), kind = kindOf(s, k);
+    acc += dt / 1000 * (kind !== 1 ? Math.min(speed, 0.8) : speed);
+    let n = Math.min(5000, Math.floor(acc)); acc -= Math.floor(acc);
+    if (n > 0) {
+      while (n-- > 0) { if (!step()) break; const q = locate(I); if (kindOf(q.s, q.k) !== 1) break; }
+      dirty = true; if (atEnd()) { playing = false; syncButtons(); }
+    }
+  }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function togglePlay() {
+  if (!playing && atEnd()) { I = 0; playing = true; }
+  else playing = !playing;
+  acc = 0; dirty = true; syncButtons();
+}
+$("play").onclick = togglePlay;
+$("step").onclick = () => { playing = false; step(); dirty = true; syncButtons(); };
+$("layer").onclick = () => { playing = false; nextLevel(); dirty = true; syncButtons(); };
+$("finish").onclick = () => { playing = false; jumpTo(total - 1); dirty = true; syncButtons(); };
+$("speed").oninput = (e) => setSpeedFromValue(e.target.value);
+for (const k of Object.keys(CODE)) $("lang-" + k).onclick = () => setLang(k);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, button, summary, textarea, select")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); $("step").click(); }
+});
+$("mode-names").onclick = () => { expMode = "names"; renderExpand(); };
+$("mode-maze").onclick = () => { expMode = "maze"; renderExpand(); };
+
+// boshqaruv tugmalari
+$("room").innerHTML = NAMES.map((nm) => `<option value="${esc(nm)}">${esc(nm)}${nm === START ? " (boshlang'ich)" : ""}</option>`).join("");
+$("room").value = START;
+$("room").onchange = (e) => { room = e.target.value; reload(); renderTypes(); renderMats(); };
+$("levels").innerHTML = Array.from({ length: COMPS }, (_, i) => `<button type="button" data-l="${i + 1}" title="${i + 1}-kompozitsiya">${i + 1}</button>`).join("");
+$("levels").querySelectorAll("button").forEach((b) => (b.onclick = () => { playing = false; jumpTo(segs[+b.dataset.l - 1].off); dirty = true; syncButtons(); }));
+$("doors").innerHTML = DOORS.map((d, i) => `<button type="button" data-d="${i}">${ARROWS[i]} ${d}</button>`).join("");
+$("doors").querySelectorAll("button").forEach((b) => (b.onclick = () => { src = +b.dataset.d; reload(); }));
+
+const viewer = InputViewer.create($("inview"), { title: DATA.demo ? "Sintetik input" : "Input", stats: (t) => `${(t.match(/^Room /gm) || []).length} ta xona` });
+viewer.setText(DATA.lines.join("\n"), DATA.title);
+
+$("lede").innerHTML = `Sxemada <b>${fmt(NAMES.length)}</b> ta xona turi bor${DATA.demo ? " (bu sahifadagi ma'lumot sintetik, o'zim tuzganman)" : ""}. Har tur ikki jadval bilan beriladi: <b>nomlar jadvali</b> (${SIZE}×${SIZE}, har katakda boshqa xonaning nomi) va <b>reja</b> (${SIZE}×${SIZE}, devor <code>#</code> / bo'sh <code>.</code>, har tomon o'rtasida bittadan eshik). <code>${START}</code> xonasining nomlar jadvalini <b>${DATA.expansions}</b> marta kengaytirib, so'ng har bir nomni uning rejasi bilan almashtiramiz: ${fmt(MAZE_SIDE)} × ${fmt(MAZE_SIDE)} kataklik ulkan labirint. Chap tomondan o'ng tomonga eng qisqa yo'lni topamiz. Labirintni qurib bo'lmaydi, shuning uchun har bir xonaning <b>4 ta markaziy eshigi orasidagi masofalarni</b> (4×4 matritsa) saqlaymiz: oddiy xonada BFS, murakkab xonada Dijkstra, ${COMPS} daraja.`;
+renderLessons();
+reload(); jumpTo(total - 1);
+renderTypes(); renderExpand(); renderMats(); runChecks();
+setLang(lang);
+addEventListener("resize", () => { dirty = true; renderTypes(); renderExpand(); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

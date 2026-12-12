@@ -12,17 +12,18 @@ import (
 type solver func([]string) string
 
 var solvers = map[int][2]solver{
-	1: {days.Day1Part1, days.Day1Part2},
-	2: {days.Day2Part1, days.Day2Part2},
-	3: {days.Day3Part1, days.Day3Part2},
-	4: {days.Day4Part1, days.Day4Part2},
-	5: {days.Day5Part1, days.Day5Part2},
-	6: {days.Day6Part1, days.Day6Part2},
-	7: {days.Day7Part1, days.Day7Part2},
-	8: {days.Day8Part1, days.Day8Part2},
-	9: {days.Day9Part1, days.Day9Part2},
+	1:  {days.Day1Part1, days.Day1Part2},
+	2:  {days.Day2Part1, days.Day2Part2},
+	3:  {days.Day3Part1, days.Day3Part2},
+	4:  {days.Day4Part1, days.Day4Part2},
+	5:  {days.Day5Part1, days.Day5Part2},
+	6:  {days.Day6Part1, days.Day6Part2},
+	7:  {days.Day7Part1, days.Day7Part2},
+	8:  {days.Day8Part1, days.Day8Part2},
+	9:  {days.Day9Part1, days.Day9Part2},
 	10: {days.Day10Part1, days.Day10Part2},
 	11: {days.Day11Part1, days.Day11Part2},
+	12: {days.Day12Part1, days.Day12Part2},
 }
 
 func main() {

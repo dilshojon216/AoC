@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toʻrtta daraxt, bitta kvadrat: toʻrttasini emas, ikkitasini tanlang · AoC 2026</title>
+<meta name="description" content="Advent of Code 2026 — har kuni bitta masala — 3-kun">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f6f8f9; --ink: #1b2328; --muted: #5b6871; --line: #d5dce1; --panel: #eceff2;
+  --amber: #b86f00; --amber-soft: #f3dfbf; --cold: #2d6c8c;
+  /* IBM Plex Serif oʻzbekcha ʻ ni keng boʻshliq bilan chizadi, shuning uchun Source Serif 4 */
+  --display: "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme=dark] {
+  --bg: #13181c; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --panel: #1b2227;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 21px/1.7 var(--serif); }
+#progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--amber); z-index: 9; }
+header.top { display: flex; justify-content: space-between; align-items: center;
+  max-width: 980px; margin: 0 auto; padding: 18px 24px; font: 600 14px var(--sans); }
+header.top a { color: var(--ink); text-decoration: none; letter-spacing: .04em; }
+button.theme { background: none; border: 1px solid var(--line); border-radius: 99px; color: var(--ink);
+  padding: 6px 12px; font: 13px var(--sans); cursor: pointer; }
+main { max-width: 700px; margin: 0 auto; padding: 24px 24px 80px; }
+.kicker { font: 600 13px var(--sans); color: var(--amber); text-transform: uppercase; letter-spacing: .12em; }
+h1.title { font: 800 clamp(38px, 6.5vw, 58px)/1.1 var(--display); margin: 14px 0 18px; letter-spacing: -.02em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 14px var(--sans); color: var(--muted);
+  padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+.meta a { color: var(--cold); }
+article h2 { font: 600 29px/1.25 var(--sans); margin: 56px 0 14px; letter-spacing: -.01em; }
+article h3 { font: 600 22px/1.3 var(--sans); margin: 36px 0 10px; }
+article p, article li { margin: 0 0 22px; }
+article li { margin-bottom: 8px; }
+article a { color: var(--cold); text-underline-offset: 3px; }
+article strong { font-weight: 600; }
+article hr { border: 0; text-align: center; margin: 48px 0; }
+article hr::after { content: "· · ·"; color: var(--muted); letter-spacing: .6em; font-size: 22px; }
+article code { font: .82em var(--mono); background: var(--panel); padding: 2px 6px; border-radius: 4px; }
+.hl { background: var(--panel) !important; border-radius: 10px; margin: 0 -24px 26px; padding: 2px 24px;
+  border-left: 3px solid var(--amber); overflow-x: auto; }
+.hl pre { margin: 16px 0; font: 15px/1.6 var(--mono); }
+.hl code { background: none; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; font: 16px var(--sans); margin: 0 0 26px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+blockquote { margin: 0 0 26px; padding: 4px 22px; border-left: 3px solid var(--amber);
+  background: var(--amber-soft); border-radius: 0 10px 10px 0; }
+figure.anim { margin: 8px -24px 34px; }
+figure.anim iframe { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+figure.anim figcaption { font: 14px var(--sans); color: var(--muted); text-align: center; margin-top: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 48px 0 28px; }
+.tags span { font: 13px var(--sans); background: var(--panel); color: var(--muted); padding: 5px 12px; border-radius: 99px; }
+nav.pager { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; }
+nav.pager a { font: 600 18px var(--sans); color: var(--ink); text-decoration: none; }
+nav.pager small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+nav.pager .next { margin-left: auto; text-align: right; }
+@media (max-width: 640px) { body { font-size: 18px; } .hl, figure.anim { margin-left: 0; margin-right: 0; } }
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #49483e }
+:root[data-theme=dark] .hl { background: #272822; color: #F8F8F2 }
+:root[data-theme=dark] .hl .c { color: #959077 } /* Comment */
+:root[data-theme=dark] .hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #F8F8F2 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #F8F8F2 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #66D9EF } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #AE81FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #F8F8F2 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF4689 } /* Operator */
+:root[data-theme=dark] .hl .x { color: #F8F8F2 } /* Other */
+:root[data-theme=dark] .hl .p { color: #F8F8F2 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #959077 } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #959077 } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #959077 } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #959077 } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #959077 } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #959077 } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FF4689 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FF4689 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #F8F8F2 } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #A6E22E } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #66D9EF } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #959077 } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #66D9EF } /* Generic.Traceback */
+:root[data-theme=dark] .hl .kc { color: #66D9EF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #66D9EF } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF4689 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #66D9EF } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #66D9EF } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #E6DB74 } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #AE81FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #E6DB74 } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #A6E22E } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #A6E22E } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #A6E22E } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #66D9EF } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #A6E22E } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #F8F8F2 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #A6E22E } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #A6E22E } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #F8F8F2 } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #F8F8F2 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #A6E22E } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #F8F8F2 } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #FF4689 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #F8F8F2 } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF4689 } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #F8F8F2 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #AE81FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #E6DB74 } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #AE81FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #E6DB74 } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #A6E22E } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="top">
+  <a href="../../index.html">AoC · 2026</a>
+  <button class="theme" id="theme">◐ Rejim</button>
+</header>
+<main>
+  <div class="kicker">Advent of Code 2026 — har kuni bitta masala · 3-kun</div>
+  <h1 class="title">Toʻrtta daraxt, bitta kvadrat: toʻrttasini emas, ikkitasini tanlang</h1>
+  <div class="meta">
+    <span>2026-12-12</span><span>· 6 daqiqa oʻqish</span>
+    <a href="../day3.html">▶️ Animatsiya</a>
+    <a href="https://adventofcode.com/2026/day/3">Masala sharti</a>
+    <a href="https://github.com/dilshojon216/AoC/tree/main/2026">Kod</a>
+  </div>
+  <article>
+<h2>Masala: tabiiy oʻrmonmi yoki ekilgan?</h2>
+<p>Poyezd tuman bosgan katta oʻrmonda toʻxtadi. Elflarga bu yerdan eng sifatli "yomgʻir hidi" kerak, u esa faqat tabiiy oʻrmonda boʻladi. Muammo shundaki, oʻrmonning bu qismi tabiiymi yoki odamlar ekkanmi, hech kim eslay olmaydi.</p>
+<p>Sunʼiy oʻrmonlarda daraxtlar bir tekis masofada ekiladi. Yillar oʻtsa ham, bu tartibning izi qoladi: baʼzi toʻrtta daraxt aniq kvadratning burchaklarida turadi.</p>
+<p>Xarita — toʻr. <code>#</code> — daraxt, <code>.</code> — yer.</p>
+<p><strong>1-qism:</strong> toʻrga <strong>parallel</strong> kvadratlar nechta? Bunday kvadratning tomonlari gorizontal va vertikal boʻladi, toʻrtala burchagida daraxt turadi.</p>
+<p><strong>2-qism:</strong> endi kvadrat <strong>istalgan burchakka</strong> burilgan boʻlishi mumkin. Jami nechta?</p>
+<div class="hl"><pre><span></span><code>#.#.#
+.....
+#.#.#
+.....
+#.#.#
+</code></pre></div>
+
+<p>Bu xaritada 1-qism uchun 5 ta kvadrat bor: toʻrtta kichik va bitta katta. 2-qismda yana bittasi qoʻshiladi. Bu romb: yuqori oʻrta, oʻng oʻrta, pastki oʻrta va chap oʻrta daraxtlar. Jami 6 ta.</p>
+<hr />
+<h2>Oddiy tilda</h2>
+<p>Stol ustida bitta gugurt choʻpi yotibdi. Uni kvadratning bir tomoni deb hisoblasangiz, qolgan uch tomon qayerda turishini darhol bilasiz. Choʻpni 90 gradusga burib yoniga qoʻyasiz, keyin yana bir marta. Kvadrat <strong>bitta tomoni bilan toʻliq aniqlanadi.</strong></p>
+<p>Masalaning butun hiylasi shu fikrda. Toʻrtta daraxtni tanlab, ular kvadrat hosil qiladimi deb tekshirish shart emas. Ikkita daraxtni tanlash yetadi, qolgan ikkitasi qayerda boʻlishi kerakligini hisoblab topamiz. Keyin faqat qaraymiz: oʻsha joylarda daraxt bormi?</p>
+<p>Farq juda katta. Animatsiyadagi demo xaritada 1 121 ta daraxt bor. Ulardan toʻrttasini tanlash usullari <strong>65 milliarddan</strong> ortiq. Tartibli juftliklar esa atigi 1,25 million. Bu taxminan 50 ming barobar kam ish degani.</p>
+<hr />
+<h2>1-qism: yuqori tomondan boshlang</h2>
+<p>Toʻrga parallel kvadratning yuqori tomoni bitta qatorda yotadi. Shuning uchun har bir qatordagi daraxtlardan juftlik tanlaymiz. Ular orasidagi masofa <code>d</code> boʻlsa, kvadratning pastki tomoni aynan <code>d</code> qator pastda turishi kerak:</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_squares</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
+        <span class="n">trees</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">if</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">"#"</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>      <span class="c1"># yuqori tomon: a &lt; b</span>
+            <span class="n">below</span> <span class="o">=</span> <span class="n">r</span> <span class="o">+</span> <span class="n">b</span> <span class="o">-</span> <span class="n">a</span>                    <span class="c1"># pastki tomon shu qatorda</span>
+            <span class="k">if</span> <span class="n">below</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span> <span class="ow">and</span> <span class="n">grid</span><span class="p">[</span><span class="n">below</span><span class="p">][</span><span class="n">a</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"#"</span> <span class="ow">and</span> <span class="n">grid</span><span class="p">[</span><span class="n">below</span><span class="p">][</span><span class="n">b</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"#"</span><span class="p">:</span>
+                <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">count</span>
+</code></pre></div>
+
+<p>Har bir kvadratning faqat bitta yuqori tomoni bor, shuning uchun hech narsa ikki marta sanalmaydi.</p>
+<hr />
+<h2>2-qism: vektorni 90 gradusga burish</h2>
+<p>Endi kvadrat qiya boʻlishi mumkin. Lekin gʻoya oʻsha: ikkita daraxt <code>p</code> va <code>q</code> ni olamiz va ularni kvadratning bir tomoni deb hisoblaymiz.</p>
+<p><code>p</code> dan <code>q</code> ga yoʻnalish vektori — <code>(dr, dc)</code>: necha qator pastga, necha ustun oʻngga. Uni 90 gradusga burish uchun trigonometriya ham, ildiz ham kerak emas, faqat ikki sonni almashtirib, bittasining ishorasini oʻzgartirish yetadi:</p>
+<div class="hl"><pre><span></span><code>(dr, dc)  →  (dc, −dr)
+</code></pre></div>
+
+<p>Masalan, "1 qator pastga, 2 ustun oʻngga" vektori burilgandan keyin "2 qator pastga, 1 ustun chapga" boʻladi. Hammasi butun sonlarda, yaʼni hech qanday yaxlitlash xatosi yoʻq.</p>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">count_rotated_squares</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
+    <span class="n">trees</span> <span class="o">=</span> <span class="p">{(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">if</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">"#"</span><span class="p">}</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">pr</span><span class="p">,</span> <span class="n">pc</span> <span class="ow">in</span> <span class="n">trees</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">qr</span><span class="p">,</span> <span class="n">qc</span> <span class="ow">in</span> <span class="n">trees</span><span class="p">:</span>
+            <span class="n">dr</span><span class="p">,</span> <span class="n">dc</span> <span class="o">=</span> <span class="n">qr</span> <span class="o">-</span> <span class="n">pr</span><span class="p">,</span> <span class="n">qc</span> <span class="o">-</span> <span class="n">pc</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">dr</span> <span class="ow">or</span> <span class="n">dc</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">qr</span> <span class="o">+</span> <span class="n">dc</span><span class="p">,</span> <span class="n">qc</span> <span class="o">-</span> <span class="n">dr</span><span class="p">)</span> <span class="ow">in</span> <span class="n">trees</span> <span class="ow">and</span> <span class="p">(</span><span class="n">pr</span> <span class="o">+</span> <span class="n">dc</span><span class="p">,</span> <span class="n">pc</span> <span class="o">-</span> <span class="n">dr</span><span class="p">)</span> <span class="ow">in</span> <span class="n">trees</span><span class="p">:</span>
+                <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">found</span> <span class="o">//</span> <span class="mi">4</span>          <span class="c1"># har kvadrat 4 ta tomoni orqali 4 marta topiladi</span>
+</code></pre></div>
+
+<h3>Nega oxirida 4 ga boʻlinadi?</h3>
+<p>Kvadratning toʻrtta tomoni bor va ularning har biri navbat bilan <code>(p, q)</code> juftligi boʻlib chiqadi. Demak har bir kvadrat roppa-rosa 4 marta topiladi. Bu xatoni koʻpchilik qiladi: javob toʻrt barobar katta chiqadi va kod "ishlayotgandek" koʻrinadi. 1-qismda bunday muammo yoʻq edi, chunki u yerda faqat yuqori tomon olinardi.</p>
+<figure class="anim"><iframe src="../day3.html" loading="lazy" title="2026 · 3-kun animatsiyasi"></iframe><figcaption>Animatsiya: <a href="../day3.html">toʻliq ekranda ochish ↗</a></figcaption></figure>
+
+<hr />
+<h2>Beshta til va Rust'ning kutilmagan sekinligi</h2>
+<table>
+<thead>
+<tr>
+<th>Til</th>
+<th style="text-align: right;">Vaqt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go</td>
+<td style="text-align: right;">12 ms</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td style="text-align: right;">71 ms</td>
+</tr>
+<tr>
+<td>Java</td>
+<td style="text-align: right;">74 ms</td>
+</tr>
+<tr>
+<td>JavaScript</td>
+<td style="text-align: right;">159 ms</td>
+</tr>
+<tr>
+<td>Python</td>
+<td style="text-align: right;">223 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Odatda Rust va Go bir-biriga yaqin turadi. Bu yerda esa Rust olti barobar sekinroq. Sabab algoritmda emas, "bu katakda daraxt bormi?" degan savolga javob berish usulida. Bu savol millionlab marta beriladi.</p>
+<ul>
+<li><strong>Go, Java va JavaScript</strong> xaritaning oʻzidan indeks bilan oʻqiydi: <code>grid[r][c] == '#'</code>. Bu xotiradan bitta qiymatni olish, xolos. Java'ning 74 ms idan 50–60 ms i esa JVM ning ishga tushishiga ketadi, hisobning oʻziga emas.</li>
+<li><strong>Rust va Python</strong> daraxtlarni toʻplamda (<code>HashSet</code> / <code>set</code>) saqlaydi. Har bir soʻrovda koordinata avval hash qilinadi.</li>
+</ul>
+<p>Rust'ning standart <code>HashMap</code> va <code>HashSet</code> lari ataylab <strong>ehtiyotkor</strong> hash funksiyasidan foydalanadi. Uning vazifasi — maxsus tanlangan kalitlar bilan jadvalni sekinlashtirmoqchi boʻlgan hujumlarga chidash. Buning narxi tezlik. Bu farqning katta qismini tushuntiradi, ehtimol. Rust'da xaritadan toʻgʻridan-toʻgʻri oʻqish yoki tezroq hash ishlatish (masalan, <code>rustc-hash</code> kutubxonasi) Go darajasiga yaqinlashtirishi kerak.</p>
+<p>Saboq 2015-yil 4-kundagi bilan bir xil: <strong>«bu til sekin» deyishdan oldin ichki sikldagi bitta qatorga qarang.</strong></p>
+<p>Chegaradan chiqish masalasi ham ikki yoʻl bilan hal qilinadi. Toʻplamda ishlaydigan tillarda xaritadan tashqaridagi koordinata shunchaki toʻplamda yoʻq, yaʼni "daraxt emas". Indeks bilan oʻqiydigan tillarda esa avval chegarani tekshirish kerak, aks holda dastur massivdan tashqariga chiqib ketadi.</p>
+<hr />
+<h2>Hayotda bu gʻoya qayerda ishlaydi</h2>
+<h3>1. Kutilganidan koʻp tartib — odam izi</h3>
+<p>Masala shunchaki geometriya emas, unda statistik savol ham bor. Agar daraxtlar tasodifiy oʻsgan boʻlsa, qancha kvadrat chiqishi kerak edi?</p>
+<p>Animatsiyadagi demo xaritada daraxtlar maydonning 7,8 foizini egallaydi. Toʻrtta tasodifiy nuqtaning hammasi daraxt boʻlish ehtimoli juda kichik, shuning uchun tasodifiy oʻrmonda taxminan <strong>21 ta</strong> parallel kvadrat kutiladi. Haqiqatda esa <strong>95 ta</strong>. Kutilgan va kuzatilgan qiymat orasidagi bunday farq — "bu yerda kimdir ishlagan" degan belgi.</p>
+<p>Dron yoki sunʼiy yoʻldosh suratlarida bogʻ va plantatsiyalar aynan shu tarzda ajratiladi. Mevali bogʻda daraxtlar qator-qator, teng masofada turadi. Tabiiy oʻrmonda esa tartibsiz. Bu gʻoya anomaliya qidirishning asosi ham: avval "normal holatda nima kutiladi" deb hisoblaysiz, keyin undan kuchli farq qiladigan joyni qidirasiz.</p>
+<h3>2. QR kod oʻzini qanday topadi</h3>
+<p>Telefon kamerasi QR kodni qiya, burilgan yoki teskari holatda ham oʻqiydi. Buning uchun QR kodning uchta burchagida katta kvadrat belgilar bor. Dastur avval ularni topadi, keyin ular orasidagi vektorlarga qarab kodning qanchaga burilganini aniqlaydi. 3-kundagi gʻoya bilan bir xil: bir nechta nuqtani topib, qolganini geometriya bilan hisoblash.</p>
+<h3>3. Oʻyinlar va robotlar: <code>(x, y) → (y, −x)</code></h3>
+<p>Tetris figurasini burish, robot yoki dronni 90 gradusga aylantirish, kartadagi yoʻnalishni "oʻngga burilish" deb hisoblash — hammasida xuddi shu formula ishlaydi. Burchak aniq 90 gradus boʻlsa, sinus va kosinus kerak emas. Butun sonlar bilan ishlash tezroq va hech qachon yaxlitlash xatosi bermaydi.</p>
+<hr />
+<h2>Xulosa</h2>
+<ul>
+<li><strong>Hamma kombinatsiyani sinamang, faqat yetarlisini tanlang.</strong> Kvadratni bitta tomoni belgilaydi, demak toʻrttasini emas, ikkitasini tanlash kifoya.</li>
+<li><strong>90 gradusli burilish — oddiy almashtirish.</strong> <code>(dr, dc) → (dc, −dr)</code>, kasr ham, yaxlitlash ham yoʻq.</li>
+<li><strong>Bir narsani bir necha marta sanayotgan boʻlishingiz mumkin.</strong> Har kvadrat toʻrt tomoni orqali toʻrt marta topiladi, shuning uchun javob 4 ga boʻlinadi.</li>
+<li><strong>Tezlik koʻpincha bitta qatorga bogʻliq.</strong> Massivdan oʻqish va hash toʻplamdan qidirish orasidagi farq Rust'ni Go'dan olti barobar sekin qildi.</li>
+</ul>
+<hr />
+<p><strong>Sizga savol:</strong> maʼlumotlaringizda "kutilgan" holat qanday koʻrinadi? Undan farq qilgan holatni avtomatik sezadigan tekshiruv bormi?</p>
+<p><em>Keyingi maqola — 4-kun: oʻchib ketgan shtrix-kodlar, joker belgi va eng qisqa takrorlanuvchi naqsh.</em></p>
+  </article>
+  <div class="tags"><span>#advent-of-code</span><span>#algoritmlar</span><span>#geometriya</span><span>#vektor</span><span>#hash-set</span><span>#python</span><span>#go</span><span>#rust</span><span>#java</span><span>#javascript</span></div>
+  <nav class="pager"><a class="prev" href="day2.html"><small>Oldingi</small>2-kun</a><a class="next" href="day4.html"><small>Keyingi</small>4-kun</a></nav>
+</main>
+<script>
+const root = document.documentElement, KEY = "aoc-theme";
+try { const t = localStorage.getItem(KEY); if (t) root.dataset.theme = t; } catch (e) {}
+if (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+document.getElementById("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem(KEY, root.dataset.theme); } catch (e) {}
+};
+const bar = document.getElementById("progress");
+addEventListener("scroll", () => {
+  const max = root.scrollHeight - innerHeight;
+  bar.style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+}, { passive: true });
+</script>
+</body>
+</html>

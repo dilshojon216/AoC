@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oʻchgan shtrix-kod: joker belgi va eng qisqa naqsh · AoC 2026</title>
+<meta name="description" content="Advent of Code 2026 — har kuni bitta masala — 4-kun">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f6f8f9; --ink: #1b2328; --muted: #5b6871; --line: #d5dce1; --panel: #eceff2;
+  --amber: #b86f00; --amber-soft: #f3dfbf; --cold: #2d6c8c;
+  /* IBM Plex Serif oʻzbekcha ʻ ni keng boʻshliq bilan chizadi, shuning uchun Source Serif 4 */
+  --display: "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme=dark] {
+  --bg: #13181c; --ink: #e5eaed; --muted: #93a1aa; --line: #2b353c; --panel: #1b2227;
+  --amber: #f0a83a; --amber-soft: #3a2d17; --cold: #6db2d3; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 21px/1.7 var(--serif); }
+#progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--amber); z-index: 9; }
+header.top { display: flex; justify-content: space-between; align-items: center;
+  max-width: 980px; margin: 0 auto; padding: 18px 24px; font: 600 14px var(--sans); }
+header.top a { color: var(--ink); text-decoration: none; letter-spacing: .04em; }
+button.theme { background: none; border: 1px solid var(--line); border-radius: 99px; color: var(--ink);
+  padding: 6px 12px; font: 13px var(--sans); cursor: pointer; }
+main { max-width: 700px; margin: 0 auto; padding: 24px 24px 80px; }
+.kicker { font: 600 13px var(--sans); color: var(--amber); text-transform: uppercase; letter-spacing: .12em; }
+h1.title { font: 800 clamp(38px, 6.5vw, 58px)/1.1 var(--display); margin: 14px 0 18px; letter-spacing: -.02em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 14px var(--sans); color: var(--muted);
+  padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+.meta a { color: var(--cold); }
+article h2 { font: 600 29px/1.25 var(--sans); margin: 56px 0 14px; letter-spacing: -.01em; }
+article h3 { font: 600 22px/1.3 var(--sans); margin: 36px 0 10px; }
+article p, article li { margin: 0 0 22px; }
+article li { margin-bottom: 8px; }
+article a { color: var(--cold); text-underline-offset: 3px; }
+article strong { font-weight: 600; }
+article hr { border: 0; text-align: center; margin: 48px 0; }
+article hr::after { content: "· · ·"; color: var(--muted); letter-spacing: .6em; font-size: 22px; }
+article code { font: .82em var(--mono); background: var(--panel); padding: 2px 6px; border-radius: 4px; }
+.hl { background: var(--panel) !important; border-radius: 10px; margin: 0 -24px 26px; padding: 2px 24px;
+  border-left: 3px solid var(--amber); overflow-x: auto; }
+.hl pre { margin: 16px 0; font: 15px/1.6 var(--mono); }
+.hl code { background: none; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; font: 16px var(--sans); margin: 0 0 26px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+blockquote { margin: 0 0 26px; padding: 4px 22px; border-left: 3px solid var(--amber);
+  background: var(--amber-soft); border-radius: 0 10px 10px 0; }
+figure.anim { margin: 8px -24px 34px; }
+figure.anim iframe { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+figure.anim figcaption { font: 14px var(--sans); color: var(--muted); text-align: center; margin-top: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 48px 0 28px; }
+.tags span { font: 13px var(--sans); background: var(--panel); color: var(--muted); padding: 5px 12px; border-radius: 99px; }
+nav.pager { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; }
+nav.pager a { font: 600 18px var(--sans); color: var(--ink); text-decoration: none; }
+nav.pager small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+nav.pager .next { margin-left: auto; text-align: right; }
+@media (max-width: 640px) { body { font-size: 18px; } .hl, figure.anim { margin-left: 0; margin-right: 0; } }
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #49483e }
+:root[data-theme=dark] .hl { background: #272822; color: #F8F8F2 }
+:root[data-theme=dark] .hl .c { color: #959077 } /* Comment */
+:root[data-theme=dark] .hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #F8F8F2 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #F8F8F2 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #66D9EF } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #AE81FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #F8F8F2 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF4689 } /* Operator */
+:root[data-theme=dark] .hl .x { color: #F8F8F2 } /* Other */
+:root[data-theme=dark] .hl .p { color: #F8F8F2 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #959077 } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #959077 } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #959077 } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #959077 } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #959077 } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #959077 } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FF4689 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FF4689 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #F8F8F2 } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #A6E22E } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #66D9EF } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #959077 } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #66D9EF } /* Generic.Traceback */
+:root[data-theme=dark] .hl .kc { color: #66D9EF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #66D9EF } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF4689 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #66D9EF } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #66D9EF } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #E6DB74 } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #AE81FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #E6DB74 } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #A6E22E } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #A6E22E } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #A6E22E } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #66D9EF } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #A6E22E } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #F8F8F2 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #A6E22E } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #A6E22E } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #F8F8F2 } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #F8F8F2 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #A6E22E } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #F8F8F2 } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #FF4689 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #F8F8F2 } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF4689 } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #F8F8F2 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #AE81FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #E6DB74 } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #AE81FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #E6DB74 } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #A6E22E } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="top">
+  <a href="../../index.html">AoC · 2026</a>
+  <button class="theme" id="theme">◐ Rejim</button>
+</header>
+<main>
+  <div class="kicker">Advent of Code 2026 — har kuni bitta masala · 4-kun</div>
+  <h1 class="title">Oʻchgan shtrix-kod: joker belgi va eng qisqa naqsh</h1>
+  <div class="meta">
+    <span>2026-12-12</span><span>· 6 daqiqa oʻqish</span>
+    <a href="../day4.html">▶️ Animatsiya</a>
+    <a href="https://adventofcode.com/2026/day/4">Masala sharti</a>
+    <a href="https://github.com/dilshojon216/AoC/tree/main/2026">Kod</a>
+  </div>
+  <article>
+<h2>Masala: shtrix-kodlarni qayta chop etish</h2>
+<p>Poyezd Shimoliy qutbdagi maxfiy portga yetib keldi. U yerda konteynerlar turibdi, lekin yomon ob-havo ularning shtrix-kodlarini buzib yuborgan. Har bir kod oltita rangdan iborat (<code>r o y g b v</code>). Oʻqib boʻlmaydigan joylar <code>?</code> bilan belgilangan.</p>
+<p>Kodlarni qayta chop etish kerak. Printer gʻalati ishlaydi: pul bosilgan rang uchun emas, berilgan <strong>buyruq</strong> uchun olinadi. Unga qisqa buyruqlar ketma-ketligini berasiz, u esa kerakli uzunlikka yetguncha shuni qayta-qayta takrorlaydi. Masalan, <code>rgb</code> buyrugʻidan <code>rgbrgbrgbr</code> chiqadi: 10 ta rang, lekin narxi 3 ta buyruq.</p>
+<p><code>?</code> turgan joyga printer istalgan rangni qoʻyishi mumkin. Muhimi — maʼlum ranglar oʻz joyiga tushishi.</p>
+<p><strong>1-qism:</strong> har bir kod uchun eng kam buyruqlar sonini toping va yigʻing.</p>
+<table>
+<thead>
+<tr>
+<th>Kod</th>
+<th>Eng qisqa buyruq</th>
+<th style="text-align: center;">Nechta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rgbrgbrgbr</code></td>
+<td><code>rgb</code></td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr>
+<td><code>?rv</code></td>
+<td><code>vr</code> → <code>vrv</code></td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr>
+<td><code>o??v???y</code></td>
+<td>masalan <code>ovyvo</code></td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr>
+<td><code>??bg?v??</code></td>
+<td>masalan <code>bvbg</code></td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td><code>??b?????</code></td>
+<td><code>b</code></td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td><code>???</code></td>
+<td>istalgan bitta rang</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Jami: 3 + 2 + 5 + 4 + 1 + 1 = <strong>16</strong>.</p>
+<p><strong>2-qism:</strong> maʼlum boʻlishicha, roʻyxatdagi qatorlar alohida kodlar emas ekan. Ular bitta juda uzun kodning boʻlaklari. Qator uzilishlarini olib tashlab, oʻsha bitta kod uchun eng qisqa buyruqni toping.</p>
+<hr />
+<h2>Oddiy tilda</h2>
+<p>Naqshli gilamni tasavvur qiling. Unga choy toʻkilgan va baʼzi joylar dogʻ boʻlib, naqsh koʻrinmay qolgan. Siz gilamchiga "xuddi shunday yangisini toʻqib bering" deysiz. Usta butun gilamni nusxalamaydi. U takrorlanadigan <strong>eng kichik boʻlak</strong>ni topadi va shuni qayta-qayta toʻqiydi.</p>
+<p>Dogʻ tushgan joylar ustaga xalal bermaydi, aksincha yordam beradi. U yerda nima boʻlganini bilmaysiz, demak oʻsha joyga istalgan rang mos keladi.</p>
+<p>Dasturlashda bunday "eng kichik takrorlanuvchi boʻlak" uzunligi satrning <strong>davri</strong> deyiladi. Masala shu davrni topishni soʻraydi, faqat <code>?</code> joker belgilari bilan.</p>
+<hr />
+<h2>Yechim: guruhlarga boʻlib tekshirish</h2>
+<p>Davr <code>p</code> boʻlsa, satrdagi 0-, p-, 2p-, … oʻrinlar bitta buyruqdan chiqadi, yaʼni ularning rangi bir xil boʻlishi kerak. Xuddi shunday 1-, (p+1)-, (2p+1)-, … oʻrinlar ham bir xil boʻlishi kerak va hokazo. Satr <code>p</code> ta guruhga boʻlinadi: <code>i % p</code> bir xil boʻlgan oʻrinlar bitta guruhda.</p>
+<p><code>p</code> mos keladi, agar har bir guruhda <strong>koʻpi bilan bitta</strong> maʼlum rang uchrasa. <code>?</code> lar hisobga olinmaydi.</p>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">shortest_period</span><span class="p">(</span><span class="n">code</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">code</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">code</span><span class="p">[</span><span class="n">i</span><span class="p">::</span><span class="n">p</span><span class="p">])</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"?"</span><span class="p">})</span> <span class="o">&lt;=</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">p</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="n">p</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>code[i::p]</code> — i-oʻrindan boshlab har p-belgi, yaʼni bitta guruh. <code>set(...) - {"?"}</code> shu guruhdagi maʼlum ranglar. Ular bittadan koʻp boʻlmasa, guruh joyida.</p>
+<p>2-qism uchun yangi algoritm kerak emas. Qatorlarni birlashtirib, xuddi shu funksiyani chaqiramiz:</p>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solution2</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">shortest_period</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">data</span><span class="p">))</span>
+</code></pre></div>
+
+<figure class="anim"><iframe src="../day4.html" loading="lazy" title="2026 · 4-kun animatsiyasi"></iframe><figcaption>Animatsiya: <a href="../day4.html">toʻliq ekranda ochish ↗</a></figcaption></figure>
+
+<hr />
+<h2>Tuzoq: «mos kelish» zanjir boʻylab uzatilmaydi</h2>
+<p>Birinchi xayolga keladigan tezroq usul — har bir belgini oʻzidan <code>p</code> keyingi belgi bilan solishtirish. Ikkalasi mos boʻlsa (yoki ulardan biri <code>?</code> boʻlsa), keyingisiga oʻtiladi.</p>
+<p>Lekin <code>r?g</code> satrini koʻring. <code>p = 1</code> da:</p>
+<ul>
+<li><code>r</code> va <code>?</code> — mos (<code>?</code> hamma narsaga mos);</li>
+<li><code>?</code> va <code>g</code> — mos.</li>
+</ul>
+<p>Qoʻshnilar mos, demak oddiy usul "davr 1" deydi. Holbuki <code>r</code> va <code>g</code> bitta guruhda turibdi va ular har xil. Toʻgʻri javob 3.</p>
+<p>Bu mantiqiy xato. Odatda "A = B va B = C boʻlsa, A = C" deb oʻylaymiz. <code>?</code> bilan bu qoida ishlamaydi. Xuddi hayotdagidek: Ali Vali bilan doʻst, Vali Gʻani bilan doʻst, lekin bu Ali va Gʻani doʻst degani emas.</p>
+<p>Animatsiyadagi demo maʼlumotda bu xato 870 ta kodda notoʻgʻri javob beradi. 1-qism natijasi 8 081 oʻrniga 6 243 chiqadi. Qiziq tomoni shundaki, 2-qismda xato koʻrinmay qoladi: uzun satrda javob tasodifan toʻgʻri chiqadi. Agar faqat 2-qismni tekshirganingizda, xatoni sezmas edingiz.</p>
+<hr />
+<h2>Notoʻgʻri davr juda tez fosh boʻladi</h2>
+<p>2-qismdagi uzun satr 20 000 belgidan iborat, ularning uchdan ikkisi <code>?</code>. Javob 1 423. Demak 1 dan 1 422 gacha boʻlgan har bir <code>p</code> sinab koʻriladi va rad etiladi.</p>
+<p>Eng yomon holatda bu 28 million belgi oʻqish degani. Amalda esa notoʻgʻri <code>p</code> lar uchun jami <strong>10 869</strong> ta belgi oʻqildi: har biriga oʻrtacha 8 ta. Birinchi ziddiyat topilishi bilan tekshiruv toʻxtaydi. Faqat toʻgʻri javob satrni oxirigacha oʻqiydi. <strong>Erta toʻxtash</strong> (early exit) bu yerda hamma farqni qiladi.</p>
+<p>Go, Rust va Java aynan shunday yozilgan: <code>p</code> uzunlikdagi kichik "xotira" massivi bilan satrni bir marta oʻqiydi va birinchi qarama-qarshilikdayoq <code>false</code> qaytaradi.</p>
+<div class="hl"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">fits</span><span class="p">(</span><span class="nx">code</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">p</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">seen</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="nx">p</span><span class="p">)</span><span class="w">          </span><span class="c1">// har guruh uchun koʻrilgan rang</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">code</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'?'</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">continue</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">seen</span><span class="p">[</span><span class="nx">i</span><span class="o">%</span><span class="nx">p</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">seen</span><span class="p">[</span><span class="nx">i</span><span class="o">%</span><span class="nx">p</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="w">             </span><span class="c1">// ziddiyat — darhol chiqamiz</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="nx">seen</span><span class="p">[</span><span class="nx">i</span><span class="o">%</span><span class="nx">p</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">c</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Python versiyasi qisqaroq, lekin har bir guruhni toʻliq kesib, toʻplamga aylantiradi. Shuning uchun u koʻproq belgi oʻqiydi. Bu yerda farq sezilmaydi, lekin satr million belgili boʻlsa, Go usuli ancha tejamkor.</p>
+<p>Yana bir nozik joy bor: davr satr uzunligini <strong>boʻlishi shart emas</strong>. 20 000 belgili satrda davr 1 423: oxirgi takror chala qoladi. Shuning uchun faqat uzunlikning boʻluvchilarini sinash xato javob berardi.</p>
+<hr />
+<h2>Hayotda bu gʻoya qayerda ishlaydi</h2>
+<h3>1. Uzilishlari bor sensor maʼlumotida davr qidirish</h3>
+<p>Nasos har 20 daqiqada yoqiladi, suv sathi kun davomida bir xil tartibda koʻtarilib-tushadi. Bunday takrorlanishni bilish anomaliyani topishga yordam beradi: tartib buzilsa, nimadir boʻlgan.</p>
+<p>Real maʼlumotda esa doim uzilishlar boʻladi. LoRaWAN paketlari yoʻqoladi, qurilma bir soat jim turadi. Bu joylar aynan 4-kundagi <code>?</code>: u yerda nima boʻlganini bilmaymiz. Davrni qidirganda ularni "xato" deb emas, "istalgan qiymat" deb hisoblash kerak. Aks holda bitta yoʻqolgan paket butun tahlilni buzadi.</p>
+<h3>2. «Taxminan teng» ham zanjir boʻylab uzatilmaydi</h3>
+<p>Sensor koʻrsatkichlarini "deyarli bir xil" boʻlsa birlashtirasiz, deylik: ±0,1 farq bilan. 1,0 va 1,1 — teng. 1,1 va 1,2 — teng. Demak 1,0 va 1,2 ham teng boʻlib qoladimi? Yoʻq, farq 0,2. Lekin qiymatlarni zanjir boʻylab birlashtiradigan kod 1,0 dan 5,0 gacha boʻlgan hamma qiymatni "bir xil" deb, bitta guruhga yigʻib yuborishi mumkin.</p>
+<p>Bu 4-kundagi <code>r?g</code> xatosining aynan oʻzi: har bir qoʻshni juftlik mos, butun guruh esa mos emas. Yechim ham bir xil: guruhni bir butun sifatida tekshirish.</p>
+<h3>3. Takrorlanishni bir marta saqlash</h3>
+<p>Printerning gʻalati narx tizimi aslida siqishning (kompressiyaning) oddiy shakli: takrorlanadigan narsani bir marta saqlab, "shuni takrorla" deyish. Yangi yil girlyandasining dasturi, devor qogʻozining naqshi, musiqadagi takrorlanuvchi qism — hammasi shu gʻoyaga qurilgan. Qisqa naqsh va "takrorla" degan buyruq uzun roʻyxatdan ancha arzon.</p>
+<hr />
+<h2>Xulosa</h2>
+<ul>
+<li><strong>Masalaning asl nomini toping.</strong> "Eng arzon printer buyrugʻi" aslida "satrning eng qisqa davri". Nom topilsa, yechim yarim yoʻlda.</li>
+<li><strong>Joker belgi zanjirni buzadi.</strong> A ~ ? va ? ~ B boʻlishidan A ~ B kelib chiqmaydi. Guruhni bir butun sifatida tekshiring.</li>
+<li><strong>Notoʻgʻri javobni tez rad eting.</strong> Birinchi ziddiyatda toʻxtash 28 million amalni 11 mingga tushirdi.</li>
+<li><strong>Bitta test yetmaydi.</strong> 2-qismda xato yashirinib qoldi, faqat 1-qism uni koʻrsatdi.</li>
+</ul>
+<hr />
+<p><strong>Sizga savol:</strong> sizning maʼlumotlaringizda yoʻqolgan qiymatlar qanday saqlanadi: 0 bilanmi, <code>NULL</code> bilanmi yoki umuman yozilmaydimi? Tahlil ularni qanday tushunadi?</p>
+<p><em>Keyingi maqola — 5-kun: ritmli zavod, holatlar grafi va BFS.</em></p>
+  </article>
+  <div class="tags"><span>#advent-of-code</span><span>#algoritmlar</span><span>#satrlar</span><span>#davr</span><span>#early-exit</span><span>#python</span><span>#go</span><span>#rust</span><span>#java</span><span>#javascript</span></div>
+  <nav class="pager"><a class="prev" href="day3.html"><small>Oldingi</small>3-kun</a></nav>
+</main>
+<script>
+const root = document.documentElement, KEY = "aoc-theme";
+try { const t = localStorage.getItem(KEY); if (t) root.dataset.theme = t; } catch (e) {}
+if (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+document.getElementById("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem(KEY, root.dataset.theme); } catch (e) {}
+};
+const bar = document.getElementById("progress");
+addEventListener("scroll", () => {
+  const max = root.scrollHeight - innerHeight;
+  bar.style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+}, { passive: true });
+</script>
+</body>
+</html>
